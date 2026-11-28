@@ -7960,3 +7960,253 @@ It is in the number. The one thing with a sign is the side leaning a
 shade to the club that lost the last meeting, and at its best cut it
 wins 51.5% where -110 needs 52.4%. Nothing was built. Not looked at:
 head to head against the EARLY number.
+
+## The night of 27 Nov, and why the props lists went flat: 28 Nov 2026
+
+The user sent the backup of 27 Nov with no word. It had been saved at
+4:55 pm Eastern, before the games, so the night was graded from ESPN's
+finals through the page itself (`slate.py nba-grade --date 2026-11-27`,
+lab `grade_to_backup.js`: the backup restored, the grade file loaded,
+the page's own backup caught). What the grade showed in the props then
+took the day (lab `night32.py`, `lean32.py`, `earned32.py`,
+`common32.py` to `common32e.py`, `book_verify.py`, `book_e2e.py`,
+`book_designs.py`, `against32.py`, `gap_profile.py`, `gap_picks32.py`,
+`homefav32.py`). Nothing in the model, the page or `slate.py` was
+changed: a lever was measured, built, tested end to end and left out,
+and why is section 5.
+
+### 1. The night
+
+Eleven games, nine of them under, the finals 15.0 points under the
+lines on average.
+
+The decision as given went 6-5 (171-109-1, +1.8u on the season): the
+best number 2-3 (all five were overs), the sheet's read 1-0 (the under
+222 in Heat at Knicks, 213), the likelier winner 3-2 (1-0 at 70 to 80%,
+2-0 at 60 to 70%, 0-2 near a coin). By what gave the decision, to date:
+the measured kinds 63-58-1 (-1.9u), the sheet's read 16-6 (+8.5u), the
+likelier winner 92-45 (-4.8u).
+
+Both files are in his folder now: all eleven rows ran engine 3 and none
+carries the old-file line. Its first night: its side of the total
+5-5-1, its middle 0.40 over the row's line on average (spread 3.0), as
+it was built to sit.
+
+The first half's watch list, its first night as a watch: 2-2 (the
+cheaper side from 23 Nov 6-11). The side with the larger bets went 1-8
+on the night and is 31-43 (-9.7u) to date. The early total's store was
+empty: the backup was saved before the evening.
+
+The props: 1,133 rows, 1,091 graded. The BET band 1-0, the leans 20-28
+(-13.6u): overs 7-5, unders 14-23, on a night the over landed on 47.2%
+of the decided lines. His two marked props went 1-1.
+
+### 2. The flat fortnight
+
+The props as carded from 5 Nov (the blend as it stands): the BET band
+40-27 (+4.8u), the leans 589-498 (-26.5u). The leans the lists show
+(the overs priced -110 to -101 held off):
+
+| | The leans on the lists | The BET band |
+| --- | --- | --- |
+| 5 to 13 Nov | 323-229, 58.5%, +32.7u | 29-15 |
+| 14 to 27 Nov | 218-205, 51.5%, -40.3u (the sheet said 57.7%) | 11-12 |
+
+Night by night from 14 Nov: 6-8, 19-24, 22-16, 18-14, 34-17, 11-8,
+19-28, 14-15, 15-11, 13-19, 4-3, 24-16, 19-26. By the lever mark on the
+row the leans read 333-258 with none, then 97-84, 80-74 and 79-82 under
+marks 3, 4 and 5, which looks as if each lever pass cost the picks. It
+is not that. The engine as it stands, replayed on the nights before the
+passes, earned as much there as the old one had (section 4); what
+changed on 14 Nov was the books.
+
+### 3. The books' own lines squared up on 14 Nov
+
+Every graded prop with both prices, the sheet's opinion nowhere in it
+(23,333 props on 37 nights; the fair chance is the two prices with the
+hold out; the error by resampling nights):
+
+| | The over landed | The prices said | A unit on every under | on every over |
+| --- | --- | --- | --- | --- |
+| 20 Oct to 4 Nov (9,163 props) | 46.6% | 49.5% (-2.9, the error 1.0) | -1.2% a bet | -12.1% |
+| 5 to 13 Nov (5,597) | 47.1% | 49.7% (-2.6, the error 0.7) | -1.7% | -11.3% |
+| 14 to 20 Nov (4,534) | 49.8% | 49.6% (+0.1, the error 0.6) | -6.8% | -6.3% |
+| 21 to 27 Nov (4,039) | 49.7% | 49.8% (-0.1, the error 1.1) | -6.3% | -6.7% |
+
+Through 13 Nov the books hung their prop lines high across the league:
+the over landed 46.8% of the time where its price said 49.6%, and a man
+who took every under blind lost 1.4% a bet, most of the juice paid for
+him. From 14 Nov the over lands 49.7% where the price says 49.7%, and
+both sides lose the whole juice. The change is 2.8 points (95% 1.1 to
+4.6, above nothing in every one of 3,000 draws of the nights).
+
+The sheet leaned under while that lasted and its leans rode it. When
+the lines came square a pick had to beat the juice on what the sheet
+itself knows, and section 4 is how much that is.
+
+### 4. What the sheet's own view earns
+
+The share of the model's gap from the book's chance that the results
+bear out (the blend gives it a fifth; the book's chance is its own
+no-vig price with the consensus read in):
+
+| | As carded | The engine as it stands |
+| --- | --- | --- |
+| 27 Oct to 4 Nov | | +0.121 |
+| 5 to 12 Nov (13 Nov as carded) | +0.185 (95% +0.05 to +0.32) | +0.414 |
+| 13 to 20 Nov (14 to 20 as carded) | +0.041 (-0.15 to +0.24) | -0.003 |
+| 21 to 27 Nov | +0.045 (-0.10 to +0.26) | +0.045 |
+| Every night | +0.125 (+0.02 to +0.23) | +0.145 (+0.01 to +0.29) |
+
+"The engine as it stands" is 20,059 graded lines on thirty nights: the
+replay of 21 Nov to 12 Nov (`replay22_after.pkl`, mark 5) and the card
+from 13 Nov. The same engine earned 0.41 on 5 to 12 Nov and nothing on
+13 to 20 Nov, so the fall is in the nights and not in the lever passes.
+The blend's Brier over the thirty nights is 0.24782 against the book's
+0.24793: the sheet knows a little the price does not, and it is a
+little.
+
+Where it knows it, by how far the model's chance sits from the book's
+(the model's side, 20,061 lines):
+
+| The model from the book | The model's side | What the gap earns |
+| --- | --- | --- |
+| under 5 points | 4,901-4,893, 50.0% | |
+| 5 to 10 | 3,129-3,028, 50.8% | |
+| 10 to 15 | 1,454-1,267, 53.4% (52.9, 55.8, 54.4, 50.0 by stretch) | under 15: +0.212 (95% +0.02 to +0.39), each stretch above nothing |
+| 15 to 20 | 528-483, 52.2% (54.9, 59.6, 47.0, 39.5) | |
+| 20 to 25 | 124-143, 46.4% | 15 and up: +0.040 (-0.20 to +0.31) |
+| 25 and up | 53-58, 47.7% | |
+
+The sheet's disagreement is worth its fifth up to about fifteen points
+of chance and nothing past it. A lean needs the model about eleven
+points from the book to clear the juice and a BET about twenty-six, so
+the bands reach for the part of the gap that carries nothing. The picks
+as the engine stands, the thirty nights: 722-649, -88.0u, -6.4% a pick.
+By the gap: under 10 (the consensus made the pick) 193-140, -24.5u and
+under water in each of the four stretches; 10 to 15, 121-88, +7.9u;
+15 to 20, 252-244, -26.9u; 20 and up, 154-177, -45.7u, of which 80-114
+in the first stretch and 74-63 in the other three. A pick under 15
+against a pick at 15 and up is 5.7 points better, 95% -10.0 to +19.5:
+the split is the right way round and not proven.
+
+### 5. The book's level on the man: measured, built, tested, left out
+
+The idea on record since 21 Nov. When every line the book hangs on a
+man sits above the sheet's numbers, or every one below, the book
+expects more or less of his whole night, and it reads minutes better
+than the sheet. The level: each of his lines moved to the book's centre
+by its own no-vig price in the sheet's sigmas, the log gap from the
+sheet's median, averaged over his lines by (median / sigma) squared.
+
+It is real. A man the book had 15% or more above the sheet played 2.13
+minutes over the read (176 men) and one it had 15% or more under played
+1.88 under (105), r 0.167 over 2,859 man-nights (t 9.0), the minutes
+running 0.41 of the level. Fitted together on the thirty nights, the
+three parts of the sheet's gap from the book's own price earned: the
+consensus shift 0.55 of itself (95% -0.24 to +1.32), the level 0.107
+(-0.03 to +0.28), what is left on the one market 0.196 (+0.09 to
++0.31). Chosen walk-forward by the blend's Brier on the nights before,
+half of the level read in was the pick on 15 nights of 22 (a quarter on
+five, three quarters on two).
+
+So it was built: `props_book_level` (a market reads the man's OTHER
+lines, a combination the bases outside it), half of it read into the
+projection after the levers and before the sigma, a second pass in the
+run, the row's own block and part, lever mark 6, three new self-test
+checks (341 passing). Verified two ways. The engine's level matched the
+lab's on all 20,059 lines to the last place. And the props command
+itself was run offline on the night of 27 Nov as the user's run had
+pulled it (1,133 props, every book's line and price put back into the
+API's shape, the ledgers of that morning, the feeds stood in for): the
+file before the change and the new file with the pull at 0 wrote the
+same props file but for the mark, and with the pull on 1,108 of 1,126
+projections were read again, each by the formula.
+
+On the thirty nights it read:
+
+| | As it stands | With the book's level half in |
+| --- | --- | --- |
+| Every pick | 722-649, -88.0u, -6.4% a pick | 552-438, -19.4u, -2.0% |
+| From 13 Nov (the card) | 265-252, -49.0u | 197-149, -4.2u |
+| The model's earned share | 0.145 | 0.196 |
+| The blend's Brier (the book 0.24793) | 0.24782 | 0.24773 |
+| The picks that go / stay / come in | | 342-366, -79.7u / 380-283, -8.4u / 172-155, -11.0u |
+
+A pick 4.5 points better (95% -1.3 to +9.7, better in 94.0% of 3,000
+draws of the nights), better on 17 nights and worse on 13.
+
+It was left out, for three reasons.
+
+- The gain is not where the idea says it should be. The four base
+  markets, each read off the other three, went from 356-286 (-34.9u) to
+  269-221 (-42.3u). The whole gain is the combinations, 366-363
+  (-53.1u) to 283-217 (+23.0u), and the largest piece of that is points
+  + rebounds + assists, 94-97 to 124-91, whose only line outside itself
+  is the man's threes.
+- The threes line alone is the weakest sensor there is (r 0.106, the
+  minutes running 0.095 of it, its spread 0.235 against 0.093 for all
+  four). In the offline run it cut Giannis Antetokounmpo's points +
+  rebounds + assists from 43.6 to 33.95 against a line of 44.5 because
+  his threes line was 0.5: the book's own line on the very stat said the
+  book and the sheet agreed.
+- Without the threes line as a sensor the picks read 588-496 (-47.5u),
+  2.0 points a pick better and better in 79 draws of 100; with every
+  base line but the market's own (a combination reading its own parts)
+  333-271 (-39.8u), no better than now. The result rests on the choice
+  of sensor, and the choice that wins is the one that makes least
+  sense.
+
+The picks against the book's level by 15% or more had gone 232-253
+(-59.9u) and lost in each of four stretches, which is what started it;
+taken apart the same way that is 79-76 on the base markets and 153-177
+on the combinations, the same shape.
+
+The patch, the built file and its checks are kept (lab
+`patch_book_slate.py`, `patch_book_selftest.py`, `slate_book_built.py`).
+`slate.py` is the file of 27 Nov, byte for byte.
+
+### 6. A tent on the model's gap: measured, not built
+
+The plainer reading of section 4: let the model's gap count in full to
+fifteen points and fade to nothing by twenty-five. The picks then read
+385-281, -11.9u, -1.8% a pick (by stretch -0.9u, +6.6u, -7.7u, -9.9u),
+22 a night where there are 46, and 4.7 points a pick better than now
+(95% -2.2 to +10.5, better in 91 draws of 100). The other shapes tried
+(15 to 20, 12 to 20, 15 to 30, a cut at 15, at 20, a cap at 15) land
+between -1.8% and -4.3% a pick. Not built: it is short of the bar, the
+loss past twenty points sits in one stretch of four, and no shape turns
+the lists into a winner. It halves the list and most of the loss.
+
+### 7. The page's own record, and the home favourite's under
+
+The Props record on the page, every night it holds: the BET band
+340-341 (-57.6u), the leans 1,878-1,691 (-113.6u), the props he marked
+88-80 (-14.1u), the two-leg tickets as listed 10-20 and by best chance
+15-34, the three-leg 1-14 and 5-24, the tickets he took 1-7 and 1-6.
+
+The one spot with no model in it that had measured (the chip of
+21 Nov): the under on a home favourite's man. To 20 Nov the over landed
+45.0% where the price said 49.7% (-4.7, the error 0.9) and every under
+made 2.1% a bet. On the six nights since, which it had not seen: 47.7%
+against 49.7% (-2.0, the error 1.3), every under 563-514 for -3.1% a
+bet, money made on one night of six. It was the books' high lines
+again, at their highest on the men the public bets over, and it has
+gone the way of section 3.
+
+### 8. What stands
+
+- From 14 Nov no props band has beaten its prices and none is shown to:
+  the lists are a read of the board, not a bet with a measured edge.
+  The tickets multiply the same picks.
+- What the sheet knows beside the price is real and small (0.145 of its
+  gap, the Brier a hair under the book's), it sits in the moderate
+  disagreements, and the juice is larger than it.
+- On record, not built: the tent on the model's gap (read again at
+  fifty nights of the engine as it stands); the book's level with a
+  sensor that makes sense (the points line for the markets with no
+  points in them, the man's own combination line for his bases), which
+  wants more nights than thirty; the consensus shift at about half its
+  size (it earns 0.55 of itself and its own picks are 193-140 for
+  -24.5u); whether the page should hold the leans and the tickets as a
+  watch, which is the user's to say.

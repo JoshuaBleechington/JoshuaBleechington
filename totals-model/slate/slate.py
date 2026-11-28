@@ -4285,6 +4285,60 @@ def nba_sim_engine_shout(log, note):
     """The engine's mismatch as a block in the run's window."""
     for line in ("", "  " + "*" * 78, "  " + note, "  " + "*" * 78, ""):
         log(line)
+
+
+# ---- the war machine (28 Nov 2026): nbawar.py beside this file -------------------
+# The user: "I'm wondering if the simulation can be more like a war machine in regards to 'this battle has been replayed 10k
+# times' and here is what's left after the dust settles", then "Go bro, build the player-level war machine". The props run
+# replays each game man by man (nbawar.py, on nbasim's physics; each man's mean stays the props engine's own projection) and
+# hands the page, for every projected prop, the chance of the over on the replays' shape and his odds shape, and for every
+# game how any two of its lines move together across the same replays.
+# Read on the 30 graded prop nights before it scored anything (20,061 props, 229 games; lab war_nights.py, war_singles.py,
+# war_pairs2.py):
+#   one prop: at the line, the replays' chance and the bell curve's are a tie (Brier 0.2529 and 0.2526, the book 0.2479; in
+#     the blend 0.2478 each), so the prop's own chance is NOT changed and the replays' is shown beside it. Away from the line
+#     the replays' shape is the true one (where what he did fell in each one's range for him, ten bins, 9 to spare: the
+#     curve 650, the replays 64).
+#   two lines in one game: of what the replays' tie moves a pair off the plain product, the share that showed up in the
+#     results was 1.02 for two lines on one man (se 0.03), 1.00 for teammates (0.14), 0.98 for men of the two clubs (0.30).
+#     The page's four fixed factors put one man's two lines at 37.2% where 32.1% landed; the tie puts them at 32.2%.
+try:
+    import nbawar
+except ImportError:   # the file (or the nbasim.py it stands on) is not beside slate.py: the props run goes on without the replays
+    nbawar = None
+NBA_WAR_RUNS = 6000             # the replays a game: the count the graded nights were read at, about four seconds a game
+NBA_WAR_NEEDS = 1               # the nbawar.py this slate.py is written for
+PROPS_WAR_FILL = 9              # the men with no line posted who are played: the nine read to play the most
+PROPS_WAR_FILL_K = (0.3, 1.6)   # their minutes are scaled inside these bounds so the club adds to its 240
+PROPS_WAR_MIN_MEN, PROPS_WAR_MIN_MINUTES = 5, 150.0   # a club with fewer men or minutes than this in hand is not replayed
+_WAR_HERE = object()
+
+
+def nba_war_note(mod=_WAR_HERE, sim=_WAR_HERE):
+    """None where the props run can replay its games: nbawar.py beside this file, the one this slate.py is written for, on
+    an nbasim.py it can stand on. Else the line the run shouts and the file carries. `mod` and `sim` stand in for the two
+    modules in the selftest (None for a file that is not there)."""
+    mod = nbawar if mod is _WAR_HERE else mod
+    sim = nbasim if sim is _WAR_HERE else sim
+
+    def num(m, name):
+        try:
+            return int(getattr(m, name, 0) or 0)
+        except (TypeError, ValueError):
+            return 0
+    if mod is None:
+        return ("NO nbawar.py: the war machine's file is not in this folder (or the nbasim.py it stands on is not). The props run goes on "
+                "without the replays: no replay chance or odds shape on a prop, and the same-game pairs keep their four fixed factors. "
+                "Put the nbawar.py that came with this slate.py beside it; the next props run picks it up.")
+    if num(mod, "VERSION") < NBA_WAR_NEEDS:
+        return ("OLD nbawar.py: the nbawar.py in this folder is version %d and this slate.py is written for version %d. The files go together: "
+                "copy the nbawar.py that came with this slate.py over the old one; the next props run picks it up. Until then the props run "
+                "goes on without the replays." % (num(mod, "VERSION"), NBA_WAR_NEEDS))
+    if sim is None or num(sim, "VERSION") < num(mod, "NEEDS_SIM"):
+        return ("OLD nbasim.py for the war machine: nbawar.py stands on nbasim.py engine %d and the one in this folder is engine %d. "
+                "Copy the nbasim.py that came with this slate.py over the old one; the next props run picks it up. Until then the props run "
+                "goes on without the replays." % (num(mod, "NEEDS_SIM"), num(sim, "VERSION") if sim is not None else 0))
+    return None
 NBA_TEND_FILE = "nba-tend.json"
 
 
@@ -7294,6 +7348,187 @@ def nba_props_path(out_dir, date_iso, close=False):
     return os.path.join(out_dir, ("nba-props-close-%s.json" if close else "nba-props-%s.json") % date_iso)
 
 
+def props_war_men(ab, items, injuries, logs_this, logs_last, roster=None, club_dates=None, lineups=None, drift=None):
+    """A club's men for the war machine (28 Nov 2026): [{id, n, st, min, pts, reb, ast, tpm}, ...].
+      * Every man with a projected prop tonight (`items`: the game's rows), at the props engine's own minutes and means. A
+        part with no line of its own is read off a combination that holds it and the parts that have one (his rebounds from
+        points + rebounds less his points), else off his own rate at tonight's minutes, made to add to a combination he does
+        have; a part with nothing to read it from is left None (nbawar fills a bench man's rate).
+      * The rest of its rotation, marked `fill`: the men with no line posted who are not listed Out or Doubtful, each at the
+        ledger's read of his minutes times the chance he plays (a man listed short of Out by props_maybe_plays, any other
+        by the club's latest games he has missed, props_unlisted_plays), the PROPS_WAR_FILL of them read to play the most,
+        their minutes scaled (inside PROPS_WAR_FILL_K) so the club adds to its 240, their lines their own rates.
+    Who starts is the props engine's read for a posted man and props_role's for the rest; a club with no five to speak
+    of takes the five read to play the most."""
+    base = ("pts", "reb", "ast", "tpm")
+    combos = (("pr", ("pts", "reb")), ("pa", ("pts", "ast")), ("ra", ("reb", "ast")), ("pra", ("pts", "reb", "ast")))
+    posted = {}
+    for x in items or []:
+        if x.get("team") == ab and x.get("p") is not None and x.get("proj") is not None and x.get("mins"):
+            posted.setdefault(str(x["pid"]), {})[x["mk"]] = x
+    men = []
+    for pid in sorted(posted):
+        M = posted[pid]
+        e1, e2 = (logs_this or {}).get(pid) or {}, (logs_last or {}).get(pid) or {}
+        mins = sum(float(x["mins"]) for x in M.values()) / len(M)
+        first = M[sorted(M)[0]]
+        st = first.get("starter")
+        if st not in (True, False):
+            mm = props_minutes(e1.get("g"), e2.get("g"))
+            st = bool(mm and (mm.get("starts") or 0) >= 3)
+        got = dict((k, float(M[k]["proj"])) for k in base if k in M)
+        for _ in (0, 1):
+            for combo, parts in combos:
+                miss = [k for k in parts if k not in got]
+                if combo in M and len(miss) == 1:
+                    v = float(M[combo]["proj"]) - sum(got[k] for k in parts if k != miss[0])
+                    if v > 0.05:
+                        got[miss[0]] = v
+        free = []
+        for k in base:
+            if k not in got:
+                rt = props_rate(e1.get("g"), e2.get("g"), k, (drift or {}).get(k))
+                if rt:
+                    got[k] = rt["rate"] * mins
+                    free.append(k)
+        for combo, parts in reversed(combos):
+            loose = [k for k in parts if k in free]
+            if combo in M and loose and all(k in got for k in parts):
+                room = float(M[combo]["proj"]) - sum(got[k] for k in parts if k not in loose)
+                have = sum(got[k] for k in loose)
+                if have > 0 and room > 0.05:
+                    f = max(0.5, min(2.0, room / have))
+                    for k in loose:
+                        got[k] *= f
+                        free.remove(k)
+        m = {"id": pid, "n": first.get("name"), "st": bool(st), "min": mins}
+        for k in base:
+            m[k] = got.get(k)
+        men.append(m)
+    out_ids, maybe = set(), {}
+    for inj in (injuries or {}).get(ab) or []:
+        st_, pid = str(inj.get("st") or ""), str(inj.get("id") or "")
+        if not st_ or not pid:
+            continue
+        if st_.lower() in PROPS_OUT_STATUSES:
+            out_ids.add(pid)
+        else:
+            maybe[pid] = props_maybe_plays(st_)
+    dates = ((club_dates if club_dates is not None else props_club_dates(logs_this)).get(ab)) or []
+    fills = []
+    for pid, e in sorted((logs_this or {}).items(), key=lambda kv: str(kv[0])):
+        pid = str(pid)
+        if e.get("team") != ab or pid in posted or pid in out_ids or (roster and pid not in roster):
+            continue
+        gs = [g for g in e.get("g") or [] if g.get("min", 0) > 0 and g.get("tm") == ab]
+        if not gs:
+            continue
+        e2 = (logs_last or {}).get(pid) or {}
+        mm = props_minutes(e.get("g"), e2.get("g"))
+        if not mm:
+            continue
+        plays = maybe[pid] if pid in maybe else props_unlisted_plays(sum(1 for d in dates if d > gs[-1]["d"]))
+        mins = mm["proj"] * plays
+        if mins < 1.0:
+            continue
+        role = props_role(e.get("n"), ab, lineups, e.get("g"), e2.get("g"))[0]
+        f = {"id": pid, "n": e.get("n"), "st": role if role in (True, False) else bool((mm.get("starts") or 0) >= 3), "min": mins, "fill": True}
+        for k in base:
+            rt = props_rate(e.get("g"), e2.get("g"), k, (drift or {}).get(k))
+            f[k] = rt["rate"] if rt else None           # his rate a minute for now: his minutes are set below
+        fills.append(f)
+    fills.sort(key=lambda f: (-f["min"], f["id"]))
+    fills = fills[:PROPS_WAR_FILL]
+    have, tf = sum(m["min"] for m in men), sum(f["min"] for f in fills)
+    if tf > 0:
+        k_ = max(PROPS_WAR_FILL_K[0], min(PROPS_WAR_FILL_K[1], (240.0 - have) / tf))
+        for f in fills:
+            f["min"] *= k_
+    fills = [f for f in fills if f["min"] >= 1.0]
+    for f in fills:
+        for k in base:
+            f[k] = f[k] * f["min"] if f[k] is not None else None
+    men.extend(fills)
+    if sum(1 for m in men if m["st"]) < 3:
+        for m in sorted(men, key=lambda m: (-m["min"], m["id"]))[:5]:
+            m["st"] = True
+    return men
+
+
+def props_war(row, date_iso, sim_prof, men_a, men_h, runs=NBA_WAR_RUNS):
+    """One game through the war machine (28 Nov 2026). Every projected prop of row["props"] gets
+      war   {p, raw, mean, sd}: the chance of the over on the replays' shape with their mean set on his projection (pushes
+            out), the plain share of the replays over the line, and the replays' own mean and spread for the line;
+      wlad  [[k, the chance of k or more], ...]: his odds shape at round numbers about the line;
+    and the game's block is returned for row["war"]: {v, n, men, sd, ties, ot, gone, tot, lines, scale, rows, posted, fill,
+    rest, plain, secs} (nbawar.war_card; the page reads how any two lines move together off men, sd and ties). The clubs
+    are the ledger's profiles (league-average ones where a club has none, `plain`); the game is the book's when the row
+    carries its spread and total (the men with no line posted are scaled so each club adds to the book's points). The
+    replays are seeded by the date and the two clubs, so the same inputs give the same file."""
+    aab, hab = row["aab"], row["hab"]
+    t0 = time.time()
+    setup = None
+    if sim_prof:
+        try:
+            setup = nbasim.setup_from_profiles(sim_prof, aab, hab, date_iso)
+        except Exception:   # noqa: BLE001
+            setup = None
+    plain = not setup
+    if plain:
+        setup = nbawar.plain_setup(aab, hab)
+    try:
+        tot, sp = float(row.get("total")), float(row.get("spread"))
+        lines = ((tot + sp) / 2.0, (tot - sp) / 2.0)        # the home side's number and the total, as each club's points (away, home)
+    except (TypeError, ValueError):
+        lines = None
+    seed = sum((i + 1) * ord(c) for i, c in enumerate("%s %s %s" % (date_iso, aab, hab))) % 2000000011
+    ws = nbawar.war_setup(setup, men_a, men_h, seed=seed, lines=lines)
+    nbawar.war_tune(ws, seed=seed + 1)
+    run = nbawar.war_run(ws, n=runs, seed=seed + 2)
+    live = [x for x in row["props"] if x.get("p") is not None and x.get("proj") is not None]
+    card = nbawar.war_card(ws, run, [{"pid": x["pid"], "mk": x["mk"], "line": x["line"], "proj": x["proj"]} for x in live])
+    read = 0
+    for x, r in zip(live, card["rows"]):
+        if r:
+            x["war"] = {"p": r["p"], "raw": r["raw"], "mean": r["mean"], "sd": r["sd"]}
+            x["wlad"] = r["lad"]
+            read += 1
+    game = card["game"]
+    game.update({"rows": read, "posted": [sum(1 for m in men if not m.get("fill")) for men in (men_a, men_h)], "fill": [sum(1 for m in men if m.get("fill")) for men in (men_a, men_h)],
+                 "rest": [any(m.get("rest") for m in side) for side in ws["men"]], "plain": plain, "secs": round(time.time() - t0, 1)})
+    return game
+
+
+def props_war_game(row, date_iso, sim_prof, injuries, logs_this, logs_last, rosters, club_dates, lineups, drift, log, runs=NBA_WAR_RUNS):
+    """The war machine on one game, as the props run calls it once the game's props are projected: the two rotations
+    (props_war_men), the replays (props_war), the game's block on row["war"] and a line in the run's window. Returns
+    the seconds it took (0 where the game was not played). It is a reading BESIDE the props and must never cost the run:
+    a club with no rotation in hand is not played, and whatever goes wrong inside is said in the window and on the row
+    ({"off": why}), the game's props left exactly as they were."""
+    aab, hab = row["aab"], row["hab"]
+    try:
+        men_a = props_war_men(aab, row["props"], injuries, logs_this, logs_last, (rosters or {}).get(aab), club_dates, lineups, drift)
+        men_h = props_war_men(hab, row["props"], injuries, logs_this, logs_last, (rosters or {}).get(hab), club_dates, lineups, drift)
+        thin = [NBA_NICK.get(ab, ab) for ab, men in ((aab, men_a), (hab, men_h)) if len(men) < PROPS_WAR_MIN_MEN or sum(m["min"] for m in men) < PROPS_WAR_MIN_MINUTES]
+        if thin:
+            row["war"] = {"off": "no rotation in hand for %s" % " and ".join(thin)}
+            log("  the war machine: not played, %s" % row["war"]["off"])
+            return 0.0
+        w = row["war"] = props_war(row, date_iso, sim_prof, men_a, men_h, runs)
+        log("  the war machine: %d replays in %.1f s, %d props read; %s %.1f, %s %.1f a replay%s; %d and %d men with a line, %d and %d without%s; overtime %.1f%%, a fourth begun 16 or more apart %.0f%%" % (
+            w["n"], w["secs"], w["rows"], row.get("away") or aab, w["tot"][0], row.get("home") or hab, w["tot"][1],
+            (" (the book's %.1f and %.1f)" % tuple(w["lines"])) if w.get("lines") else " (no spread and total: the men's own sums)",
+            w["posted"][0], w["posted"][1], w["fill"][0], w["fill"][1], " (league-average clubs: no profile)" if w.get("plain") else "", 100.0 * w["ot"], 100.0 * w["gone"]))
+        return w["secs"]
+    except Exception as e:  # noqa: BLE001
+        row["war"] = {"off": "the replays failed (%s)" % e}
+        for x in row["props"]:
+            x.pop("war", None)
+            x.pop("wlad", None)
+        log("  the war machine: failed on this game (%s); its props stand as they are, without the replays" % e)
+        return 0.0
+
+
 def make_nba_props(date_iso, out_dir, log, topup=False, sim_runs=NBA_SIM_RUNS, close=False):
     """The day's player props with the slate's projection beside each, for The
     Super Model's Props tab: nba-props-DATE.json. The lines come from The Odds
@@ -7375,6 +7610,13 @@ def make_nba_props(date_iso, out_dir, log, topup=False, sim_runs=NBA_SIM_RUNS, c
     lineups = nba_lineups(date_iso, log)
     if (lineups or {}).get("rw"):
         injuries, _rw_notes = nba_injuries_rotowire(injuries, lineups, [logs_this, logs_last], log)
+    war_note = None if close else nba_war_note()
+    war_on = not close and war_note is None
+    war_games, war_secs = 0, 0.0
+    if war_note:
+        nba_sim_engine_shout(log, war_note)
+    elif war_on:
+        log("The war machine (28 Nov 2026): each game replayed man by man %d times once its props are projected. A prop's own chance is not changed by it; the replays' chance and his odds shape ride beside it, and the same-game pairs are joined by how the two lines moved together in the replays." % NBA_WAR_RUNS)
     dvp_this = nba_dvp_table(led["games"] if led else [], date_iso)
     dvp_last = nba_dvp_table(prior["games"] if prior else [])
     log("Defence v position from the ledgers: %d defence-position-market factors this season, %d last season (guards, forwards, centres)." % (len(dvp_this), len(dvp_last)))
@@ -7531,9 +7773,16 @@ def make_nba_props(date_iso, out_dir, log, topup=False, sim_runs=NBA_SIM_RUNS, c
         for x in row["props"][:3]:
             if x.get("p") is not None:
                 log("    %s %s %s %s at %+d: %.1f%% (needs %.1f%%) %s · proj %.1f" % (x["name"], x["side"], x["line"], dict((m, lab) for m, _a, lab in PROPS_MARKETS)[x["mk"]], x["price"], x["chance"] * 100, x["need"] * 100, x["band"], x["proj"]))
+        if war_on and projected:
+            secs_ = props_war_game(row, date_iso, sim_prof, injuries, logs_this, logs_last, rosters, club_dates, lineups, drift, log)
+            if (row.get("war") or {}).get("ties") is not None:
+                war_games += 1
+                war_secs += secs_
         games.append(row)
+    war_doc = {"on": war_on, "v": (getattr(nbawar, "VERSION", None) if nbawar is not None else None), "runs": NBA_WAR_RUNS if war_on else 0, "games": war_games, "secs": round(war_secs, 1), "note": war_note,
+               "what": "each game replayed man by man (nbawar.py): `war` and `wlad` on a projected prop, `war` on its game; a prop's own chance is not changed"}
     doc = {"format": PROPS_CLOSE_FORMAT if close else PROPS_FORMAT, "version": 1, "date": date_iso, "generated": now_utc(), "source": "slate.py nba-props%s: The Odds API, the ledgers, ESPN, HashtagBasketball" % (" --close" if close else ""),
-           "credits": credits_used, "games": games, "ledgers": ledgers,   # what the run read (23 Oct 2026): the page says so when nothing projects
+           "credits": credits_used, "games": games, "ledgers": ledgers, "war": war_doc,   # what the run read (23 Oct 2026): the page says so when nothing projects
            "levers": PROPS_LEVERS, "drift": dict((k, round(v, 4)) for k, v in drift.items()), "league_out": (round(league_out, 1) if league_out is not None else None),   # the levers as corrected on 13 Nov 2026
            "method": {"anchor": PROPS_ANCHOR, "model": PROPS_MODEL_W, "side_shade": PROPS_SIDE_SHADE, "shade_tent": PROPS_SHADE_TENT, "script_per_point": PROPS_SCRIPT_PER_POINT, "script_base": PROPS_SCRIPT_BASE, "sd_k": PROPS_SD_K, "out_min_per30": PROPS_OUT_MIN_PER30, "out_rate_per30": PROPS_OUT_RATE_PER30, "dvp_weight": PROPS_DVP_WEIGHT, "dvp_shrink": PROPS_DVP_SHRINK,
                       "match_alpha": PROPS_MATCH_ALPHA, "pace": "the game's possessions against the club's own", "usage_sd": PROPS_USAGE_SD, "role_sd": PROPS_ROLE_SD, "usage_cuts": PROPS_USAGE_CUTS, "thin_sd": PROPS_THIN_SD,
@@ -11452,6 +11701,204 @@ def selftest():
           and splits_sheet(os.path.join(spl_dir5, "nope.json"), "2026-11-19", "x") is None)
     check("splits: the self-test never reads the site, and the three leagues are DraftKings' own numbers",
           SPLITS["on"] is False and make_splits("2026-11-19", spl_dir2, spl_log2.append, ("NBA",)) is None and SPLITS_LEAGUE == {"NBA": 42648, "NHL": 42133, "MLB": 84240} and "splits" in TODAY_MODES)
+
+    print("the war machine")
+    class _WarOld:          # stand-ins for the two files at other versions
+        VERSION, NEEDS_SIM = 0, 3
+    class _WarNew:
+        VERSION, NEEDS_SIM = 1, 4
+    check("war: the props run replays its games only on the nbawar.py it is written for, on an nbasim.py that file can stand on, and says which file to copy when it cannot",
+          nbawar is not None and nba_war_note() is None and NBA_WAR_NEEDS == 1 and nbawar.VERSION == 1 and nbawar.NEEDS_SIM <= nbasim.VERSION and NBA_WAR_RUNS == 6000
+          and nba_war_note(mod=None).startswith("NO nbawar.py: the war machine's file is not in this folder") and "the same-game pairs keep their four fixed factors" in nba_war_note(mod=None) and "the next props run picks it up" in nba_war_note(mod=None)
+          and nba_war_note(mod=_WarOld).startswith("OLD nbawar.py: the nbawar.py in this folder is version 0 and this slate.py is written for version 1.")
+          and nba_war_note(mod=_WarNew).startswith("OLD nbasim.py for the war machine: nbawar.py stands on nbasim.py engine 4 and the one in this folder is engine %d." % nbasim.VERSION)
+          and nba_war_note(mod=_WarNew, sim=None).startswith("OLD nbasim.py for the war machine: nbawar.py stands on nbasim.py engine 4 and the one in this folder is engine 0.")
+          and nba_war_note(mod=nbawar, sim=nbasim) is None)
+    def wman(tag, i, st, mn, pts, reb, ast, tpm, fill=False):
+        return {"id": "%s%d" % (tag, i), "n": "%s man %d" % (tag, i), "st": st, "min": mn, "pts": pts, "reb": reb, "ast": ast, "tpm": tpm, "fill": fill}
+    def wclub(tag):
+        return [wman(tag, 0, True, 35, 27.0, 6.0, 7.0, 3.0), wman(tag, 1, True, 33, 19.0, 5.0, 4.0, 2.2), wman(tag, 2, True, 31, 15.0, 8.5, 2.5, 1.2), wman(tag, 3, True, 30, 12.0, 4.5, 3.0, 1.8),
+                wman(tag, 4, True, 27, 10.0, 9.0, 1.5, 0.3), wman(tag, 5, False, 24, 11.0, 3.5, 3.0, 1.5), wman(tag, 6, False, 20, 8.0, 3.0, 1.5, 1.0),
+                wman(tag, 7, False, 17, 6.0, 3.0, 1.2, 0.7, True), wman(tag, 8, False, 13, 4.5, 2.5, 0.8, 0.5, True), wman(tag, 9, False, 10, 3.0, 2.0, 0.6, 0.3, True)]
+    w_ws = nbawar.war_setup(nbawar.plain_setup("AAA", "HHH"), wclub("A"), wclub("H"), seed=11, lines=(112.0, 118.0))
+    w_a, w_h = w_ws["men"]
+    w_room = (240.0 - 3.0 - 200.0) / 40.0      # the three men with no line make room for the unnamed reserves' three minutes: 40 of theirs to 37
+    w_filp = 13.5 * w_room + 0.40 * 3.0        # ... and with those reserves at a bench man's rate they have this many points to scale
+    check("war: the book's game: the men with no projection of their own are scaled so each club adds to the book's points (112 and 118 where the men add to 115.7: x0.731 and x1.169), a posted man's line is left alone, and the scoring is anchored there",
+          abs(w_ws["scale"][0] - (112.0 - 102.0) / w_filp) < 1e-9 and abs(w_ws["scale"][1] - (118.0 - 102.0) / w_filp) < 1e-9 and abs(sum(m["pts"] for m in w_a) - 112.0) < 1e-9 and abs(w_ws["tot"][1] - 118.0) < 1e-9
+          and [m["pts"] for m in w_a[:7]] == [27.0, 19.0, 15.0, 12.0, 10.0, 11.0, 8.0] and abs(w_a[7]["pts"] - 6.0 * w_room * w_ws["scale"][0]) < 1e-9 and abs(w_a[7]["tpm"] - 0.7 * w_room * w_ws["scale"][0]) < 1e-9 and abs(w_a[7]["reb"] - 3.0 * w_room) < 1e-9
+          and w_ws["lines"] == [112.0, 118.0] and nbawar.war_setup(nbawar.plain_setup("AAA", "HHH"), wclub("A"), wclub("H"), seed=11, anchor_n=300)["scale"] == [1.0, 1.0]
+          and nbawar.WAR["fill_k"] == (0.5, 1.6) and nbawar.war_setup(nbawar.plain_setup("AAA", "HHH"), wclub("A"), wclub("H"), seed=11, anchor_n=300, lines=(150.0, 60.0))["scale"] == [1.6, 0.5])
+    check("war: who a coach rides and who gives: a starter is ridden (1) and gives a fifth of a share; a posted bench man is ridden from fewer minutes than an unposted one and gives a sixth of what that man would; the club's unnamed reserves hold the rest of its three shares of give, and are not there when the men given carry them",
+          all(m["core"] == 1.0 and m["slack"] == nbawar.WAR["min_give"] == 0.2 for m in w_a[:5]) and abs(w_a[5]["core"] - 0.5) < 1e-9 and abs(w_a[6]["core"] - 0.5 * (20 - 18) / 6.0) < 1e-9 and w_a[7]["core"] == 0.0
+          and w_a[5]["slack"] == w_a[6]["slack"] == nbawar.WAR["slack_floor"] == 0.05 and abs(w_a[7]["slack"] - (1.0 - 9.0 / 16.0)) < 1e-9 and abs(w_a[9]["slack"] - (1.0 - 2.0 / 16.0)) < 1e-9
+          and len(w_a) == 11 and w_a[10].get("rest") is True and w_a[10]["n"] == nbawar.REST and w_a[10]["id"] is None and abs(w_a[10]["slack"] - (3.0 - (0.05 + 0.05 + 0.4375 + 0.6875 + 0.875))) < 1e-9
+          and w_a[10]["min"] == nbawar.WAR["rest_min"] == 3.0 and abs(w_a[7]["min"] - 17.0 * w_room) < 1e-9 and abs(sum(m["min"] for m in w_a) - 240.0) < 1e-9 and w_a[6]["min"] == 20.0
+          and len(nbawar.war_setup(nbawar.plain_setup("AAA", "HHH"), wclub("A") + [wman("A", 10, False, 6, 2.0, 1.0, 0.4, 0.2, True), wman("A", 11, False, 6, 2.0, 1.0, 0.4, 0.2, True)], wclub("H"), seed=11, anchor_n=300)["men"][0]) == 12
+          and abs(w_a[0]["msd"] - 4.3 * 0.80) < 1e-9 and abs(w_a[5]["msd"] - 5.5 * 0.97) < 1e-9 and abs(w_a[7]["msd"] - 5.8) < 1e-9 and (nbawar.WAR["own_sd"], nbawar.WAR["own_sd_bench"], nbawar.WAR["own_slack"], nbawar.WAR["own_core"]) == (0.80, 0.97, 0.15, 4.0))
+    nbawar.war_tune(w_ws, seed=12)
+    w_run = nbawar.war_run(w_ws, n=3000, seed=13)
+    w_cols = dict((c["id"], c) for side in w_run["men"] for c in side if c["id"] is not None)
+    def w_mean(v):
+        return sum(v) / float(len(v))
+    def w_corr(a, b):
+        ma, mb = w_mean(a), w_mean(b)
+        va, vb = sum((x - ma) ** 2 for x in a), sum((x - mb) ** 2 for x in b)
+        return sum((x - ma) * (y - mb) for x, y in zip(a, b)) / math.sqrt(va * vb) if va > 0 and vb > 0 else 0.0
+    w_off = max(abs(w_mean(w_cols["%s%d" % (t, i)][k]) - m[k]) / max(0.35, 0.05 * m[k]) for t, side in (("A", w_a), ("H", w_h)) for i, m in enumerate(side[:10]) for k in ("pts", "reb", "ast", "tpm"))
+    check("war: a replay is one whole box score: a club's points are its men's points added, in every replay; its minutes add to 240 and five more a man an overtime; a man's points hold his threes; every man's replays average his projection (three tuning passes) and his minutes his read",
+          all(fa == sum(c["pts"][r] for c in w_run["men"][0]) and fh == sum(c["pts"][r] for c in w_run["men"][1]) for r, (fa, fh) in enumerate(zip(w_run["fa"], w_run["fh"])))
+          and all(abs((sum(c["min"][r] for c in side) - 240.0) / 25.0 - round((sum(c["min"][r] for c in side) - 240.0) / 25.0)) < 1e-6 and sum(c["min"][r] for c in side) > 239.99 for side in w_run["men"] for r in range(0, 3000, 7))
+          and all(3 * t <= p_ for c in w_cols.values() for t, p_ in zip(c["tpm"], c["pts"])) and w_off < 1.0
+          and max(abs(w_mean(w_cols["A%d" % i]["min"]) - m["min"]) for i, m in enumerate(w_a[:10])) < 0.6 and abs(w_mean(w_run["fa"]) - 112.0) < 1.5 and abs(w_mean(w_run["fh"]) - 118.0) < 1.5 and 0.005 < w_run["ot"] < 0.09 and w_run["n"] == 3000)
+    class _Steady(object):       # a steady hand in place of the dice: every bell at `g` spreads from its middle, no short night, every share of the give its full size
+        def __init__(self, g):
+            self.g = g
+        def gauss(self, mu, sd):
+            return mu + self.g * sd
+        def random(self):
+            return 0.99
+        def gammavariate(self, a, b):
+            return 1.0
+        def uniform(self, a, b):
+            return a
+    w_ws0 = nbawar.war_setup(nbawar.plain_setup("AAA", "HHH"), wclub("A"), wclub("H"), seed=11, anchor_n=300)
+    w_s0 = w_ws0["men"][0]
+    w_sc, w_ss = sum(m["core"] for m in w_s0), sum(m["slack"] for m in w_s0)
+    (w_m0, _o0), (w_m2, _o2), (_m1, w_o1) = nbawar._appetite(w_s0, _Steady(0.0), 0.0), nbawar._appetite(w_s0, _Steady(0.0), 2.0), nbawar._appetite(w_s0, _Steady(1.0), 5.0)
+    w_t0 = [m["min"] for m in w_s0]
+    (w_q13, w_q4), (w_q13c, w_q4c) = nbawar._split(w_t0, w_s0, 1.0), nbawar._split(w_t0, w_s0, 0.2)
+    w_pre = [b_ * (1.0 - m["core"] * 0.8) for b_, m in zip(w_q4, w_s0)]
+    check("war: the minutes' own arithmetic, a steady hand in place of the dice: a game played tight lifts each man by how much his coach rides him and the club makes its 240 off the men who give, each by his share; a man's rates share his OWN luck alone; a fourth begun far apart cuts the men ridden and hands their minutes to the men who give, the first three quarters untouched",
+          abs(sum(w_m0) - 240.0) < 1e-9 and abs(sum(w_m2) - 240.0) < 1e-9 and max(abs((y_ - x_) - (2.0 * m["core"] - 2.0 * w_sc * m["slack"] / w_ss)) for x_, y_, m in zip(w_m0, w_m2, w_s0)) < 1e-9
+          and w_m2[0] > w_m0[0] and w_m2[9] < w_m0[9] and max(abs(o_ - math.log((m["mid"] + m["msd"]) / m["min"])) for o_, m in zip(w_o1[:7], w_s0[:7])) < 1e-12
+          and abs(sum(w_q4) - 60.0) < 1e-9 and abs(sum(w_q4c) - 60.0) < 1e-9 and abs(sum(w_q13) - 180.0) < 1e-9 and w_q13 == w_q13c
+          and max(abs(c_ - (p_ + (60.0 - sum(w_pre)) * m["slack"] / w_ss)) for c_, p_, m in zip(w_q4c, w_pre, w_s0)) < 1e-9 and w_q4c[0] < 0.45 * w_q4[0] and w_q4c[9] > 2.0 * w_q4[9]
+          and nbawar._fill([10.0, 10.0, 4.0], 30.0, 12.0) == [12.0, 12.0, 6.0] and nbawar._fill([5.0, 5.0], 10.0, 12.0) == [5.0, 5.0] and nbawar.WAR["garbage"] == ((21, 0.20), (16, 0.66), (11, 0.95)))
+    w_star = wclub("A")
+    w_star[0] = wman("A", 0, True, 37, 34.0, 8.0, 12.0, 4.0)
+    w_ws3 = nbawar.war_setup(nbawar.plain_setup("AAA", "HHH"), w_star, wclub("H"), seed=21)
+    nbawar.war_tune(w_ws3, seed=22)
+    w_tot3, _fg3 = nbawar._pilot(w_ws3, 2500, nbawar.random.Random(23))
+    check("war: the tuning run takes three passes: a man who scores a third of his club's points and passes for half its baskets is on his projected assists after them (one pass leaves him three quarters of an assist short of twelve)",
+          abs(w_tot3[0][0][2] / 2500.0 - 12.0) < 0.4 and abs(w_tot3[0][0][0] / 2500.0 - 34.0) < 1.4 and w_ws3["tuned"] == 1500)
+    w_again, w_other = nbawar.war_run(w_ws, n=40, seed=13), nbawar.war_run(w_ws, n=40, seed=14)
+    check("war: the same seed gives the same replays, another seed others",
+          w_again["fa"] == w_run["fa"][:40] and w_again["men"][1][0]["reb"] == w_run["men"][1][0]["reb"][:40] and w_other["fa"] != w_again["fa"])
+    w_st = ["A%d" % i for i in range(5)]
+    w_pp = w_mean([w_corr(w_cols[a]["pts"], w_cols[b]["pts"]) for a in w_st for b in w_st if a < b])
+    w_ap = w_mean([w_corr(w_cols[a]["ast"], w_cols[b]["pts"]) for a in w_st for b in w_st if a != b])
+    w_mm = w_mean([w_corr(w_cols[a]["min"], w_cols[b]["min"]) for a in w_st for b in w_st if a < b])
+    w_md = w_mean([w_corr(w_cols[a]["min"], w_cols[b]["min"]) for a in w_st for b in ("A8", "A9")])
+    w_mo = w_mean([w_corr(w_cols[a]["min"], w_cols["H%d" % j]["min"]) for a in w_st for j in range(5)])
+    w_m5, w_m7 = (w_mean([w_corr(w_cols[a]["min"], w_cols[b]["min"]) for a in w_st]) for b in ("A5", "A7"))
+    w_pra = [x + y + z for x, y, z in zip(w_cols["A0"]["pts"], w_cols["A0"]["reb"], w_cols["A0"]["ast"])]
+    check("war: what ties the lines: one man's points go with his rebounds a little, with his threes a lot and with his three together nearly whole; two starters of a club share one ball (their points against each other) and a passer's assists are his mates' makes; the starters' minutes rise and fall together, the other club's with them, and against the end of their own bench; a posted sixth man's go with the starters'",
+          0.05 < w_corr(w_cols["A0"]["pts"], w_cols["A0"]["reb"]) < 0.45 and w_corr(w_cols["A0"]["pts"], w_cols["A0"]["tpm"]) > 0.45 and w_corr(w_cols["A0"]["pts"], w_pra) > 0.85
+          and -0.15 < w_pp < -0.015 and 0.015 < w_ap < 0.15 and 0.1 < w_mm < 0.45 and w_md < -0.08 and 0.1 < w_mo < 0.3 and nbawar.WAR["min_game"] == 2.0 and nbawar.WAR["min_club"] == 3.6
+          and w_m5 > -0.03 and w_m5 - w_m7 > 0.2)      # the posted sixth man rides with the starters; the unposted man read sixteen minutes gives to them
+    w_want = [{"pid": "A0", "mk": "pts", "line": 26.5, "proj": 27.0}, {"pid": "A0", "mk": "pra", "line": 39.5, "proj": 40.0}, {"pid": "A1", "mk": "reb", "line": 5.0, "proj": 5.0}, {"pid": "ZZ", "mk": "pts", "line": 1.5, "proj": 2.0},
+              {"pid": "A2", "mk": "stl", "line": 1.5, "proj": 1.0}, {"pid": "H0", "mk": "tpm", "line": 2.5, "proj": None}, {"pid": "H0", "mk": "pts", "line": 26.5, "proj": 29.0}]
+    w_card = nbawar.war_card(w_ws, w_run, w_want)
+    w_rows, w_g = w_card["rows"], w_card["game"]
+    w_t = nbawar.unpack_ties(w_g["ties"])
+    w_h0 = w_cols["H0"]["pts"]
+    check("war: a prop read off the replays: the plain share is a count (pushes out on a whole line), the chance is that share with the replays' mean set on his projection (a projection above their mean lifts it), his odds shape runs down in eight rungs at most; a man the run did not play and a market it does not carry get nothing",
+          w_rows[3] is None and w_rows[4] is None and all(w_rows[i] for i in (0, 1, 2, 5, 6))
+          and abs(w_rows[0]["raw"] - sum(1 for x in w_cols["A0"]["pts"] if x > 26.5) / 3000.0) < 6e-5 and abs(w_rows[1]["raw"] - sum(1 for x in w_pra if x > 39.5) / 3000.0) < 6e-5
+          and abs(w_rows[2]["raw"] - sum(1 for x in w_cols["A1"]["reb"] if x > 5) / float(sum(1 for x in w_cols["A1"]["reb"] if x != 5))) < 6e-5 and w_rows[5]["p"] == w_rows[5]["raw"]
+          and abs(w_rows[6]["mean"] - w_mean(w_h0)) < 0.006 and (w_rows[6]["p"] > w_rows[6]["raw"]) == (29.0 > w_mean(w_h0)) and abs(w_rows[6]["p"] - w_rows[6]["raw"]) > 0.01
+          and all(1 <= len(r["lad"]) <= 8 and all(a[0] < b[0] and a[1] >= b[1] for a, b in zip(r["lad"], r["lad"][1:])) and all(0.02 <= a[1] <= 0.98 for a in r["lad"]) for r in w_rows if r)
+          and [a[0] % 5 for a in w_rows[0]["lad"]] == [0] * len(w_rows[0]["lad"]) and abs(w_rows[0]["sd"] - math.sqrt(sum((x - w_mean(w_cols["A0"]["pts"])) ** 2 for x in w_cols["A0"]["pts"]) / 3000.0)) < 0.006
+          and nbawar.over_share({0: 50, 1: 30, 2: 20}, 100, 0.5) == 0.5 and nbawar.over_share({0: 50, 1: 30, 2: 20}, 100, 1.5) == 0.2 and abs(nbawar.over_share({0: 50, 1: 30, 2: 20}, 100, 1.0) - 0.2 / 0.7) < 1e-12
+          and abs(nbawar.over_share({0: 50, 1: 30, 2: 20}, 100, 0.5, 0.1) - 0.47) < 1e-12 and abs(nbawar.over_share({0: 50, 1: 30, 2: 20}, 100, 0.5, -0.1) - 0.55) < 1e-12 and nbawar.over_share({3: 10}, 10, 3.0) == 0.5)
+    check("war: the game's table: the men with a prop in the order met, four spreads a man, and every two of their columns' ties packed two characters each; a tie read back off it is the plain correlation of the two lines' values (a combination its parts added), 1 for a line with itself and nothing for a man not on it",
+          w_g["men"] == ["A0", "A1", "H0"] and w_g["v"] == 1 and w_g["n"] == 3000 and len(w_g["sd"]) == 3 and all(len(x) == 4 for x in w_g["sd"]) and len(w_g["ties"]) == 2 * (12 * 11 // 2) and len(w_t) == 66
+          and abs(nbawar.tie(w_g, "A0", "pts", "A0", "pra", w_t) - w_corr(w_cols["A0"]["pts"], w_pra)) < 0.003 and abs(nbawar.tie(w_g, "A0", "pts", "A1", "reb") - w_corr(w_cols["A0"]["pts"], w_cols["A1"]["reb"])) < 0.003
+          and abs(nbawar.tie(w_g, "H0", "tpm", "A0", "pra", w_t) - w_corr(w_cols["H0"]["tpm"], w_pra)) < 0.003 and abs(nbawar.tie(w_g, "A0", "pra", "A0", "pra", w_t) - 1.0) < 1e-9 and nbawar.tie(w_g, "A0", "pts", "ZZ", "pts") is None
+          and nbawar.tie(w_g, "A0", "pts", "A0", "pra", w_t) > 0.85 and abs(w_g["tot"][0] - w_mean(w_run["fa"])) < 0.051 and w_g["lines"] == [112.0, 118.0] and w_g["ot"] == round(w_run["ot"], 4) and w_g["gone"] == round(w_run["garbage"], 4)
+          and max(abs(a - b) for a, b in zip(nbawar.unpack_ties(nbawar.pack_ties([-1.0, -0.5, -0.0123, 0.0, 0.3333, 0.97, 1.0])), [-1.0, -0.5, -0.0123, 0.0, 0.3333, 0.97, 1.0])) < 0.0003 and nbawar.pack_ties([-1.0, 1.0]) == "AA__")
+    check("war: two legs both landing: with no tie the product, with a full one the lesser leg, with a full one against them what is left over; an over and an under read the tie turned over; even legs tied at r land together 1/4 + asin(r)/2pi",
+          abs(nbawar.both(0.55, 0.60, 0.0) - 0.33) < 1e-6 and abs(nbawar.both(0.55, 0.60, 0.9995) - 0.55) < 0.002 and abs(nbawar.both(0.55, 0.60, -0.9995) - 0.15) < 0.002 and abs(nbawar.both(0.3, 0.4, -0.9995)) < 0.002
+          and abs(nbawar.both(0.55, 0.60, 0.4, same=False) - nbawar.both(0.55, 0.60, -0.4)) < 1e-12 and abs(nbawar.both(0.55, 0.60, 0.4) - nbawar.both(0.60, 0.55, 0.4)) < 1e-9
+          and abs(nbawar.both(0.5, 0.5, 0.5) - (0.25 + math.asin(0.5) / (2.0 * math.pi))) < 1e-7 and nbawar.both(0.55, 0.60, 0.3) > 0.33 > nbawar.both(0.55, 0.60, -0.3)
+          and abs(nbawar.both(0.55, 0.60, 0.3) + nbawar.both(0.55, 0.40, 0.3, same=False) - 0.55) < 1e-7 and abs(nbawar._inv_phi(0.975) - 1.959964) < 1e-5 and abs(nbawar._inv_phi(0.5)) < 1e-9
+          and abs(nbawar._inv_phi(0.99) - 2.326348) < 1e-5 and abs(nbawar._inv_phi(0.01) + 2.326348) < 1e-5 and abs(nbawar.both(0.99, 0.6, 0.0) - 0.594) < 1e-6 and abs(nbawar.both(0.01, 0.6, 0.0) - 0.006) < 1e-6)
+    # the rotation the props run hands it: a toy club of eleven on eight games
+    def wlog(pid, name, mn, st, pts, reb, ast, tpm, upto=8, team="AAA"):
+        return (pid, {"n": name, "team": team, "pos": "G", "g": [{"d": "2026-11-%02d" % (2 * i + 1), "tm": team, "opp": "ZZZ", "home": bool(i % 2), "min": float(mn), "st": 1 if st else 0, "pts": pts, "reb": reb, "ast": ast, "tpm": tpm, "full": True} for i in range(upto)]})
+    wl = dict([wlog("1", "Star One", 36, True, 28, 7, 8, 3), wlog("2", "Star Two", 34, True, 20, 5, 4, 2), wlog("3", "Big Three", 30, True, 14, 10, 2, 0), wlog("4", "Wing Four", 30, True, 12, 4, 3, 2), wlog("5", "Guard Five", 28, True, 10, 3, 5, 1),
+               wlog("6", "Sixth Man", 24, False, 11, 3, 3, 2), wlog("7", "Seventh", 20, False, 8, 4, 1, 1), wlog("8", "Eighth", 16, False, 6, 2, 2, 1), wlog("9", "Ninth Out", 14, False, 5, 2, 1, 0),
+               wlog("10", "Tenth Maybe", 10, False, 3, 2, 1, 0), wlog("11", "Gone Since", 12, False, 4, 2, 1, 0, upto=4), wlog("12", "Other Club", 30, True, 15, 5, 5, 1, team="BBB")])
+    def witem(pid, name, mk, line, proj, mins, starter=True, team="AAA"):
+        return {"pid": pid, "name": name, "team": team, "opp": "BBB", "home": False, "mk": mk, "line": line, "proj": proj, "mins": mins, "starter": starter, "p": 0.5, "pm": 0.5, "sd": 5.0}
+    w_items = [witem("1", "Star One", "pts", 27.5, 28.4, 35.5), witem("1", "Star One", "reb", 6.5, 7.1, 35.5), witem("1", "Star One", "ast", 7.5, 7.9, 35.5), witem("1", "Star One", "tpm", 2.5, 3.1, 35.5),
+               witem("2", "Star Two", "pts", 19.5, 20.5, 33.0), witem("2", "Star Two", "pr", 24.5, 25.9, 33.0), witem("6", "Sixth Man", "pra", 16.5, 18.0, 25.0, starter=None),
+               {"pid": "3", "name": "Big Three", "team": "AAA", "mk": "reb", "line": 9.5, "proj": None, "mins": None, "p": None}, witem("12", "Other Club", "pts", 14.5, 15.2, 31.0, team="BBB")]
+    w_inj = {"AAA": [{"id": "9", "n": "Ninth Out", "st": "Out"}, {"id": "10", "n": "Tenth Maybe", "st": "Questionable"}]}
+    w_dates = props_club_dates(wl)
+    w_men = props_war_men("AAA", w_items, w_inj, wl, {}, None, w_dates, None, None)
+    w_by = dict((m["id"], m) for m in w_men)
+    w_r6 = dict((k, props_rate(wl["6"]["g"], None, k)["rate"] * 25.0) for k in ("pts", "reb", "ast", "tpm"))
+    w_f6 = 18.0 / (w_r6["pts"] + w_r6["reb"] + w_r6["ast"])
+    w_fill = [m for m in w_men if m.get("fill")]
+    w_k = (240.0 - (35.5 + 33.0 + 25.0)) / (30.0 + 30.0 + 28.0 + 20.0 + 16.0 + 10.0 * PROPS_MAYBE_PLAYS)
+    check("war: a club's men for the replays: every man with a projected prop at the props engine's own minutes and means; a part with no line of its own off a combination that holds it, else off his own rate and made to add to a combination he does have; a prop with no projection posts nobody",
+          [m["id"] for m in w_men[:3]] == ["1", "2", "6"] and not any(m.get("fill") for m in w_men[:3]) and (w_by["1"]["min"], w_by["1"]["pts"], w_by["1"]["reb"], w_by["1"]["ast"], w_by["1"]["tpm"], w_by["1"]["st"]) == (35.5, 28.4, 7.1, 7.9, 3.1, True)
+          and abs(w_by["2"]["reb"] - (25.9 - 20.5)) < 1e-9 and abs(w_by["2"]["ast"] - props_rate(wl["2"]["g"], None, "ast")["rate"] * 33.0) < 1e-9 and abs(w_by["2"]["tpm"] - props_rate(wl["2"]["g"], None, "tpm")["rate"] * 33.0) < 1e-9
+          and abs(w_by["6"]["pts"] + w_by["6"]["reb"] + w_by["6"]["ast"] - 18.0) < 1e-9 and abs(w_by["6"]["pts"] - w_r6["pts"] * w_f6) < 1e-9 and abs(w_by["6"]["tpm"] - w_r6["tpm"]) < 1e-9 and w_by["6"]["st"] is False and w_by["6"]["min"] == 25.0
+          and w_by["3"].get("fill") is True)
+    check("war: ... and the rest of its rotation, marked: the men with no line posted, not the man listed Out, not a man of another club, not a man gone from its last games; a man listed short of Out at the share of nights he plays; their minutes scaled so the club adds to its 240 and their lines their own rates at those minutes",
+          sorted(m["id"] for m in w_fill) == ["10", "3", "4", "5", "7", "8"] and "9" not in w_by and "11" not in w_by and "12" not in w_by and all(m.get("fill") is True for m in w_fill)
+          and abs(sum(m["min"] for m in w_men) - 240.0) < 1e-9 and PROPS_WAR_FILL_K[0] < w_k < PROPS_WAR_FILL_K[1] and abs(w_by["3"]["min"] - 30.0 * w_k) < 1e-9 and abs(w_by["10"]["min"] - 10.0 * PROPS_MAYBE_PLAYS * w_k) < 1e-9
+          and abs(w_by["3"]["reb"] - 10.0 / 30.0 * 30.0 * w_k) < 1e-9 and abs(w_by["7"]["pts"] - 8.0 / 20.0 * 20.0 * w_k) < 1e-9 and w_by["3"]["st"] is True and w_by["7"]["st"] is False and sum(1 for m in w_men if m["st"]) == 5
+          and len(props_war_men("AAA", w_items, w_inj, wl, {}, {"1": "Star One", "2": "Star Two", "6": "Sixth Man", "3": "Big Three"}, w_dates, None, None)) == 4
+          and [m["id"] for m in props_war_men("BBB", w_items, w_inj, wl, {}, None, w_dates, None, None)] == ["12"] and props_war_men("CCC", w_items, w_inj, wl, {}, None, w_dates, None, None) == []
+          and (PROPS_WAR_FILL, PROPS_WAR_FILL_K, PROPS_WAR_MIN_MEN, PROPS_WAR_MIN_MINUTES) == (9, (0.3, 1.6), 5, 150.0))
+    wl0 = dict((pid, dict(e, g=[dict(g_, st=0) for g_ in e["g"]])) for pid, e in wl.items())
+    w_men0 = props_war_men("AAA", [dict(x, starter=None) for x in w_items], w_inj, wl0, {}, None, w_dates, None, None)
+    check("war: a club with no five to speak of (nobody read as a starter) takes the five read to play the most",
+          sorted(m["id"] for m in w_men0 if m["st"]) == ["1", "2", "3", "4", "5"] and sum(1 for m in w_men0 if m["st"]) == 5 and len(w_men0) == len(w_men))
+    # one game through it, as the run calls it: the home club the same eleven under other names
+    wl2 = dict(wl)
+    for pid, e in list(wl.items()):
+        if e["team"] == "AAA":
+            wl2["h" + pid] = {"n": "Home " + e["n"], "team": "HHH", "pos": "G", "g": [dict(g_, tm="HHH") for g_ in e["g"]]}
+    def wrow(spread=-4.5, total=226.5):
+        its = [dict(x) for x in w_items if x["team"] == "AAA"] + [dict(x, pid="h" + x["pid"], name="Home " + x["name"], team="HHH", opp="AAA", home=True) for x in w_items if x["team"] == "AAA"]
+        return {"aab": "AAA", "hab": "HHH", "away": "Aways", "home": "Homes", "spread": spread, "total": total, "props": its}
+    w_row, w_lines = wrow(), []
+    w_secs = props_war_game(w_row, "2026-11-20", None, w_inj, wl2, {}, None, props_club_dates(wl2), None, None, w_lines.append, runs=400)
+    w_wg = w_row.get("war") or {}
+    w_live = [x for x in w_row["props"] if x.get("p") is not None]
+    check("war: one game as the run plays it: every projected prop gets the replays' chance, plain share, mean and spread and his odds shape, a prop with no projection nothing; the game's block carries the table, the book's points for each club (the home side's number and the total), the men posted and filled in, and the seconds; a line in the run's window says so",
+          w_secs == w_wg.get("secs") and w_wg.get("ties") and w_wg["n"] == 400 and w_wg["rows"] == len(w_live) == 14 and all(set(x["war"]) == {"p", "raw", "mean", "sd"} and x.get("wlad") for x in w_live)
+          and not any(x.get("war") or x.get("wlad") for x in w_row["props"] if x.get("p") is None) and w_wg["lines"] == [111.0, 115.5] and abs(w_wg["tot"][0] - 111.0) < 4.0 and abs(w_wg["tot"][1] - 115.5) < 4.0
+          and w_wg["posted"] == [3, 3] and w_wg["fill"] == [6, 7] and w_wg["rest"] == [True, True] and w_wg["plain"] is True and w_wg["men"] == ["1", "2", "6", "h1", "h2", "h6"] and len(w_wg["ties"]) == 2 * (24 * 23 // 2)
+          and len(w_lines) == 1 and w_lines[0].startswith("  the war machine: 400 replays in ") and "14 props read; Aways " in w_lines[0] and "(the book's 111.0 and 115.5); 3 and 3 men with a line, 6 and 7 without (league-average clubs: no profile)" in w_lines[0]
+          and all(abs(x["war"]["mean"] - x["proj"]) < 0.3 * x["war"]["sd"] for x in w_live)
+          and all((x["war"]["p"] - x["war"]["raw"]) * (x["proj"] - x["war"]["mean"]) >= 0 for x in w_live) and any(abs(x["war"]["p"] - x["war"]["raw"]) > 0.004 for x in w_live))
+    w_row2, w_row3, w_row6 = wrow(), wrow(None, None), wrow()
+    props_war_game(w_row2, "2026-11-20", None, w_inj, wl2, {}, None, props_club_dates(wl2), None, None, lambda l: None, runs=400)
+    props_war_game(w_row6, "2026-11-21", None, w_inj, wl2, {}, None, props_club_dates(wl2), None, None, lambda l: None, runs=400)
+    props_war_game(w_row3, "2026-11-21", None, w_inj, wl2, {}, None, props_club_dates(wl2), None, None, w_lines.append, runs=400)
+    check("war: the replays are seeded by the date and the two clubs: the same game twice gives the same file, another date another draw; with no spread and total on the row the men's own sums are the game",
+          [(x["war"], x["wlad"]) for x in w_row2["props"] if x.get("war")] == [(x["war"], x["wlad"]) for x in w_row["props"] if x.get("war")] and w_row2["war"]["ties"] == w_wg["ties"]
+          and w_row6["war"]["ties"] != w_wg["ties"] and w_row6["war"]["lines"] == w_wg["lines"] and [x["war"]["raw"] for x in w_row6["props"] if x.get("war")] != [x["war"]["raw"] for x in w_row["props"] if x.get("war")]
+          and w_row3["war"]["lines"] is None and w_row3["war"]["scale"] == [1.0, 1.0] and w_row3["war"]["ties"] != w_wg["ties"] and "(no spread and total: the men's own sums)" in w_lines[1])
+    w_row4, w_row5, w_lines4 = wrow(), {"aab": "AAA", "hab": "CCC", "away": "Aways", "home": "Nobodies", "spread": -4.5, "total": 226.5, "props": [dict(x) for x in w_items if x["team"] == "AAA"]}, []
+    w_keep = nbawar.war_setup
+    try:
+        nbawar.war_setup = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("a fault in the replays"))
+        w_before = json.dumps(w_row4["props"], sort_keys=True)
+        w_secs4 = props_war_game(w_row4, "2026-11-20", None, w_inj, wl2, {}, None, props_club_dates(wl2), None, None, w_lines4.append, runs=400)
+    finally:
+        nbawar.war_setup = w_keep
+    w_secs5 = props_war_game(w_row5, "2026-11-20", None, w_inj, wl2, {}, None, props_club_dates(wl2), None, None, w_lines4.append, runs=400)
+    check("war: a reading beside the props never costs the run: a fault inside the replays is said in the window and on the game, its props left exactly as they were; a club with no rotation in hand is not played",
+          w_secs4 == 0.0 and w_row4["war"] == {"off": "the replays failed (a fault in the replays)"} and json.dumps(w_row4["props"], sort_keys=True) == w_before
+          and w_lines4[0] == "  the war machine: failed on this game (a fault in the replays); its props stand as they are, without the replays"
+          and w_secs5 == 0.0 and w_row5["war"] == {"off": "no rotation in hand for CCC"} and w_lines4[1] == "  the war machine: not played, no rotation in hand for CCC" and not any(x.get("war") for x in w_row5["props"]))
 
     print()
     if fails:

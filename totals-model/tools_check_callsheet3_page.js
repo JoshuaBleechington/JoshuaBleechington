@@ -4908,6 +4908,250 @@ const CHECKS = ["dome","playoff"];
       'the money\'s own record on the NBA record: every graded game with a count taken before the tip (two here; the third game\'s count came after the tip and is left out), the side with the larger bets by market at DraftKings\' own number and price (the Hawks +9.5 a win, the Hawks to win a loss), every market\'s named side (ten points or more, else most of the money), and the decision as it was given by where the larger bets stood (the Hawks at +450, the larger bets with them, a loss; the Spurs with no gap of 20 either way, a win)',
       JSON.stringify({ head: (e3T.tabs.money || {}).head, rows: e3m }));
 
+  // ---- 28 Nov 2026: the war machine -- the replays' read on a prop's panel; a same-game pair joined at the tie between its two lines, held to Python's own
+  //      arithmetic (web/callsheet3-war-fixture.json, tools_war_fixture.py); a three-leg ticket's two legs of one game joined the same way; the old factors
+  //      where the file carries no table; the table on one row of its game and kept through the trim; a marked pair kept as marked; the record's two tiles.
+  //      The night is dated 20 Nov 2026, so the rules of the day apply: a pair built at one app, the over priced -110 to -101 left off the lists ----
+  const WARFIX = JSON.parse(fs.readFileSync(path.join(__dirname, 'web/callsheet3-war-fixture.json'), 'utf8'));
+  await pg.evaluate(async () => { await smStore.ready; await smStore.removeItem('callsheet3.props.v1'); });
+  await reloaded();
+  const warT = await pg.evaluate(async (FX) => {
+    const wait = () => new Promise(r => setTimeout(r, 110));
+    const txt = e => (e ? e.innerText : '').replace(/\s+/g, ' ').trim(), dlg = document.getElementById('propDetail'), o = {}, D = '2026-11-20';
+    const load = async (doc, fname) => { const dt = new DataTransfer(); dt.items.add(new File([JSON.stringify(doc)], fname, { type: 'application/json' })); const inp = document.getElementById('slateFile'); inp.files = dt.files; inp.dispatchEvent(new Event('change', { bubbles: true })); await wait(); await wait(); };
+    const pick = async (id, v) => { const el = document.getElementById(id); el.value = v; el.dispatchEvent(new Event('change', { bubbles: true })); await wait(); };
+    const NAME = { A0: 'Star One', A1: 'Mate Two', H0: 'Foe Three', A4: 'Big Four' }, TEAM = { A0: 'AAA', A1: 'AAA', H0: 'HHH', A4: 'AAA' }, PM = { 'A0|pts': 0.55, 'A0|reb': 0.40, 'A1|pts': 0.47, 'H0|pra': 0.48, 'A0|pra': 0.49, 'A4|reb': 0.57, 'A4|pra': 0.52 };
+    const need = p => p < 0 ? -p / (-p + 100) : 100 / (p + 100), r4 = v => Math.round(v * 10000) / 10000;
+    const ov = L => [L + 2, L - 2, L + 3, L - 1, L + 1, L + 2, L + 4, L - 3, L + 1, L + 2], un = L => [L - 2, L + 2, L - 3, L + 1, L - 1, L - 2, L - 4, L + 3, L - 1, L - 2];   // four of the last five and seven of the last ten the pick's way
+    const lg = vals => vals.map((v, i) => ['2026-10-' + String(20 + i), 'OPP', i % 2, 32, v, ['won by 3']]);
+    const up = [{ k: 'pace', t: 'Pace', eff: 0.4, i: 0 }, { k: 'dvp', t: 'Defence v position', eff: 0.6, i: 0 }], dn = [{ k: 'pace', t: 'Pace', eff: -0.4, i: 0 }, { k: 'dvp', t: 'Defence v position', eff: -0.6, i: 0 }];
+    const LEG = { 'A0|pts': 1, 'A1|pts': 1 };   // the two of the game that pass a ticket leg's test: the star's points and his mate's, both overs
+    const row = (r, war) => {
+      const over = r.side === 'OVER', k = r.pid + '|' + r.mk, e = r4(r.chance - need(r.price));
+      const x = { pid: r.pid, name: NAME[r.pid], team: TEAM[r.pid], opp: TEAM[r.pid] === 'AAA' ? 'HHH' : 'AAA', home: TEAM[r.pid] === 'HHH', pos: 'G', mk: r.mk, line: r.line,
+        op: over ? r.price : -110, up: over ? -115 : r.price, book: 'fanatics', books: { fanatics: [r.line, over ? r.price : -110, over ? -115 : r.price] }, proj: r.proj, sd: 7.5, pm: PM[k], pb: 0.5,
+        p: over ? r.chance : r4(1 - r.chance), push: 0, side: r.side, chance: r.chance, price: r.price, need: r4(need(r.price)), edge: e, band: e > 0 ? 'LEAN' : 'no edge', mins: 34.0, rate36: 20.0, base: r.proj, med: r.proj, usg: 24, sdf: 1,
+        why: ['a reason'], log: LEG[k] ? lg(ov(r.line)) : [], starter: true, start_src: "RotoWire's expected five" };
+      if (LEG[k]) x.parts = up;
+      if (war) { x.war = { p: r.p, raw: r.raw, mean: r.mean, sd: r.sd }; x.wlad = r.lad; }
+      return x;
+    };
+    const far = () => ({ pid: 'F1', name: 'Far Man', team: 'CHI', opp: 'MIL', home: false, pos: 'G', mk: 'pts', line: 14.5, op: -105, up: -115, book: 'fanatics', books: { fanatics: [14.5, -105, -115] }, proj: 12.5, sd: 6, pm: 0.37, pb: 0.5, p: 0.40, push: 0,
+      side: 'UNDER', chance: 0.60, price: -115, need: r4(need(-115)), edge: r4(0.60 - need(-115)), band: 'LEAN', mins: 32, rate36: 14, base: 13, med: 13, usg: 20, sdf: 1, starter: true, start_src: "RotoWire's expected five", why: ['x'], log: lg(un(14.5)), parts: dn });
+    const farMate = () => ({ pid: 'F2', name: 'Far Mate', team: 'MIL', opp: 'CHI', home: true, pos: 'C', mk: 'reb', line: 9.5, op: -112, up: -108, book: 'fanatics', books: { fanatics: [9.5, -112, -108] }, proj: 10.5, sd: 3.5, pm: 0.61, pb: 0.5, p: 0.55, push: 0,
+      side: 'OVER', chance: 0.55, price: -112, need: r4(need(-112)), edge: r4(0.55 - need(-112)), band: 'LEAN', mins: 30, rate36: 12, base: 10, med: 10, usg: 16, sdf: 1, starter: true, start_src: "RotoWire's expected five", why: ['x'], log: [] });
+    const doc = (war, gen) => ({ format: 'callsheet3.props', version: 1, date: D, generated: gen, games: [
+      Object.assign({ gid: 'w1', away: 'Aways', home: 'Homes', aab: 'AAA', hab: 'HHH', spread: -6, total: 230, pace: 100, props: FX.rows.slice(0, 5).map(r => row(r, war)) }, war ? { war: FX.game } : { war: { off: 'the replays failed (a fault)' } }),
+      { gid: 'w2', away: 'Bulls', home: 'Bucks', aab: 'CHI', hab: 'MIL', spread: -2.5, total: 225.5, pace: 100, props: [far(), farMate()], war: { off: 'CHI: too few men to play the game' } }] });
+    const stored = () => JSON.parse(smStore.getItem('callsheet3.props.v1') || '[]');
+    const pairs = async () => {   // every pair card of the date, opened: its legs, what it says of both landing, the tile's words, how the chance is made
+      const out = [], n = document.querySelectorAll('#propsPairs .pk.pair').length;
+      for (let i = 0; i < n; i++) {
+        document.querySelectorAll('#propsPairs .pk.pair')[i].click(); await wait();
+        const t0 = [...dlg.querySelectorAll('#propDetailBody > .pd-tiles .pd-tile')][0];
+        out.push({ h3: txt(dlg.querySelector('h3')), both: t0 ? t0.querySelector('.v').textContent : '', sub: t0 ? txt(t0.querySelector('.s')) : '', how: txt(([...dlg.querySelectorAll('h4')].find(h => /^How the chance/.test(h.textContent)) || {}).nextElementSibling), subline: txt(dlg.querySelector('.pd-sub')) });
+        document.getElementById('propDetailClose').click(); await wait();
+      }
+      return out;
+    };
+    const tix = () => [...document.querySelectorAll('#propsBest .pk.t3')].map(e => ({ legs: [...e.querySelectorAll('.leg')].map(txt), pay: txt(e.querySelector('.t3pay')), stats: txt(e.querySelector('.t3stats')), n4: txt(e.querySelector('.n4')), all: txt(e) }));
+    const tickets = async () => { await pick('propsBelow', 't3'); await pick('propsLegs', '3'); const t = tix(); await pick('propsLegs', '2'); await pick('propsBelow', 'leans'); return t; };   // the three-leg tickets of the date, then the lists as they were
+    const warPanel = () => { const w = dlg.querySelector('.pd-war'); return w ? { h4: txt(w.querySelector('h4')), tiles: [...w.querySelectorAll('.pd-simtiles .pd-tile')].map(e => e.querySelector('.k').textContent + '=' + e.querySelector('.v').textContent + '|' + txt(e.querySelector('.s'))), lad: txt(w.querySelector('.pd-wlad')), base: [...w.querySelectorAll('.pd-base')].map(txt).pop() } : null; };
+    const card = (x, y) => [...document.querySelectorAll('#propsPairs .pk.pair')].find(c => x.test(txt(c)) && y.test(txt(c)));
+    const OWN = [/Star One OVER 26\.5/, /Star One UNDER 6\.5/], MATES = [/Star One OVER 26\.5/, /Mate Two OVER 18\.5/];
+    const legBtns = () => [...dlg.querySelectorAll('.pd-leg')].map(e => ({ h: txt(e.querySelector('h4')), b: e.querySelector('button[data-prop]') }));
+    const shut = async () => { document.getElementById('propDetailClose').click(); await wait(); };
+    document.getElementById('m-props').click(); await wait();
+    // two nights before: a big man's rebounds with his points + rebounds + assists. A combination is its parts added, each at HIS OWN spread (most of his
+    // night is rebounds), so its tie with his rebounds is his and nobody else's
+    const D00 = '2026-11-18';
+    await load({ format: 'callsheet3.props', version: 1, date: D00, generated: D00 + 'T15:00:00Z', games: [{ gid: 'w00', away: 'Aways', home: 'Homes', aab: 'AAA', hab: 'HHH', spread: -6, total: 230, pace: 100, props: [FX.rows[5], FX.rows[6]].map(r => row(r, true)), war: FX.game }] }, 'nba-props-' + D00 + '.json');
+    o.big = (await pairs()).map(x => x.h3 + ' = ' + x.both + ' | ' + x.sub);
+    // the night before: a run at 15:00 whose table rides on the star's points, then a run at 18:00 that no longer posts his points (the row stays, with the
+    // old table on it) and carries a table of its own, here one with no tie in it anywhere: the newest file's table is the one the pairs are read at
+    const D0 = '2026-11-19', flat = Object.assign({}, FX.game, { ties: 'gA'.repeat(FX.game.ties.length / 2) });
+    const doc0 = (rows, game, gen) => ({ format: 'callsheet3.props', version: 1, date: D0, generated: gen, games: [{ gid: 'w0', away: 'Aways', home: 'Homes', aab: 'AAA', hab: 'HHH', spread: -6, total: 230, pace: 100, props: rows.map(r => row(r, true)), war: game }] });
+    const some = idx => idx.map(i => FX.rows[i]);   // 0 the star's points, 1 his rebounds, 2 his mate's points, 4 the star's points + rebounds + assists (5 and 6 are the big man's)
+    await load(doc0(some([0, 1, 2, 4]), FX.game, D0 + 'T15:00:00Z'), 'nba-props-' + D0 + '.json');
+    o.stale1 = (await pairs()).map(x => x.h3 + ' = ' + x.both);
+    await load(doc0(some([1, 2, 4]), flat, D0 + 'T18:00:00Z'), 'nba-props-' + D0 + '.json');
+    o.stale2 = (await pairs()).map(x => x.h3 + ' = ' + x.both + ' | ' + x.sub);
+    o.staleStore = stored().filter(r => r.gdate === D0).map(r => r.name + ' ' + r.mk + ' ' + (r.wg ? r.wg.at : '-'));
+    await load(doc(true, D + 'T15:00:00Z'), 'nba-props-' + D + '.json');
+    o.date = document.getElementById('propsDate').value;
+    o.pairs = await pairs();
+    const s1 = stored().filter(r => r.gdate === D), w1 = s1.find(r => r.wg);
+    o.store = { n: s1.length, wg: s1.filter(r => r.wg).map(r => r.name + ' ' + r.mk), war: s1.filter(r => r.war).length, wlad: s1.filter(r => r.wlad).length, block: w1 ? { men: w1.wg.men, ties: w1.wg.ties.length, at: w1.wg.at, n: w1.wg.n } : null };
+    o.ownCard = txt(card(...OWN)); o.matesCard = txt(card(...MATES));
+    // the star's points and then his rebounds, from the pair that carries both
+    card(...OWN).click(); await wait();
+    legBtns().find(l => /OVER 26\.5/.test(l.h)).b.click(); await wait();
+    o.panelPts = warPanel();
+    o.panelChance = [...dlg.querySelectorAll('#propDetailBody > .pd-tiles .pd-tile')].slice(0, 1).map(e => e.querySelector('.k').textContent + '=' + e.querySelector('.v').textContent + '|' + txt(e.querySelector('.s')))[0];
+    await shut();
+    card(...OWN).click(); await wait();
+    legBtns().find(l => /UNDER 6\.5/.test(l.h)).b.click(); await wait();
+    o.panelReb = warPanel();
+    await shut();
+    o.tix = await tickets();
+    // take the two teammates' overs, then a file from a run with no replays: the pairs fall back to the fixed factors, the marked pair stays as it was marked
+    card(...MATES).querySelector('.takebtn[data-ttake]').click(); await wait();
+    o.taking1 = [...document.querySelectorAll('#propsTaking .pk')].map(txt);
+    await load(doc(false, D + 'T18:00:00Z'), 'nba-props-' + D + '.json');
+    o.said2 = txt(document.getElementById('propsMsg'));
+    o.pairs2 = await pairs();
+    const s2 = stored().filter(r => r.gdate === D);
+    o.store2 = { wg: s2.filter(r => r.wg).length, war: s2.filter(r => r.war).length, wlad: s2.filter(r => r.wlad).length, kept: s2.filter(r => r.pairsAt).map(r => r.pairsAt.map(x => ({ tie: x.tie, f: x.f, chance: x.chance, kind: x.kind }))) };
+    o.taking2 = [...document.querySelectorAll('#propsTaking .pk')].map(txt);
+    document.querySelector('#propsTaking .pk.pair').click(); await wait();
+    const k0 = [...dlg.querySelectorAll('#propDetailBody > .pd-tiles .pd-tile')][0];
+    o.kept = { both: k0 ? k0.querySelector('.v').textContent : '', sub: k0 ? txt(k0.querySelector('.s')) : '', how: txt(([...dlg.querySelectorAll('h4')].find(h => /^How the chance/.test(h.textContent)) || {}).nextElementSibling) };
+    await shut();
+    // a marks file that restates the pair as it was placed, its tie with it: the file's ticket is the one kept from here
+    const MP = FX.pairs.find(q => q.a.join() === 'A0,pts,OVER' && q.b.join() === 'A1,pts,OVER');
+    await load({ format: 'callsheet3.marks', version: 1, date: D, pairs: [{ ks: [D + '|A0|pts', D + '|A1|pts'], names: ['Star One OVER 26.5 points', 'Mate Two OVER 18.5 points'], app: 'fanatics', kind: 'same_club_overs',
+      f: MP.f, tie: MP.tie, chance: MP.chance, at: [[26.5, -115, 0.60, 'OVER', 26.5], [18.5, -115, 0.58, 'OVER', 18.5]] }] }, 'nba-marks-' + D + '.json');
+    o.marksSaid = txt(document.getElementById('propsMsg'));
+    o.marked = stored().filter(r => r.gdate === D && r.pairsAt).map(r => r.pairsAt.map(x => ({ tie: x.tie, f: x.f, chance: x.chance, fixed: !!x.fixed })));
+    document.querySelector('#propsTaking .pk.pair').click(); await wait();
+    const k1 = [...dlg.querySelectorAll('#propDetailBody > .pd-tiles .pd-tile')][0];
+    o.kept2 = { both: k1 ? k1.querySelector('.v').textContent : '', sub: k1 ? txt(k1.querySelector('.s')) : '' };
+    await shut();
+    const anyProp = [...document.querySelectorAll('.pk[data-prop]')].find(c => /Star One/.test(txt(c)));
+    if (anyProp) { anyProp.click(); await wait(); o.noWarPanel = !dlg.querySelector('.pd-war'); await shut(); } else o.noWarPanel = 'no card';
+    o.tix2 = await tickets();
+    // the run with the replays again, newer: the table is back and the pairs with it
+    await load(doc(true, D + 'T20:00:00Z'), 'nba-props-' + D + '.json');
+    o.pairs3 = (await pairs()).map(x => x.h3 + ' = ' + x.both);
+    o.store3 = { wg: stored().filter(r => r.gdate === D && r.wg).length, at: (stored().find(r => r.gdate === D && r.wg) || { wg: {} }).wg.at };
+    o.tix3 = await tickets();
+    // the night graded: the star 30 points, 5 rebounds, 6 assists; his mate 15 points; the other club's man 25, 8 and 9; the men of the other game 12 points and 11 rebounds
+    await load({ format: 'callsheet2.slate', version: 1, date: D, games: [
+      { sport: 'NBA', gdate: D, away: 'Aways', home: 'Homes', gameId: 'w1', finals: { fa: '110', fh: '118', f5a: '55', f5h: '60' }, notes: [], box: { A0: ['Star One', 35.0, 30, 5, 6, 3], A1: ['Mate Two', 33.0, 15, 4, 4, 2], H0: ['Foe Three', 36.0, 25, 8, 9, 2] } },
+      { sport: 'NBA', gdate: D, away: 'Bulls', home: 'Bucks', gameId: 'w2', finals: { fa: '101', fh: '104', f5a: '50', f5h: '52' }, notes: [], box: { F1: ['Far Man', 31.0, 12, 4, 3, 1], F2: ['Far Mate', 30.0, 9, 11, 2, 0] } }] }, 'nba-grade-' + D + '.json');
+    document.getElementById('m-props').click(); await wait();
+    document.getElementById('propsDate').value = D; document.getElementById('propsDate').dispatchEvent(new Event('change', { bubbles: true })); await wait();
+    o.results = stored().filter(r => r.gdate === D).map(r => r.name + ' ' + r.mk + ' ' + r.result);
+    o.tiles = [...document.querySelectorAll('#propsCalib .calib[data-sport="PROPS-TAB"] > div')].map(e => ({ k: (e.querySelector('.k') || {}).textContent || '', v: (e.querySelector('.v') || {}).textContent || '', s: [...e.querySelectorAll('.s')].map(txt).join(' | ') }));
+    o.allTiles = o.tiles; o.tiles = o.tiles.filter(t => /war machine/i.test(t.k));
+    o.tileKs = [...document.querySelectorAll('#propsCalib .calib[data-sport="PROPS-TAB"] > div .k')].map(e => e.textContent);
+    o.tix4 = await tickets();
+    // seven later nights and a reload: the night is trimmed, the ladder goes with the panel's detail, the read and the table stay, and the pairs read as they did
+    for (let i = 1; i <= 7; i++) await load({ format: 'callsheet3.props', version: 1, date: '2026-11-2' + i, games: [{ gid: 'x' + i, away: 'Suns', home: 'Kings', aab: 'PHX', hab: 'SAC', props: [
+      { pid: '9' + i, name: 'Later Man', team: 'PHX', opp: 'SAC', home: false, pos: 'G', mk: 'pts', line: 10.5, op: -110, up: -110, book: 'fanatics', books: { fanatics: [10.5, -110, -110] }, proj: 11.0, sd: 5.0, pm: 0.52, pb: 0.5, p: 0.51, push: 0, side: 'OVER', chance: 0.51, price: -110, need: 0.5238, edge: -0.0138, band: 'no edge', mins: 20.0, rate36: 19.8, why: ['x'], log: [] }] }] }, 'nba-props-2026-11-2' + i + '.json');
+    return o;
+  }, WARFIX);
+  await reloaded();
+  const warT2 = await pg.evaluate(async () => {
+    const wait = () => new Promise(r => setTimeout(r, 110)), txt = e => (e ? e.innerText : '').replace(/\s+/g, ' ').trim(), dlg = document.getElementById('propDetail'), o = {}, D = '2026-11-20';
+    const pick = async (id, v) => { const el = document.getElementById(id); el.value = v; el.dispatchEvent(new Event('change', { bubbles: true })); await wait(); };
+    const rows = JSON.parse(smStore.getItem('callsheet3.props.v1') || '[]').filter(r => r.gdate === D);
+    o.rows = rows.map(r => ({ k: r.name + ' ' + r.mk, trim: !!r.trim, why: 'why' in r, wlad: 'wlad' in r, war: !!r.war, wg: !!r.wg }));
+    document.getElementById('m-props').click(); await wait();
+    document.getElementById('propsDate').value = D; document.getElementById('propsDate').dispatchEvent(new Event('change', { bubbles: true })); await wait();
+    o.pairs = [];
+    const n = document.querySelectorAll('#propsPairs .pk.pair').length;
+    for (let i = 0; i < n; i++) { document.querySelectorAll('#propsPairs .pk.pair')[i].click(); await wait(); const t0 = [...dlg.querySelectorAll('#propDetailBody > .pd-tiles .pd-tile')][0]; o.pairs.push(txt(dlg.querySelector('h3')) + ' = ' + (t0 ? t0.querySelector('.v').textContent : '')); document.getElementById('propDetailClose').click(); await wait(); }
+    const pts = [...document.querySelectorAll('.pk[data-prop]')].find(c => /Star One/.test(txt(c)) && /26\.5/.test(txt(c)));
+    if (pts) { pts.click(); await wait(); const w = dlg.querySelector('.pd-war'); o.trimPanel = w ? { tiles: [...w.querySelectorAll('.pd-simtiles .pd-tile .k')].map(e => e.textContent), lad: !!w.querySelector('.pd-wlad') } : null; document.getElementById('propDetailClose').click(); await wait(); } else o.trimPanel = 'no card';
+    await pick('propsBelow', 't3'); await pick('propsLegs', '3');
+    o.tix = [...document.querySelectorAll('#propsBest .pk.t3')].map(e => ({ legs: [...e.querySelectorAll('.leg')].map(txt), n4: txt(e.querySelector('.n4')), all: txt(e) }));
+    await pick('propsLegs', '2'); await pick('propsBelow', 'leans');
+    await smStore.removeItem('callsheet3.props.v1'); document.getElementById('m-nba').click(); await wait(); document.getElementById('clear').click(); await wait();
+    return o;
+  });
+  {
+    const LAB = { pts: 'points', reb: 'rebounds', pra: 'pts + reb + ast' }, NM = { A0: 'Star One', A1: 'Mate Two', H0: 'Foe Three', A4: 'Big Four' }, LINE = {}; WARFIX.rows.forEach(r => { LINE[r.pid + '|' + r.mk] = r; });
+    const legName = l => `${NM[l[0]]} ${l[2]} ${LINE[l[0] + '|' + l[1]].line} ${LAB[l[1]]}`, pc = v => (v * 100).toFixed(1) + '%', sg = (v, d) => (v >= 0 ? '+' : '') + v.toFixed(d);
+    const top4 = ['A0|pts', 'A0|reb', 'A1|pts', 'H0|pra'];   // the four likeliest legs of the game: 60, 59, 58 and 57%
+    const want = WARFIX.pairs.filter(p => top4.includes(p.a[0] + '|' + p.a[1]) && top4.includes(p.b[0] + '|' + p.b[1]));
+    const find = (list, p) => list.find(x => x.h3.includes(legName(p.a)) && x.h3.includes(legName(p.b)));
+    const okTie = want.every(p => { const x = find(warT.pairs, p); return x && x.both === pc(p.chance) && x.sub === `the two chances joined at the tie between the two lines in the replays (${sg(p.tie, 2)}): × ${p.f.toFixed(2)} of the product`
+      && x.how.includes(`Joined at that tie (two bells tied there and cut at the two legs' own chances: with no tie the product, with a full one the lesser leg) the two give ${pc(p.chance)}, where the plain product is ${pc(p.product)}`)
+      && x.how.includes(`across the replays (${sg(p.tie, 2)})`) && (p.overs === /two overs on one club keep their measured ×0\.95 on top/.test(x.how))
+      && x.subline.includes(`joined at the replays' tie: ×${p.f.toFixed(2)} of the product · both at Fanatics`) && / Both legs are read at Fanatics, at the carded lines, so the ticket goes into one app as it reads here\.$/.test(x.how); });
+    const ownP = WARFIX.pairs.find(p => p.a.join() === 'A0,pts,OVER' && p.b.join() === 'A0,reb,UNDER'), matesP = WARFIX.pairs.find(p => p.a.join() === 'A0,pts,OVER' && p.b.join() === 'A1,pts,OVER'), crossP = WARFIX.pairs.find(p => p.a.join() === 'A0,pts,OVER' && p.b.join() === 'H0,pra,OVER');
+    const ownX = find(warT.pairs, ownP) || {}, matesX = find(warT.pairs, matesP) || {}, crossX = find(warT.pairs, crossP) || {};
+    const bigP = WARFIX.pairs.find(p => p.a.join() === 'A4,reb,OVER' && p.b.join() === 'A4,pra,OVER'), bigX = warT.big[0] || '';
+    const plainX = warT.pairs.find(x => x.h3.includes('Far Man UNDER 14.5 points') && x.h3.includes('Far Mate OVER 9.5 rebounds')) || {};
+    chk(warT.date === '2026-11-20' && warT.pairs.length === 7 && want.length === 6 && okTie
+        && plainX.both === '33.0%' && plainX.sub === 'the two chances multiplied, × 1.00 measured, capped at the lesser leg' && !/war machine/i.test(plainX.how || 'war machine') && /two players, measured ×1\.00 · both at Fanatics$/.test(plainX.subline || '')
+        && ownP.chance < ownP.product && ownP.chance < 0.6 * 0.59 * 1.15 - 0.08 && /^The war machine replayed this game man by man and his two lines rose and fell together across the replays \(\+0\.22\), which hurts an over with an under\. /.test((ownX.how || '').split('each the blended chance on its own panel. ')[1] || '')
+        && /the two teammates' lines moved against each other across the replays \(-0\.15\), which hurts two overs\. /.test(matesX.how || '') && Math.abs(matesP.chance - matesP.joined * 0.95) < 1e-6
+        && /the two lines rose and fell together across the replays \(\+0\.03\), which helps two overs\. /.test(crossX.how || '') && /Measured on 30 graded nights: of what the tie moves a pair off the product, the share that showed up in the results was 1\.02 for two lines on one man, 0\.93 for teammates and 1\.22 for men of the two clubs/.test(ownX.how || '')
+        && warT.pairs.map(x => +x.both.replace('%', '')).every((v, i, a) => i === 0 || a[i - 1] >= v)
+        && warT.ownCard.includes(`both land ${pc(ownP.chance)} `) && warT.ownCard.includes(`one man, two markets, joined at the replays' tie: ×${ownP.f.toFixed(2)} of the product`) && !/measured ×/.test(warT.ownCard)
+        && warT.matesCard.includes(`both land ${pc(matesP.chance)} `) && warT.matesCard.includes(`joined at the replays' tie: ×${matesP.f.toFixed(2)} of the product`)
+        && warT.big.length === 1 && bigP && bigX.includes(legName(bigP.a)) && bigX.includes(legName(bigP.b)) && pc(bigP.chance) === '42.3%' && sg(bigP.tie, 2) === '+0.69'
+        && bigX.endsWith(` = ${pc(bigP.chance)} | the two chances joined at the tie between the two lines in the replays (${sg(bigP.tie, 2)}): × ${bigP.f.toFixed(2)} of the product`),
+        'the war machine, a same-game pair (28 Nov 2026, the user: "Go bro, build the player-level war machine"): in a game whose file carries the replays\' table every pair of its four likeliest legs is joined at the tie between its two lines, to the tenth of a point Python\'s own arithmetic gives (six pairs, each built at one app as the day\'s rule has it, a seventh in a game that was not replayed, which keeps its fixed factor, and on another night a big man\'s rebounds with his points + rebounds + assists, the combination weighed by his own spreads: one man\'s over with his under read the tie turned over and land together LESS than the product, where the old fixed factor had them at ×1.15; two overs on one club keep their ×0.95 on top; a combination is its parts added), the card, the tile and the arithmetic say the tie and what it does, and the cards run likeliest first',
+        JSON.stringify({ big: warT.big, bigWant: bigP, cards: [warT.ownCard, warT.matesCard], got: warT.pairs.map(x => ({ h3: x.h3, both: x.both, sub: x.sub, subline: x.subline })), want: want.map(p => ({ a: legName(p.a), b: legName(p.b), both: pc(p.chance), tie: sg(p.tie, 2), f: p.f.toFixed(2) })), how: [ownX.how, matesX.how, crossX.how].map(h => (h || '').slice(0, 520) + ' … ' + (h || '').slice(-200)) }));
+    const rp = LINE['A0|pts'], rr = LINE['A0|reb'];
+    chk(warT.store.n === 7 && warT.store.wg.join() === 'Star One pts' && warT.store.war === 5 && warT.store.wlad === 5 && warT.store.block && warT.store.block.men.join() === 'A0,A1,H0,A4' && WARFIX.game.men.join() === 'A0,A1,H0,A4' && warT.store.block.ties === 240 && WARFIX.game.ties.length === 240 && warT.store.block.at === '2026-11-20T15:00:00Z' && warT.store.block.n === 3000
+        && warT.panelPts && /^The war machine · Aways @ Homes replayed man by man 3,000 times · shown, not scored: the chance on this card is not changed$/i.test(warT.panelPts.h4) && warT.panelPts.tiles.length === 4
+        && warT.panelPts.tiles[0] === `OVER 26.5=${pc(rp.p)}|of the replays, their mean set on his projection of 27 · the bell curve says 55.0%` && warT.panelPts.tiles[1] === `His spread=${rp.sd}|across the replays · the curve's 7.5`
+        && warT.panelPts.tiles[2] === `Overtime=${pc(WARFIX.game.ot)}|of the replays: five more minutes for the men who finish` && warT.panelPts.tiles[3] === `Gone by the fourth=${pc(WARFIX.game.gone)}|of the replays began the fourth 16 or more apart: the starters sit`
+        && warT.panelPts.lad === 'His odds shape by the replays: ' + rp.lad.map(x => `${x[0]}+ ${(100 * x[1]).toFixed(0)}%`).join(' · ') + ' points. These are the replays\' own chances at his projection: no book\'s price is in them, so set one against an alternate line\'s price before taking it.'
+        && /^Each replay is one whole box score for both clubs on the book's spread and total: .+ Measured on 30 graded nights \(20,061 props\) before it was shown: at the line the bell curve's chance was a hair the better of the two alone and the two came out the same inside the card's blend with the book \(so the card keeps its blend\), and away from the line the replays' shape was the truer one\.$/.test(warT.panelPts.base)
+        && /^Chance=60\.0%\|blended: the over is 55\.0% by the model, 50\.0% by the book$/.test(warT.panelChance)
+        && warT.panelReb && warT.panelReb.tiles[0] === `UNDER 6.5=${pc(1 - rr.p)}|of the replays, their mean set on his projection of 6 · the bell curve says 60.0%` && /^His odds shape by the replays: 2\+ 96% · 4\+ 82% · /.test(warT.panelReb.lad),
+        'the war machine, a prop\'s panel: the replays\' chance of the card\'s side (the under\'s is the rest of the over\'s) beside the bell curve\'s, their spread beside the curve\'s, the game\'s overtime and blowout shares and his odds shape, under a heading that says it is shown and not scored; the card\'s own chance is the blend it was; the read rides on every projected row of a replayed game (none on the game that was not replayed) and the game\'s table on ONE of its rows, stamped with the file\'s time',
+        JSON.stringify({ store: warT.store, pts: warT.panelPts, chance: warT.panelChance, reb: warT.panelReb }));
+    const TK = WARFIX.ticket, none = { legs: [], all: '', n4: '' }, tk = warT.tix[0] || none, tk2 = warT.tix2[0] || none, tk3 = warT.tix3[0] || none, tk4 = warT.tix4[0] || none, tk5 = warT2.tix[0] || none;
+    const three = t => t.legs.length === 3 && ['Star One', 'Mate Two', 'Far Man'].every(nm => t.legs.some(l => l.includes(nm)));
+    chk(warT.tix.length === 1 && three(tk) && pc(TK.chance) === '18.6%' && pc(TK.old) === '19.8%' && pc(TK.product) === '20.9%' && tk.all.includes(pc(TK.chance)) && !tk.all.includes(pc(TK.old))
+        && /Two legs share a game: the app prices same-game legs its own way, usually a little under the product shown; here they are joined at the tie between the two lines in the war machine's replays \(×0\.89 of the product\)\./.test(tk.n4)
+        && warT.tix2.length === 1 && three(tk2) && tk2.all.includes(pc(TK.old)) && !tk2.all.includes(pc(TK.chance)) && /Two legs share a game: .*; two overs on one club carry the measured ×0\.95\./.test(tk2.n4) && !/war machine/i.test(tk2.all)
+        && warT.tix3.length === 1 && three(tk3) && tk3.all.includes(pc(TK.chance)) && /war machine's replays \(×0\.89 of the product\)/.test(tk3.n4)
+        && warT.tix4.length === 1 && three(tk4) && tk4.all.includes(pc(TK.chance)) && warT2.tix.length === 1 && three(tk5) && tk5.all.includes(pc(TK.chance)),
+        'the war machine, a three-leg ticket: two of its legs sit in one game (the star\'s over and his mate\'s) with a third in another, and the two are joined at the tie between their lines with the two overs\' ×0.95 on top, the third multiplied in: 18.6% to the tenth by Python\'s own arithmetic where the fixed factor gave 19.8% and the plain product 20.9%, and the card says so; a file with no table puts the ticket back at 19.8% and a newer one with it at 18.6%; graded, and after the night is trimmed and the page reloaded, the ticket reads as it did on the night',
+        JSON.stringify({ want: TK, tix: warT.tix, tix2: warT.tix2, tix3: warT.tix3.map(t => t.all), tix4: warT.tix4.map(t => t.all), tix5: warT2.tix }));
+    const fb = (a, b, f) => pc(Math.min(a, b, a * b * f)), p2 = (x, y) => (warT.pairs2.find(q => q.h3.includes(x) && q.h3.includes(y)) || {});
+    const loose = warT.pairs2.filter(x => !(x.h3.includes('Star One OVER 26.5') && x.h3.includes('Mate Two OVER 18.5')));
+    chk(warT.pairs2.length === 7 && loose.length === 6 && p2('Far Man UNDER 14.5', 'Far Mate OVER 9.5').both === '33.0%' && p2('Star One OVER 26.5', 'Star One UNDER 6.5').both === fb(0.6, 0.59, 1.15) && fb(0.6, 0.59, 1.15) === '40.7%' && p2('Star One OVER 26.5', 'Foe Three OVER 39.5').both === fb(0.6, 0.57, 1)
+        && p2('Star One UNDER 6.5', 'Mate Two OVER 18.5').both === fb(0.59, 0.58, 1) && p2('Mate Two OVER 18.5', 'Foe Three OVER 39.5').both === fb(0.58, 0.57, 1) && p2('Star One UNDER 6.5', 'Foe Three OVER 39.5').both === fb(0.59, 0.57, 1)
+        && loose.every(x => /^the two chances multiplied, × \d\.\d\d measured, capped at the lesser leg$/.test(x.sub) && !/war machine/i.test(x.how) && /, measured ×\d\.\d\d · both at Fanatics$/.test(x.subline)) && /× 1\.15 measured/.test(p2('Star One OVER 26.5', 'Star One UNDER 6.5').sub)
+        && p2('Star One OVER 26.5', 'Mate Two OVER 18.5').both === pc(matesP.chance) && fb(0.6, 0.58, 0.95) === '33.1%' && pc(matesP.chance) === '31.0%'
+        && warT.store2.wg === 0 && warT.store2.war === 0 && warT.store2.wlad === 0 && warT.noWarPanel === true
+        && warT.store2.kept.length === 1 && warT.store2.kept[0].length === 1 && Math.abs(warT.store2.kept[0][0].tie - matesP.tie) < 0.0006 && Math.abs(warT.store2.kept[0][0].chance - matesP.chance) < 0.00006 && warT.store2.kept[0][0].kind === 'same_club_overs'
+        && warT.kept.both === pc(matesP.chance) && warT.kept.sub === `the two chances joined at the tie between the two lines in the replays (${sg(matesP.tie, 2)}): × ${matesP.f.toFixed(2)} of the product`
+        && /The war machine replayed this game man by man and the two teammates' lines moved against each other across the replays \(-0\.15\), which hurts two overs\. /.test(warT.kept.how) && /two overs on one club keep their measured ×0\.95 on top/.test(warT.kept.how)
+        && /^The marks file nba-marks-2026-11-20\.json put 1 bet back as it was marked: Star One OVER 26\.5 points \+ Mate Two OVER 18\.5 points at \+250\. /.test(warT.marksSaid)
+        && warT.marked.length === 1 && warT.marked[0].length === 1 && warT.marked[0][0].fixed === true && Math.abs(warT.marked[0][0].tie - matesP.tie) < 1e-9 && Math.abs(warT.marked[0][0].f - matesP.f) < 1e-9
+        && warT.kept2.both === pc(matesP.chance) && warT.kept2.sub === warT.kept.sub
+        && warT.taking1.length === 1 && warT.taking2.length === 1 && warT.taking1[0].includes(`both land ${pc(matesP.chance)} `) && warT.taking2[0].includes(`both land ${pc(matesP.chance)} `) && warT.taking2[0].includes(`joined at the replays' tie: ×${matesP.f.toFixed(2)} of the product`),
+        'the war machine, a file with no table (a run with nbawar.py away, or a game whose replays failed): its pairs are priced by the four fixed factors as before and say so, no row carries a read and no panel a war machine block; a pair marked while the table was there stays as it was marked, the tie and the chance kept on its ticket, and a marks file that restates it carries the tie back in',
+        JSON.stringify({ marks: [warT.marksSaid, warT.marked, warT.kept2], pairs2: warT.pairs2.map(x => ({ h3: x.h3, both: x.both, sub: x.sub, subline: x.subline })), store2: warT.store2, kept: warT.kept, taking: [warT.taking1, warT.taking2], noWar: warT.noWarPanel, said: warT.said2 }));
+    const y = { 'A0|pts': 1, 'A0|reb': 0, 'A1|pts': 0, 'H0|pra': 1, 'A0|pra': 1 }, PMc = { 'A0|pts': 0.55, 'A0|reb': 0.40, 'A1|pts': 0.47, 'H0|pra': 0.48, 'A0|pra': 0.49 };
+    const R5 = WARFIX.rows.slice(0, 5), bw = R5.reduce((s, r) => s + (r.p - y[r.pid + '|' + r.mk]) ** 2, 0) / 5, bc = R5.reduce((s, r) => s + (PMc[r.pid + '|' + r.mk] - y[r.pid + '|' + r.mk]) ** 2, 0) / 5;
+    const said = want.reduce((s, p) => s + p.chance, 0) / 6;
+    const allPairTile = warT.allTiles.find(t => t.k === 'Same-game pairs, at the parlay price') || { v: '', s: '' };
+    const pairTile = warT.tiles.find(t => t.k === "Same-game pairs joined at the war machine's tie (scored)") || { v: '', s: '' }, warTile = warT.tiles.find(t => t.k === "The war machine: the replays' chance beside the bell curve's (shown, not scored)") || { v: '', s: '' };
+    chk(warT.pairs3.length === 7 && want.every(p => warT.pairs3.some(x => x.includes(legName(p.a)) && x.includes(legName(p.b)) && x.endsWith(' = ' + pc(p.chance)))) && warT.store3.wg === 1 && warT.store3.at === '2026-11-20T20:00:00Z'
+        && warT.results.join('|') === 'Star One pts win|Star One reb win|Mate Two pts loss|Foe Three pra win|Star One pra win|Far Man pts win|Far Mate reb win'
+        && pairTile.v === '3-3' && allPairTile.v === '4-3' && (100 * said).toFixed(1) === '33.3' && pairTile.s.includes(`the pairs in games whose file carries the replays, at the parlay price: the two legs joined at how their lines moved together across the replays, ${(100 * said).toFixed(1)}% said on average and 50.0% landed · measured on 30 graded nights before it scored`)
+        && warTile.v === '5 props' && warTile.s === `Brier, lower is better: the replays ${bw.toFixed(4)}, the bell curve ${bc.toFixed(4)} · where the two sit on opposite sides of even money, the replays' side 2-1 · on the 30 graded nights before it was shown the bell curve was a hair the better alone (0.2526 against the replays' 0.2531 on 20,061 props) and inside the card's blend with the book the two came out the same (0.2478 each), so the card's chance stays the blend it was`
+        && warT.tileKs.indexOf('Same-game pairs joined at the war machine\'s tie (scored)') === warT.tileKs.indexOf('Same-game pairs, at the parlay price') + 1,
+        'the war machine, the record: a newer file with the table puts the pairs back at the tie; graded, the pairs joined at the tie have a tile of their own beside the pairs\' (three of six landed where 33% was said; the seventh pair of the night, in the game that was not replayed, is in the pairs\' tile at 4-3 and not in this one) and the replays\' chance is counted beside the bell curve\'s on every graded prop that carries it (each one\'s Brier, and the replays\' side where the two sit on opposite sides of even money: 2-1 here, the mate\'s over lost and the other two won; the men of the game that was not replayed are not in it), shown and not scored',
+        JSON.stringify({ pairs3: warT.pairs3, store3: warT.store3, results: warT.results, tiles: warT.tiles, allPair: allPairTile, ks: warT.tileKs, bw: bw.toFixed(4), bc: bc.toFixed(4), said: (100 * said).toFixed(1) }));
+    const sgT = v => Math.abs(v) < 0.005 ? '0.00' : sg(v, 2), d0 = ['A0|pts', 'A0|reb', 'A1|pts', 'A0|pra'];
+    const want0 = WARFIX.pairs.filter(p => d0.includes(p.a[0] + '|' + p.a[1]) && d0.includes(p.b[0] + '|' + p.b[1]));
+    const st = (list, p) => (list.find(q => q.includes(legName(p.a)) && q.includes(legName(p.b))) || '');
+    chk(warT.stale1.length === 6 && want0.length === 6 && want0.every(p => st(warT.stale1, p).endsWith(' = ' + pc(p.chance)))
+        && warT.staleStore.join('|') === 'Star One pts 2026-11-19T15:00:00Z|Star One reb 2026-11-19T18:00:00Z|Mate Two pts -|Star One pra -'
+        && warT.stale2.length === 6 && WARFIX.flat.length === 6
+        && WARFIX.flat.every(p => st(warT.stale2, p).endsWith(' = ' + pc(p.chance) + ' | the two chances joined at the tie between the two lines in the replays (' + sgT(p.tie) + '): × ' + p.f.toFixed(2) + ' of the product'))
+        && pc(WARFIX.flat[0].chance) === '35.4%' && pc(ownP.chance) === '32.1%' && sgT(WARFIX.flat[0].tie) === '0.00' && sgT(WARFIX.flat[2].tie) === '+0.91' && WARFIX.flat[2].a.join() + WARFIX.flat[2].b.join() === 'A0,pts,OVERA0,pra,OVER',
+        'the war machine, two runs on one night: a later props run no longer posts the line whose row carried the game\'s table (a man\'s line pulled: his row stays as the earlier run left it, table and all) and carries a table of its own on another row; the pairs are read at the NEWEST file\'s table, here one with no tie in it between any two base lines, so the star\'s over with his under reads the plain product (35.4%) where the earlier table had it at 32.1%, two overs on one club their ×0.95 alone, and his points with his points + rebounds + assists still tied at +0.91, what a combination shares with its own part; all twelve readings to the tenth by Python\'s own arithmetic',
+        JSON.stringify({ stale1: warT.stale1, want1: want0.map(p => legName(p.a) + ' + ' + legName(p.b) + ' = ' + pc(p.chance)), stale2: warT.stale2, want2: WARFIX.flat.map(p => legName(p.a) + ' + ' + legName(p.b) + ' = ' + pc(p.chance) + ' (' + sgT(p.tie) + ') ×' + p.f.toFixed(2)), store: warT.staleStore }));
+    const warRows = warT2.rows.filter(r => !/^Far /.test(r.k));
+    chk(warT2.rows.length === 7 && warRows.length === 5 && warT2.rows.every(r => r.trim && !r.why && !r.wlad) && warRows.every(r => r.war) && warT2.rows.filter(r => r.wg).map(r => r.k).join() === 'Star One pts'
+        && warT2.pairs.length === 7 && want.every(p => warT2.pairs.some(x => x.includes(legName(p.a)) && x.includes(legName(p.b)) && x.endsWith(' = ' + pc(p.chance))))
+        && warT2.trimPanel && warT2.trimPanel !== 'no card' && warT2.trimPanel.tiles.join() === 'OVER 26.5,His spread,Overtime,Gone by the fourth' && warT2.trimPanel.lad === false,
+        'the war machine, the trim: a night older than the last seven loses his odds shape with the rest of the panel\'s detail and keeps the replays\' read and the game\'s table, so its pairs read after a reload exactly as they read on the night',
+        JSON.stringify(warT2));
+  }
+
   const git = (cmd) => execSync(cmd, { cwd: __dirname, encoding: 'utf8' }).trim();
   let want, why;
   try {

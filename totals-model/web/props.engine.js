@@ -21,7 +21,7 @@
      simulation, the fives, what happened. The panel says so. Runs on load and before every save, so a restored backup trims
      on its way in; a night's file loaded again is whole until its night falls off the seven */
   var PROPS_WHOLE_NIGHTS = 7;
-  var PROPS_TRIM_FIELDS = ["why", "log", "parts", "sim", "gsim", "fives", "awhat", "atries", "step"];   // the books stay (5 Nov 2026): the pairs are rebuilt at one app from them
+  var PROPS_TRIM_FIELDS = ["why", "log", "parts", "sim", "gsim", "fives", "awhat", "atries", "step", "wlad"];   // the books stay (5 Nov 2026): the pairs are rebuilt at one app from them
   /* MINUTES ON THE WAY BACK (13 Nov 2026). The props run reads a man's minutes off the mean of his last five games. When one
      of the five is a short game (a night he left early, or his first one back) and he has climbed since, that mean is too
      low and the sheet calls the under on him: Ivica Zubac, 7, 19, 19, 28 then 31 minutes, read at 21 and then at 22, six
@@ -511,6 +511,7 @@
       var sp = { ks: [e.ks[0], e.ks[1]], app: e.app || null, kind: kind, f: num(e.f) ? +e.f : (PROPS_PAIR_FACTOR[kind] || 1), chance: r4(e.chance),
                  at: e.at.map(function (x) { return [+x[0], +x[1], r4(x[2]), x[3], num(x[4]) ? +x[4] : +x[0]]; }) };
       if (e.split) sp.split = true;
+      if (num(e.tie)) sp.tie = +e.tie;
       if (e.at0) sp.at0 = String(e.at0);
       sp.fixed = stamp;
       a.pairsAt = (a.pairsAt || []).concat([sp]);
@@ -584,6 +585,121 @@
         '<div class="n5">blowout of 15 or more ' + propsPct(s.bo) + ' · overtime ' + propsPct(s.ot) + ' · ' + s.poss + ' possessions' + outs + (g.n ? ' · the sim\'s read on the pick\'s side for <b>' + g.yes + ' of ' + g.n + '</b> props' : '') + '</div></div>';
     }).join('');
   }
+  /* THE WAR MACHINE (28 Nov 2026). The user: "I'm wondering if the simulation can be more like a war machine in regards to
+     'this battle has been replayed 10k times' and here is what's left after the dust settles", then "Go bro, build the
+     player-level war machine". slate.py's props run replays each game man by man 6,000 times (nbawar.py: nbasim's game with
+     every score, pass and rebound given to a man, each man's mean the props engine's own projection) and its file carries,
+     on every projected prop, `war` {p, raw, mean, sd} (the chance of the over on the replays' own shape) and `wlad` (his
+     odds shape), and on every game `war`: the men with a prop, their spreads and how every two of their lines moved
+     together across the same replays (`ties`, two characters a pair). Read on the 30 graded prop nights before it scored
+     anything (20,061 props, 229 games; CALLSHEET3.md, "The war machine"):
+       ONE PROP. At the line the bell curve's chance is a hair the better of the two alone (Brier 0.2526 against the
+         replays' 0.2531, two standard errors; the book 0.2479) and inside the card's blend with the book the two come out
+         the same (0.2478 each), so the card's chance is NOT changed: the replays' chance and his odds shape are shown on
+         the panel and a record tile counts them. Away from the line the replays' shape is the truer one (where what he
+         did fell in each one's range for him, ten bins that should each hold a tenth: the curve 650 off even, the replays 55).
+       TWO LINES OF ONE GAME. Of what the replays' tie moves a pair off the plain product, the share that showed up in the
+         results was 1.02 for two lines on one man (se 0.03), 0.93 for teammates (0.13), 1.22 for men of the two clubs
+         (0.32); through the props run itself on 29 nights, 1.02, 0.79 (0.16) and 0.70 (0.33). The four fixed factors below
+         put one man's two lines at 37.2% where 32.1% landed; joined at the tie they read 32.2%. So a pair in a game whose
+         file carries the table is SCORED at the tie (two bells tied at the two lines' correlation and cut at the two legs'
+         own chances: with no tie the product, with a full one the lesser leg), and a game without the table keeps the fixed
+         factors. Two overs on one club keep their x0.95 on top of the tie: with the tie in it still earned its place
+         (Brier 0.2010 with it, 0.2015 without, on 26,135 such pairs), being the overs' own lean and no tie between the men.
+     The table rides on one row of its game (`wg`), so it is saved, backed up, restored and kept through the trim with the
+     rows it prices; the newest file's table is the one read */
+  var PROPS_WAR_STATS = ["pts", "reb", "ast", "tpm"], PROPS_WAR_B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+  var PROPS_WAR_GL = (function (n) {   // Gauss-Legendre, n points on (-1, 1): [x, weight]
+    var out = [];
+    for (var i = 1; i <= n; i++) {
+      var x = Math.cos(Math.PI * (i - 0.25) / (n + 0.5)), dp = 1;
+      for (var it = 0; it < 100; it++) {
+        var p0 = 1, p1 = x;
+        for (var k = 2; k <= n; k++) { var p2 = ((2 * k - 1) * x * p1 - (k - 1) * p0) / k; p0 = p1; p1 = p2; }
+        dp = n * (x * p1 - p0) / (x * x - 1);
+        var dx = p1 / dp; x -= dx;
+        if (Math.abs(dx) < 1e-15) break;
+      }
+      out.push([x, 2 / ((1 - x * x) * dp * dp)]);
+    }
+    return out;
+  })(24);
+  function propsWarRow(w) { return w && isFinite(+w.p) && isFinite(+w.raw) && +w.p >= 0 && +w.p <= 1 ? { p: +w.p, raw: +w.raw, mean: +w.mean, sd: +w.sd } : null; }
+  function propsWarBlock(w, at) {   // a game's table off the file, or null when it is not one this page can read (the run's {off: why} is none)
+    if (!w || typeof w.ties !== "string" || !Array.isArray(w.men) || !Array.isArray(w.sd) || w.sd.length !== w.men.length || !w.men.length) return null;
+    var size = 4 * w.men.length;
+    if (w.ties.length !== size * (size - 1) || w.sd.some(function (x) { return !Array.isArray(x) || x.length !== 4; })) return null;
+    return { v: +w.v || 1, n: +w.n || 0, men: w.men.map(String), sd: w.sd.map(function (x) { return x.map(Number); }), ties: w.ties, ot: isFinite(+w.ot) ? +w.ot : null, gone: isFinite(+w.gone) ? +w.gone : null,
+             tot: Array.isArray(w.tot) ? w.tot.map(Number) : null, lines: Array.isArray(w.lines) ? w.lines.map(Number) : null, at: String(at || "") };
+  }
+  var propsWarCache = null;   // {gdate|game: {g: the table, t: its ties unpacked}}, rebuilt whenever the rows change
+  function propsWarGame(r) {
+    r = r && (r._row || r);
+    if (!r || !r.gdate) return null;
+    var src = propsSource();
+    if (!propsWarCache || propsWarCache.src !== src || propsWarCache.n !== src.length) {
+      var by = {};
+      src.forEach(function (x) { if (x.wg && x.wg.ties) { var k = (x.gdate || "") + "|" + x.game, e = by[k]; if (!e || String(x.wg.at || "") >= String(e.g.at || "")) by[k] = { g: x.wg, t: null }; } });
+      propsWarCache = { src: src, n: src.length, by: by };
+    }
+    return propsWarCache.by[r.gdate + "|" + r.game] || null;
+  }
+  function propsWarTies(e) {
+    if (e.t) return e.t;
+    var s = e.g.ties, t = new Array(s.length >> 1);
+    for (var i = 0; i + 1 < s.length; i += 2) t[i >> 1] = ((PROPS_WAR_B64.indexOf(s.charAt(i)) << 6) + PROPS_WAR_B64.indexOf(s.charAt(i + 1))) / 2047.5 - 1;
+    e.t = t;
+    return t;
+  }
+  /* how two lines of a game moved together across its replays: the correlation of the two lines' values (a combination is its
+     parts added, so its spread and its ties come from the parts'); null where the game carries no table or a man is not on it */
+  function propsWarTie(a, b) {
+    var ra = a && (a._row || a), rb = b && (b._row || b);
+    if (!ra || !rb || (ra.gdate || "") !== (rb.gdate || "") || ra.game !== rb.game) return null;
+    var e = propsWarGame(ra); if (!e) return null;
+    var g = e.g, ma = g.men.indexOf(String(ra.pid)), mb = g.men.indexOf(String(rb.pid)); if (ma < 0 || mb < 0) return null;
+    var t = propsWarTies(e), size = 4 * g.men.length;
+    var cols = function (m, mk) { return (PROPS_COMBO[mk] || [mk]).map(function (k) { var i = PROPS_WAR_STATS.indexOf(k); return i < 0 ? null : [4 * m + i, +g.sd[m][i]]; }); };
+    var ca = cols(ma, ra.mk), cb = cols(mb, rb.mk);
+    if (ca.some(function (x) { return !x; }) || cb.some(function (x) { return !x; })) return null;
+    var rho = function (i, j) { if (i === j) return 1; if (i > j) { var q = i; i = j; j = q; } return t[i * size - i * (i + 1) / 2 + (j - i - 1)]; };
+    var sum = function (x, y) { var v = 0; x.forEach(function (p) { y.forEach(function (q) { v += rho(p[0], q[0]) * p[1] * q[1]; }); }); return v; };
+    var va = sum(ca, ca), vb = sum(cb, cb); if (!(va > 0) || !(vb > 0)) return 0;
+    var v = sum(ca, cb) / Math.sqrt(va * vb);
+    return isFinite(v) ? Math.max(-1, Math.min(1, v)) : null;
+  }
+  function propsWarInv(p) {   // the bell's value at a chance (Acklam's fit and one step of Halley's on it), held inside 1e-6 of the ends
+    p = Math.min(1 - 1e-6, Math.max(1e-6, p));
+    var a = [-3.969683028665376e+01, 2.209460984245205e+02, -2.759285104469687e+02, 1.383577518672690e+02, -3.066479806614716e+01, 2.506628277459239e+00],
+        b = [-5.447609879822406e+01, 1.615858368580409e+02, -1.556989798598866e+02, 6.680131188771972e+01, -1.328068155288572e+01],
+        c = [-7.784894002430293e-03, -3.223964580411365e-01, -2.400758277161838e+00, -2.549732539343734e+00, 4.374664141464968e+00, 2.938163982698783e+00],
+        d = [7.784695709041462e-03, 3.224671290700398e-01, 2.445134137142996e+00, 3.754408661907416e+00], q, r, x;
+    if (p < 0.02425) { q = Math.sqrt(-2 * Math.log(p)); x = (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1); }
+    else if (p > 1 - 0.02425) { q = Math.sqrt(-2 * Math.log(1 - p)); x = -(((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1); }
+    else { q = p - 0.5; r = q * q; x = (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1); }
+    var e = nbaNormCdf(x) - p, u = e * Math.sqrt(2 * Math.PI) * Math.exp(x * x / 2);
+    return x - u / (1 + x * u / 2);
+  }
+  function propsWarPhi2(h, k, r) {   // both of two standard bells tied at r under h and k (the integral over the tie, 24 points)
+    if (r > 0.9999) return nbaNormCdf(Math.min(h, k));
+    if (r < -0.9999) return Math.max(0, nbaNormCdf(h) + nbaNormCdf(k) - 1);
+    var a = Math.asin(r), s = 0;
+    for (var i = 0; i < PROPS_WAR_GL.length; i++) { var t = 0.5 * a * (PROPS_WAR_GL[i][0] + 1), c = Math.cos(t); s += PROPS_WAR_GL[i][1] * Math.exp(-(h * h + k * k - 2 * h * k * Math.sin(t)) / (2 * c * c)); }
+    return Math.min(1, Math.max(0, nbaNormCdf(h) * nbaNormCdf(k) + s * 0.5 * a / (2 * Math.PI)));
+  }
+  /* two legs both landing: each leg's own chance (of ITS side) joined at the tie between the two lines; two overs or two unders
+     read the tie as it is, an over and an under read it turned over. null where it cannot be read */
+  function propsWarBoth(qa, qb, rho, same) {
+    if (typeof nbaNormCdf !== "function" || rho === null || rho === undefined || !isFinite(+qa) || !isFinite(+qb) || !isFinite(+rho) || !(+qa > 0) || !(+qb > 0) || !(+qa < 1) || !(+qb < 1)) return null;
+    return propsWarPhi2(propsWarInv(+qa), propsWarInv(+qb), Math.max(-0.999, Math.min(0.999, same ? +rho : -rho)));
+  }
+  function propsWarSgn(tie) { return Math.abs(+tie) < 0.005 ? "0.00" : sgn(+tie, 2); }   // a tie that rounds to nothing reads 0.00
+  function propsWarTieWords(a, b, tie) {   // the tie in words, for a card and a panel
+    var one = String(a.pid) === String(b.pid), same = a.side === b.side, r = same ? tie : -tie;
+    var how = Math.abs(tie) < 0.015 ? "hardly moved together" : (tie > 0 ? "rose and fell together" : "moved against each other");
+    return (one ? "his two lines " : a.team === b.team ? "the two teammates' lines " : "the two lines ") + how + " across the replays (" + propsWarSgn(tie) + ")" +
+           (Math.abs(tie) < 0.015 ? "" : ", which " + (r > 0 ? "helps" : "hurts") + " " + (same ? (a.side === "OVER" ? "two overs" : "two unders") : "an over with an under"));
+  }
   /* two props from one game as a ticket (26 Oct 2026, the user: "the ones that hit quickly were same game parlays with 2 legs...
      offer same game parlay tickets with the players' matchups on the same games that are the most likely to hit"): the legs are
      the date's projected props at 55% or better, likeliest first, up to four a game; every pair in a game is a ticket whose chance
@@ -639,7 +755,10 @@
     if (String(a.pid) === String(b.pid)) { if (a.mk === b.mk) return null; kind = ((a.mk === "pts" && b.mk === "tpm") || (a.mk === "tpm" && b.mk === "pts")) ? "same_man_pts_tpm" : "same_man"; }
     else kind = (a.team === b.team && a.side === "OVER" && b.side === "OVER") ? "same_club_overs" : "cross";
     var f = PROPS_PAIR_FACTOR[kind], chance = Math.min(la.chance, lb.chance, la.chance * lb.chance * f), dec = decimalOf(la.price) * decimalOf(lb.price);
-    return { id: a.id + "|" + b.id, game: a.game, legs: [a, b], at: [la, lb], app: at ? la.app : null, kind: kind, f: f, chance: chance, dec: dec, price: americanOf(dec), need: 1 / dec };
+    /* the war machine (28 Nov 2026): a game whose file carries the table of ties joins the two legs at theirs; two overs on one club keep their factor on top */
+    var tie = propsWarTie(a, b), joined = tie === null ? null : propsWarBoth(la.chance, lb.chance, tie, a.side === b.side);
+    if (joined !== null) { chance = Math.min(la.chance, lb.chance, joined * (kind === "same_club_overs" ? PROPS_PAIR_FACTOR.same_club_overs : 1)); f = chance / (la.chance * lb.chance); } else tie = null;
+    return { id: a.id + "|" + b.id, game: a.game, legs: [a, b], at: [la, lb], app: at ? la.app : null, kind: kind, f: f, tie: tie, chance: chance, dec: dec, price: americanOf(dec), need: 1 / dec };
   }
   function propsPairTicketAt(a, b, app) {
     var la = propLegAt(a, app), lb = propLegAt(b, app);
@@ -718,6 +837,7 @@
   function propsPairSpec(t, at) {
     var s = { ks: t.legs.map(function (r) { return propKey(r); }), app: t.app || null, kind: t.kind, f: t.f, chance: Math.round(t.chance * 10000) / 10000,
               at: t.legs.map(function (r, i) { var l = t.at ? t.at[i] : { line: +r.line, price: +r.price, chance: r.chance }; return [+l.line, +l.price, Math.round(+l.chance * 10000) / 10000, r.side, +r.line]; }) };
+    if (t.tie !== null && t.tie !== undefined) { s.tie = Math.round(t.tie * 1000) / 1000; s.f = Math.round(t.f * 10000) / 10000; }   // joined at the replays' tie when it was marked (28 Nov 2026)
     if (t.split) s.split = true; if (at) s.at0 = at;
     return s;
   }
@@ -726,7 +846,7 @@
     var legs = rows.map(function (r0, i) { var r = r0._row || r0; return propAsMarked(r, sp.at[i][3] || r.side, carded(sp.at[i]), r.price, r.chance); });
     var at = sp.at.map(function (x) { return { app: sp.app || null, line: +x[0], price: +x[1], chance: +x[2], same: Math.abs(+x[0] - carded(x)) < 1e-9 }; });
     var dec = decimalOf(at[0].price) * decimalOf(at[1].price);
-    var t = { id: legs[0].id + "|" + legs[1].id, game: legs[0].game, legs: legs, at: at, app: sp.app || null, split: !!sp.split, kind: sp.kind, f: +sp.f || 1, chance: +sp.chance, dec: dec, price: americanOf(dec), need: 1 / dec, kept: sp };
+    var t = { id: legs[0].id + "|" + legs[1].id, game: legs[0].game, legs: legs, at: at, app: sp.app || null, split: !!sp.split, kind: sp.kind, f: +sp.f || 1, tie: (sp.tie === null || sp.tie === undefined || !isFinite(+sp.tie) ? null : +sp.tie), chance: +sp.chance, dec: dec, price: americanOf(dec), need: 1 / dec, kept: sp };
     t.now = legs.map(function (l, i) {   // each leg as the rows read it now, at the ticket's app: null where nothing has moved from the mark
       var r = l._row, n = sp.app ? propLegAt(r, sp.app) : (propHas(r) ? { line: +r.line, price: +r.price } : null);
       if (propHas(r) && r.side === l.side && n && Math.abs(n.line - at[i].line) < 1e-9 && n.price === at[i].price) return null;
@@ -825,7 +945,7 @@
     return '<div class="pk pair' + (ok ? ' agrees' : '') + (res ? ' ' + res : '') + (on ? ' taking' : '') + '" data-pair="' + esc(t.id) + '"><div class="n1">' + (asTaking ? 'TAKING · SAME-GAME PAIR' : 'PAIR #' + (i + 1)) + ' · ' + esc(t.game) + (appW ? ' · ' + appW : '') + ' · ' + (ok ? 'the price agrees' : 'the price asks more') + '</div>' +
       '<div class="n2">' + leg(a) + ' <span class="amp">+</span> ' + leg(b) + (res ? ' <span class="chip ' + res + '">' + esc(res.toUpperCase()) + '</span>' : '') + '</div>' +
       '<div class="n3">both land ' + (t.chance * 100).toFixed(1) + '% · pays ' + sgn(t.price, 0) + ' (' + t.dec.toFixed(2) + '×) needs ' + (t.need * 100).toFixed(1) + '%</div>' +
-      '<div class="n4">' + propsPairLegAt(t, 0) + ' · ' + propsPairLegAt(t, 1) + ' · ' + esc(propsPairKindWords(t.kind)) + ', measured ×' + t.f.toFixed(2) + '</div>' +
+      '<div class="n4">' + propsPairLegAt(t, 0) + ' · ' + propsPairLegAt(t, 1) + ' · ' + esc(propsPairKindWords(t.kind)) + (t.tie !== null && t.tie !== undefined ? ', joined at the replays\' tie: ×' + t.f.toFixed(2) + ' of the product' : ', measured ×' + t.f.toFixed(2)) + '</div>' +
       (t.kept ? '<div class="n5 marked">' + propsPairMarkedWords(t) + '</div>' : '') +
       '<div class="n6">' + propsPairTakeBtn(t) + '</div></div>';
   }
@@ -969,14 +1089,20 @@
     return { r: r, side: r.side, line: l.line, price: l.price, chance: l.chance, same: l.same, hr: hr, ev: l.chance * decimalOf(l.price) - 1 };
   }
   function propsT3Make(app, legs, spec) {
-    var f = 1, dec = 1, ch = 1, games = {};
+    var f = 1, dec = 1, ch = 1, games = {}, war = false;
     for (var i = 0; i < legs.length; i++) {
       dec *= decimalOf(legs[i].price); ch *= legs[i].chance; games[legs[i].r.game] = 1;
-      for (var j = i + 1; j < legs.length; j++) if (legs[i].r.team === legs[j].r.team && legs[i].r.game === legs[j].r.game && legs[i].side === "OVER" && legs[j].side === "OVER") f *= PROPS_PAIR_FACTOR.same_club_overs;
+      for (var j = i + 1; j < legs.length; j++) {
+        if (legs[i].r.game === legs[j].r.game) {   // two legs of one game: joined at the replays' tie where the game's file carries it (28 Nov 2026)
+          var tie = propsWarTie(legs[i].r, legs[j].r), jn = tie === null ? null : propsWarBoth(legs[i].chance, legs[j].chance, tie, legs[i].side === legs[j].side);
+          if (jn !== null) { f *= jn / (legs[i].chance * legs[j].chance); war = true; }
+        }
+        if (legs[i].r.team === legs[j].r.team && legs[i].r.game === legs[j].r.game && legs[i].side === "OVER" && legs[j].side === "OVER") f *= PROPS_PAIR_FACTOR.same_club_overs;
+      }
     }
     var chance = Math.min.apply(null, legs.map(function (l) { return l.chance; }).concat([ch * f]));
     /* the id is the app and the three legs whatever their order, so a ticket taken before a reload is the same ticket after it */
-    return { id: "t3|" + (legs[0].r.gdate || "") + "|" + app + "|" + legs.map(function (l) { return l.r.pid + ":" + l.r.mk; }).sort().join("|"), app: app, gdate: legs[0].r.gdate || "", legs: legs, f: f, chance: chance, dec: dec,
+    return { id: "t3|" + (legs[0].r.gdate || "") + "|" + app + "|" + legs.map(function (l) { return l.r.pid + ":" + l.r.mk; }).sort().join("|"), app: app, gdate: legs[0].r.gdate || "", legs: legs, f: f, war: war, chance: chance, dec: dec,
              price: americanOf(dec), need: 1 / dec, ev: chance * dec - 1, games: Object.keys(games).length, spec: spec || null };
   }
   function propsTreblesLive(dateISO, rowsIn, mode, k) {
@@ -1197,7 +1323,7 @@
       '<div class="t3foot"><div class="t3stats"><div><span>' + (nL === 2 ? 'both land' : 'all three land') + '</span><b>' + (t.chance * 100).toFixed(1) + '%</b></div><div><span>needs</span><b>' + (t.need * 100).toFixed(1) + '%</b></div>' +
         '<div><span>edge</span><b class="' + (ok ? 'pos' : 'neg') + '">' + sgn((t.chance - t.need) * 100, 1) + '</b></div>' +
         (res ? '<div><span>result</span><b class="' + (units > 0 ? 'pos' : units < 0 ? 'neg' : '') + '">' + sgn(units, 2) + 'u</b></div>' : '<div><span>a unit wins</span><b>' + (t.dec - 1).toFixed(2) + 'u</b></div>') + '</div>' +
-      (t.games < nL ? '<div class="n4">Two legs share a game: the app prices same-game legs its own way, usually a little under the product shown' + (t.f < 1 ? '; two overs on one club carry the measured ×' + PROPS_PAIR_FACTOR.same_club_overs.toFixed(2) : '') + '.</div>' : '') +
+      (t.games < nL ? '<div class="n4">Two legs share a game: the app prices same-game legs its own way, usually a little under the product shown' + (t.war ? '; here they are joined at the tie between the two lines in the war machine\'s replays (×' + t.f.toFixed(2) + ' of the product)' : t.f < 1 ? '; two overs on one club carry the measured ×' + PROPS_PAIR_FACTOR.same_club_overs.toFixed(2) : '') + '.</div>' : '') +
       '<div class="n6">' + propsT3TakeBtn(t) + ' <button type="button" class="takebtn copy" data-t3copy="' + esc(t.id) + '" title="Copy this ticket as text, to key it into the app">Copy ticket</button></div></div></div>';
   }
   /* the pair's own panel (26 Oct 2026): the ticket's numbers as tiles, how the chance is made from the two legs and the
@@ -1215,11 +1341,11 @@
     h += '<h3>' + leg(a) + ' <span class="amp">+</span> ' + leg(b) + '</h3>';
     h += '<div class="pd-pick">both land ' + pc(t.chance) + ' · pays ' + sgn(t.price, 0) + ' (' + t.dec.toFixed(2) + '×) needs ' + pc(t.need) + (res ? ' <span class="chip ' + res + '">' + esc(res.toUpperCase()) + '</span>' : '') + '</div>';
     var la = t.at ? t.at[0] : { line: +a.line, price: +a.price, chance: a.chance, same: true }, lb = t.at ? t.at[1] : { line: +b.line, price: +b.price, chance: b.chance, same: true }, appW = propsPairAppWords(t);
-    h += '<div class="pd-sub">' + esc(t.game) + ' · ' + esc(gameDate(a.gdate)) + ' · ' + esc(propsPairKindWords(t.kind)) + ', measured ×' + t.f.toFixed(2) + ' · ' + (t.app ? 'both ' + appW : t.split ? appW + ': ' + esc(a.book || "the book") + (b.book && b.book !== a.book ? ' and ' + esc(b.book) : '') : esc(a.book || "the book") + (b.book && b.book !== a.book ? ' and ' + esc(b.book) : '')) + '</div>';
+    h += '<div class="pd-sub">' + esc(t.game) + ' · ' + esc(gameDate(a.gdate)) + ' · ' + esc(propsPairKindWords(t.kind)) + (t.tie !== null && t.tie !== undefined ? ', joined at the replays\' tie: ×' + t.f.toFixed(2) + ' of the product' : ', measured ×' + t.f.toFixed(2)) + ' · ' + (t.app ? 'both ' + appW : t.split ? appW + ': ' + esc(a.book || "the book") + (b.book && b.book !== a.book ? ' and ' + esc(b.book) : '') : esc(a.book || "the book") + (b.book && b.book !== a.book ? ' and ' + esc(b.book) : '')) + '</div>';
     if ((propsPairTakeBtn(t, true) || "").length) h += '<div class="pd-take">' + propsPairTakeBtn(t, true) + '</div>';
     if (t.kept) h += '<p class="note pd-took">' + propsPairMarkedWords(t) + ' The ticket above is the one you marked, graded on its own lines; each leg\'s panel reads as the card stands now.</p>';
     h += '<div class="pd-tiles">' +
-      tile("Both land", pc(t.chance), "the two chances multiplied, × " + t.f.toFixed(2) + " measured, capped at the lesser leg") +
+      tile("Both land", pc(t.chance), t.tie !== null && t.tie !== undefined ? "the two chances joined at the tie between the two lines in the replays (" + propsWarSgn(t.tie) + "): × " + t.f.toFixed(2) + " of the product" : "the two chances multiplied, × " + t.f.toFixed(2) + " measured, capped at the lesser leg") +
       tile("Parlay price", sgn(t.price, 0), t.dec.toFixed(2) + "× the stake · needs " + pc(t.need)) +
       tile("Edge", sgn((t.chance - t.need) * 100, 1), "points of chance over the parlay price", ok ? "good" : "bad") +
       tile("Leg 1", pc(la.chance), leg(a) + " at " + sgn(la.price, 0) + (la.same ? "" : " (" + esc(String(la.line)) + " there)") + " · " + esc(a.band)) +
@@ -1227,7 +1353,11 @@
       '</div>';
     var raw = la.chance * lb.chance * t.f, capped = t.chance < raw - 1e-9;
     h += '<h4>How the chance is made</h4><p class="pd-base">' + leg(a) + ' lands <b>' + pc(la.chance) + '</b> by the sheet and ' + leg(b) + ' <b>' + pc(lb.chance) + '</b>, each the blended chance on its own panel. ' +
-         propsPairMeasured(t.kind) + ': ' + pc(la.chance) + ' × ' + pc(lb.chance) + ' × ' + t.f.toFixed(2) + ' = <b>' + pc(raw) + '</b>' + (capped ? ', capped at the lesser leg\'s ' + pc(t.chance) : '') +
+         (t.tie !== null && t.tie !== undefined
+           ? 'The war machine replayed this game man by man and ' + esc(propsWarTieWords(a, b, t.tie)) + '. Joined at that tie (two bells tied there and cut at the two legs\' own chances: with no tie the product, with a full one the lesser leg) the two give <b>' + pc(t.chance) + '</b>, where the plain product is ' + pc(la.chance * lb.chance) +
+             (t.kind === "same_club_overs" ? ' (two overs on one club keep their measured ×' + PROPS_PAIR_FACTOR.same_club_overs.toFixed(2) + ' on top: the overs\' own lean, no tie)' : '') +
+             '. Measured on 30 graded nights: of what the tie moves a pair off the product, the share that showed up in the results was 1.02 for two lines on one man, 0.93 for teammates and 1.22 for men of the two clubs (within the noise of 1 each), and the old fixed factor put one man\'s two lines at 37.2% where 32.1% landed'
+           : propsPairMeasured(t.kind) + ': ' + pc(la.chance) + ' × ' + pc(lb.chance) + ' × ' + t.f.toFixed(2) + ' = <b>' + pc(raw) + '</b>' + (capped ? ', capped at the lesser leg\'s ' + pc(t.chance) : '')) +
          '. The ticket pays the two prices multiplied, ' + decimalOf(la.price).toFixed(2) + ' × ' + decimalOf(lb.price).toFixed(2) + ' = ' + t.dec.toFixed(2) + '×, ' + sgn(t.price, 0) + ', which needs ' + pc(t.need) + ': ' +
          (ok ? 'the price agrees by ' + ((t.chance - t.need) * 100).toFixed(1) + ' points' : 'the price asks ' + ((t.need - t.chance) * 100).toFixed(1) + ' points more than the sheet gives') +
          '. A pushed leg drops out of the ticket as the books do it; a lost leg loses it.' +
@@ -1355,7 +1485,7 @@
   var PROPS_EXAMPLE_GAMES = /*PROPS_EXAMPLE*/[];
   var propsPreview = null;
   function propsSource() { return propsPreview || props; }
-  function saveProps() { tellPools = null; propsTrim(); try { localStorage.setItem(PROPS_KEY, JSON.stringify(props)); } catch (e) {} }
+  function saveProps() { tellPools = null; propsWarCache = null; propsTrim(); try { localStorage.setItem(PROPS_KEY, JSON.stringify(props)); } catch (e) {} }
   function propsSay(msg) { var el = $("propsMsg"); if (!el) return; el.hidden = false; el.innerHTML = msg; }
   function propKey(r) { return (r.gdate || "") + "|" + r.pid + "|" + r.mk; }
   function propsDates() { var d = {}; propsSource().forEach(function (r) { if (r.gdate) d[r.gdate] = true; }); return Object.keys(d).sort(); }
@@ -1363,6 +1493,7 @@
   function propsRowsFrom(d) {
     var rows = [];
     (d.games || []).forEach(function (g) {
+      var first_ = rows.length;
       (g.props || []).forEach(function (x) {
         rows.push({ id: 0, gdate: d.date || "", game: g.away + " @ " + g.home, away: g.away, home: g.home, aab: g.aab, hab: g.hab, spread: g.spread, total: g.total, pace: g.pace,
                     pid: String(x.pid), name: x.name, team: x.team, opp: x.opp, athome: !!x.home, pos: x.pos || "", mk: x.mk, line: x.line, op: x.op, up: x.up, book: x.book, books: x.books || {},
@@ -1384,7 +1515,11 @@
                     /* what the men out carried (18 Nov 2026): what the lever added to his rate per 36, and the minutes newly out and back it read */
                     carry: x.carry && isFinite(+x.carry.drate36) && +x.carry.drate36 !== 0 ? { d36: +x.carry.drate36, mnew: isFinite(+x.carry.mnew) ? +x.carry.mnew : null, mback: isFinite(+x.carry.mback) ? +x.carry.mback : null } : null,
                     step: x.step && x.step.length ? x.step : null });   // who steps up (18 Nov 2026): his games with and without his club's scorers out, for the game's decision card
+        var wr_ = propsWarRow(x.war);   // the war machine (28 Nov 2026): the replays' read of this prop, and his odds shape
+        if (wr_) { rows[rows.length - 1].war = wr_; if (Array.isArray(x.wlad) && x.wlad.length) rows[rows.length - 1].wlad = x.wlad; }
       });
+      var wg_ = propsWarBlock(g.war, d.generated);   // ... and the game's table of ties, on the first of its rows the replays read
+      if (wg_) for (var wi_ = first_; wi_ < rows.length; wi_++) if (rows[wi_].war) { rows[wi_].wg = wg_; break; }
     });
     return rows;
   }
@@ -1595,7 +1730,17 @@
       s.n++; s.says += t.chance;
       if (res === "win") { s.w++; s.units += propsPairUnits(t, res); } else { s.l++; s.units -= 1; }
     }; };
-    Object.keys(pairDates).forEach(function (d) { propsPairs(d, props).forEach(pairSink(byPair)); pairTakesOn(d).forEach(pairSink(byPairTake)); });
+    var byPairWar = mk();   // the same-game pairs joined at the replays' tie (28 Nov 2026): scored, so the tile measures them
+    Object.keys(pairDates).forEach(function (d) { propsPairs(d, props).forEach(function (t) { pairSink(byPair)(t); if (t.tie !== null && t.tie !== undefined) pairSink(byPairWar)(t); }); pairTakesOn(d).forEach(pairSink(byPairTake)); });
+    /* the replays' chance beside the bell curve's on every graded prop that carries it (28 Nov 2026; shown, not scored): each one's
+       Brier, and where the two sit on opposite sides of even money, the replays' side */
+    var byWar = { n: 0, bw: 0, bc: 0, w: 0, l: 0 };
+    graded.forEach(function (r) {
+      if (!r.war || (r.result !== "win" && r.result !== "loss") || !isFinite(+r.pm)) return;
+      var y = (r.result === "win") === (r.side === "OVER") ? 1 : 0, c = propsWarCurve(r), p = +r.war.p;
+      byWar.n++; byWar.bw += (p - y) * (p - y); byWar.bc += (c - y) * (c - y);
+      if ((p - 0.5) * (c - 0.5) < 0) { if ((p > 0.5) === (y === 1)) byWar.w++; else byWar.l++; }
+    });
     var dec = function (price) { return price > 0 ? 1 + price / 100 : 1 + 100 / (-price); };
     graded.forEach(function (r) {
       var d = r.gdate || "?";
@@ -1732,6 +1877,11 @@
     });
     if (byTake.n || byTake.p) h2 += tile("Taken: the props you marked", byTake, []);
     if (byPair.n || byPair.p) h2 += tile("Same-game pairs, at the parlay price", byPair, []);
+    if (byPairWar.n || byPairWar.p) h2 += tile("Same-game pairs joined at the war machine's tie (scored)", byPairWar, ["the pairs in games whose file carries the replays, at the parlay price: the two legs joined at how their lines moved together across the replays" + (byPairWar.n ? ", " + (100 * byPairWar.says / byPairWar.n).toFixed(1) + "% said on average and " + (100 * byPairWar.w / byPairWar.n).toFixed(1) + "% landed" : "") +
+      " · measured on 30 graded nights before it scored: the tie's move off the plain product showed up in the results at 1.02 of its size for two lines on one man, 0.93 for teammates, 1.22 for men of the two clubs"]);
+    if (byWar.n) h2 += '<div><p class="k">' + esc("The war machine: the replays' chance beside the bell curve's (shown, not scored)") + '</p><p class="v">' + byWar.n + ' prop' + (byWar.n === 1 ? '' : 's') + '</p><p class="s sides">' +
+      esc("Brier, lower is better: the replays " + (byWar.bw / byWar.n).toFixed(4) + ", the bell curve " + (byWar.bc / byWar.n).toFixed(4) + " · where the two sit on opposite sides of even money, the replays' side " + byWar.w + "-" + byWar.l +
+          " · on the 30 graded nights before it was shown the bell curve was a hair the better alone (0.2526 against the replays' 0.2531 on 20,061 props) and inside the card's blend with the book the two came out the same (0.2478 each), so the card's chance stays the blend it was") + '</p></div>';
     [2, 3].forEach(function (k) { if (byT3[k].n || byT3[k].p) h2 += tile(propsT3Word(k, true) + "-leg tickets as listed, to test", byT3[k], ["at the product of the " + propsT3Word(k) + " legs' prices; a void or pushed leg drops out" + t3CapNote(byT3[k], byT3Cap[k])]); });
     [2, 3].forEach(function (k) { if (byT3C[k].n || byT3C[k].p) h2 += tile(propsT3Word(k, true) + "-leg tickets by best chance, as listed, to test", byT3C[k], ["the " + propsT3Word(k) + " picks likeliest to land together, each on its own game, at the product of their prices; a void or pushed leg drops out" + t3CapNote(byT3C[k], byT3CCap[k])]); });
     [2, 3].forEach(function (k) { if (byT3Take[k].n || byT3Take[k].p) h2 += tile(propsT3Word(k, true) + "-leg tickets you took", byT3Take[k], []); });
@@ -1935,6 +2085,25 @@
          '. The blowout chance (' + pc(s.blowout) + ') and overtime (' + pc(s.ot) + ') are shown, not scored: his minutes come from his own last games, and trimming them for a rout made the projection worse out of sample.</p></div>';
     return h;
   }
+  /* the war machine on a prop's panel (28 Nov 2026): the replays' chance of the card's side beside the bell curve's, their spread,
+     the game's overtime and blowout shares, and his odds shape. Shown, not scored: the card's chance is the blend it was */
+  function propsWarCurve(r) { var push = +r.push || 0; return push < 1 ? +r.pm / (1 - push) : 0.5; }   // the bell curve's chance of the over, pushes out, as the blend reads it
+  function propsWarHtml(r, tile) {
+    var w = r.war; if (!w || !propHas(r)) return "";
+    var e = propsWarGame(r), g = e ? e.g : null, lab = PROPS_LABEL[r.mk] || r.mk, pc = function (v) { return (v * 100).toFixed(1) + "%"; };
+    var over = r.side !== "UNDER", mine = over ? w.p : 1 - w.p, curve = over ? propsWarCurve(r) : 1 - propsWarCurve(r), n = g && g.n ? g.n : 6000;
+    var h = '<div class="pd-sim pd-war"><h4>The war machine <span class="dim">· ' + esc(r.game) + ' replayed man by man ' + esc(Number(n).toLocaleString()) + ' times · shown, not scored: the chance on this card is not changed</span></h4><div class="pd-simtiles">' +
+      tile(esc(r.side || "OVER") + " " + esc(String(r.line)), pc(mine), "of the replays, their mean set on his projection of " + esc(String(r.proj)) + " · the bell curve says " + pc(curve)) +
+      tile("His spread", esc(String(w.sd)), "across the replays · the curve's " + esc(String(r.sd)));
+    if (g && g.ot !== null) h += tile("Overtime", pc(g.ot), "of the replays: five more minutes for the men who finish");
+    if (g && g.gone !== null) h += tile("Gone by the fourth", pc(g.gone), "of the replays began the fourth 16 or more apart: the starters sit");
+    h += '</div>';
+    if (r.wlad && r.wlad.length) h += '<p class="pd-base pd-wlad">His odds shape by the replays: ' + r.wlad.map(function (x) { return '<b>' + esc(String(x[0])) + '+</b> ' + (100 * +x[1]).toFixed(0) + '%'; }).join(' · ') + ' ' + esc(lab) +
+      '. These are the replays\' own chances at his projection: no book\'s price is in them, so set one against an alternate line\'s price before taking it.</p>';
+    h += '<p class="pd-base">Each replay is one whole box score for both clubs on the book\'s spread and total: who scored each possession, who passed it, who took the miss, who was on the floor, with garbage time and overtime as they fall. His mean stays the projection above; what the replays add is the shape around it and how his line moves with every other line in the game, which is what joins a same-game pair. ' +
+         'Measured on 30 graded nights (20,061 props) before it was shown: at the line the bell curve\'s chance was a hair the better of the two alone and the two came out the same inside the card\'s blend with the book (so the card keeps its blend), and away from the line the replays\' shape was the truer one.</p></div>';
+    return h;
+  }
   function propsDetailHtml(r) {
     var has = propHas(r), lab = PROPS_LABEL[r.mk] || r.mk;
     var tile = function (k, v, s, cls) { return '<div class="pd-tile' + (cls ? ' ' + cls : '') + '"><div class="k">' + esc(k) + '</div><div class="v">' + v + '</div>' + (s ? '<div class="s">' + s + '</div>' : '') + '</div>'; };
@@ -1962,6 +2131,7 @@
         tile("Per 36", esc(String(r.rate36)), esc(lab) + " per 36 minutes") +
         (r.usg !== null && r.usg !== undefined ? tile("Usage", esc(String(r.usg)) + "%", "of his club's possessions while on; " + (r.starter === true ? "a starter" : r.starter === false ? "off the bench" : "role unknown") + (r.sdf && r.sdf !== 1 ? ", the miss read at " + esc(String(r.sdf)) + " sigmas (measured)" : "")) : "") +
         '</div>';
+      h += propsWarHtml(r, tile);   // the war machine (28 Nov 2026): the replays' chance and his odds shape; shown, not scored
       if (propFormLine(r)) h += '<p class="note pd-form' + (propFormAgrees(r) === true ? ' pos' : propFormAgrees(r) === false ? ' neg' : '') + '">' + propFormLine(r) + ' <span class="dim">· shown, not scored: it did not help the bet as a lever walk-forward (5 Nov 2026), so it is measured on the record tile\'s own line</span></p>';
       if (propRampLine(r)) h += '<p class="note pd-ramp">' + esc(propRampLine(r)) + '</p>';
       if (propShortLine(r)) h += '<p class="note pd-msh">' + esc(propShortLine(r)) + '</p>';

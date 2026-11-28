@@ -71,6 +71,32 @@ the goalies.
 
 ## Basketball (The Super Model, 15 Oct 2026)
 
+**The war machine (28 Nov 2026, `slate/nbawar.py`, a new file; the user: "Go
+bro, build the player-level war machine").** The props run now replays each
+game man by man, 6,000 times, on `nbasim.py`'s game: every score, pass and
+rebound goes to a man, each man's mean is the props engine's own projection,
+and the game played is the book's (its spread and total). One replay is one
+whole box score for both clubs, so every line in a game comes out of the same
+replays. The props file carries, on each projected prop, the chance of the
+over by those replays and the man's odds shape (`war`, `wlad`), and on each
+game how every two of its lines moved together (`war`). Measured on the 30
+graded prop nights before it scored anything: a prop's own chance is no
+better by the replays than by the bell curve at the line, so **no prop's
+chance, side or band changes**; two props of one game land together as the
+replays' tie between their lines says, so the page prices the **same-game
+pairs** at that tie (one man's two lines had been listed at 37.2% where 32.1%
+landed). CALLSHEET3.md, "The war machine".
+
+What to do: put **`nbawar.py`** in the folder beside `slate.py` and
+`nbasim.py`, and replace `slate.py` with the one that came with it. **Three
+files go together now: `slate.py`, `nbasim.py`, `nbawar.py`.** There is
+nothing new to run: **Run NBA props.bat** does it, and takes about four
+seconds a game longer (under a minute on a full night). It costs no credits.
+The closing-line run skips it. If `nbawar.py` is missing or old the run says
+so in a box and writes the props as before, and the page prices the pairs the
+old way; a game whose replays fail is left out the same way and never costs
+the run.
+
 **The engine's third version (23 Nov 2026, `slate/nbasim.py` VERSION 3; the
 user: "see if the simulation needs to be realligned").** Engine 2's own total
 sat 4.1 points under the closing total on 2,444 games of three seasons (2.9
@@ -376,7 +402,9 @@ and writes the results on the row for The Super Model's Simulation card.
 It needs two files beside `slate.py`: **`nbasim.py`** (the engine, pure
 Python) and **`nba-tend.json`** (the tendencies: each club's shot mix and
 rotations, measured from three seasons of play-by-play; without it the
-league's figures stand in and the run says so). `--runs 10000` plays more,
+league's figures stand in and the run says so). The props run uses a third,
+**`nbawar.py`** (28 Nov 2026), which replays each game man by man on the
+same engine. `--runs 10000` plays more,
 `--runs 0` turns it off; 10,000 runs take about two seconds a game. The engine
 and what it found are in NBA.md, "The simulation". Two more modes feed it,
 neither a daily step:

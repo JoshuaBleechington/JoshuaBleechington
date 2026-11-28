@@ -8210,3 +8210,344 @@ gone the way of section 3.
   size (it earns 0.55 of itself and its own picks are 193-140 for
   -24.5u); whether the page should hold the leans and the tickets as a
   watch, which is the user's to say.
+
+## The war machine: 28 Nov 2026
+
+The user, on the simulation: "I'm wondering if the simulation can be
+more like a war machine in regards to 'this battle has been replayed
+10k times' and here is what's left after the dust settles", and then:
+"Go bro, build the player-level war machine". The simulation that
+existed replayed a game club against club. This one replays it man by
+man, so one replay is one whole box score for both clubs and every
+line in the game comes out of the same replays together.
+
+What it changed, in one paragraph. A prop's own chance is NOT changed:
+at the line the replays do no better than the bell curve the card
+already uses (section 4). What the replays add is how two lines of one
+game move together, and that IS scored: a same-game pair is priced at
+the tie between its two lines in the replays, where it was the two
+chances multiplied by one of four fixed factors (section 5). The
+replays' chance of a prop and the man's odds shape are shown on his
+panel and counted on a record tile, not scored.
+
+Files: `slate/nbawar.py` (new, standard library only, on `nbasim.py`'s
+game), `slate/slate.py` (the props run calls it), `web/props.engine.js`
+(the page), `tools_war_fixture.py` and `web/callsheet3-war-fixture.json`
+(the harness's fixture). Lab: `war_replay.py`, `war_nights.py`,
+`war_singles.py`, `war_pairs.py`, `war_pairs2.py`, `war_ties.py`,
+`war_ties2.py`, `war_minties.py`, `war_gamelvl.py`, `war_script.py`,
+`war_ot.py`, `war_minown.py`, `war_overs.py`, `war_cardcheck.py`,
+`war_e2e.py`, `war_e2e_nights.py`, `mk_war_mutants.py`,
+`mk_war_page_mutants.py`, `phi2_check.py`.
+
+### 1. What a replay is
+
+`nbasim.py` already plays a game possession by possession: who has the
+ball, a shot or a turnover or a foul, the make or the miss, the
+rebound, the clock, the fouls to give, the end game. `nbawar.py` keeps
+that game and gives every event to a man:
+
+- every score to the man who took the shot (by his share of his club's
+  points while he is on the floor, his threes by his own threes);
+- every made basket's pass to a man or to nobody (twos carry what the
+  threes cannot, so the club's assists come out right);
+- every miss to the man who took the rebound;
+- the minutes: who is on the floor each stretch, garbage time when the
+  game is gone by the fourth, and five more minutes for the finishers
+  in overtime.
+
+A man's MEAN is not the war machine's to choose. For a man with a line
+it is the props engine's own projection (minutes, points, rebounds,
+assists, threes), and the engine is tuned in three passes until the
+replays' means sit on those numbers (an extreme-usage man was 5% short
+after one pass, 2% after two). The replays add the shape around the
+mean and the ties between men. Nothing else.
+
+### 2. The minutes, which is where the ties come from
+
+Measured first on three seasons of box scores (1,238 games read
+against plain reads of who plays how much; `war_minties.py`). Two
+starters of one club play more or less together (the tie between their
+minutes' misses +0.204); a starter and a deep bench man trade (-0.317
+for a man read under 12 minutes, -0.258 at 12 to 18, -0.192 at 18 to
+22, -0.117 at 22 to 26, -0.020 above); starters of the two clubs share
+the game (+0.126). A starter's miss runs with the final margin: +0.48
+minutes in a game decided by five or fewer, -1.25 at 21 to 25, -2.82
+at 26 or more, +4.00 in overtime.
+
+The first engine had every bench man trading with every starter alike
+and overstated the teammates' ties (the share of its move that was
+real: 0.59). So the minutes were rebuilt on what the cells showed:
+
+- each man has a `core` (how much the coach rides him: a starter 1, a
+  bench man read at 22 to 28 minutes climbing to a half) and a `slack`
+  (how much of the club's give he carries: the low bench the most, a
+  starter a fifth);
+- a club night and a game night ride on the core (a starter's own
+  spread 4.3 minutes, a sixth man 5.5, the bench 5.8, the deep bench
+  6.6), and what the core men do not play is handed to the men who
+  give, by a draw;
+- garbage time cuts the core men by the margin entering the fourth (21
+  or more: to a fifth; 16: to two thirds; 11: nearly all kept) and
+  hands their minutes to the men who give;
+- an unnamed man, "the rest of the bench", holds the minutes no named
+  man is read to play, so a club always adds to 240 (265 in overtime);
+- a man's rates share his OWN minutes luck only, not the club's night.
+
+The replays against the same box scores, the engine's constants as set
+before the wiring (the self-test's two fixes in section 7 came after):
+starter with starter +0.192 (real +0.204), with a bench man under 12
+-0.311 (-0.317), 12 to 18 -0.275 (-0.258), 18 to 22 -0.188 (-0.192),
+22 to 26 -0.058 (-0.117), above 26 +0.050 (-0.020); the two clubs'
+starters +0.117 (+0.126). A starter's miss by margin: +0.58, +0.43,
++0.16, -0.32, -1.35, -2.27, overtime +4.81 (real +0.48, +0.45, +0.14,
+-0.48, -1.25, -2.82, +4.00). The spread of a starter's miss 5.80
+minutes (real 5.84), a man at 18 to 22 6.34 (6.01), under 12 7.02
+(6.76).
+
+### 3. The market's game
+
+The first replays played the men's summed projections, and those sums
+sat 7.3 points of margin (sd) from the book's spread: 21% of replays
+ended 26 or more apart where 11.5% of real games do. So the replay
+plays the BOOK'S game. The props run hands it the book's two team
+totals (from the spread and the total), and the men with no line of
+their own are scaled, inside bounds, until each club's men add to the
+book's number (the gap after: 1.35 points). The men with a line keep
+their projections.
+
+Against the three seasons, replays and real: a club's points less the
+expected sd 11.41 (real 11.45), the margin 13.57 (13.65), the total
+18.34 (18.37), the tie between the two clubs' misses +0.292 (+0.288);
+games ending 26 or more apart 10.7% (11.2%), by five or fewer 24.0%
+(23.0%). Overtime is short: 2.9% of replays against 4.8% real on the
+three seasons, 4.2% against 5.2% on the graded nights. That is
+`nbasim.py`'s own end game and it was left as it is.
+
+### 4. One prop: the replays against the bell curve
+
+The 30 graded prop nights, 27 Oct to 27 Nov: 20,061 graded props in
+229 games, 6,000 replays a game, the engine as built
+(`war_nights.py`, `war_singles.py`).
+
+The spread. What he did less the projection, over the spread each
+gives him (1.00 is right): the replays 1.023 points, 0.982 rebounds,
+1.016 assists, 1.036 threes, 1.013 points + rebounds + assists; all
+1.014. The curve: 1.010.
+
+The shape. Where what he did fell in each one's range for him, ten
+bins that should each hold a tenth: the curve is 650 off even (5.3% in
+the lowest tenth, 12.0% in the top: it is a symmetric bell on a count
+that is not), the replays 55 (threes 78, assists 28, the rest 5 to
+12).
+
+The chance at the line, which is what a card is. Brier, lower is
+better: the book 0.2479, the curve 0.2526, the replays 0.2531. The
+replays are worse than the curve by 4.6 in the fourth place (se 2.3),
+two standard errors. Inside the card's blend with the book (4 to 1)
+the two come out the same: 0.2478 each, the difference 0.08 (se
+0.45). What each earns of its gap from the book's price: 0.145 both.
+
+So the card's chance, side and band stay as they were. The replays'
+chance is shown beside it, with his odds shape (the chance of 10+,
+15+, 20+ and so on, which is where the truer shape counts), and the
+record counts the two side by side on every graded prop.
+
+### 5. Two lines of one game: the tie, and this is scored
+
+The first try counted, in the replays, how often both legs landed. At
+6,000 replays that count is noise for two different men: pairs sorted
+by the counted lift ran straight back to the product. What works is
+the correlation of the two lines' VALUES across the replays (stable at
+6,000; a combination is its parts added, so its spread and its ties
+come from the parts'), and then two bells tied at that correlation and
+cut at the two legs' own chances. With no tie that is the product;
+with a full one, the lesser leg. An over with an under reads the tie
+turned over.
+
+Of what the tie moves a pair off the plain product, the share that
+showed up in the results (1.00 is all of it), every pair of graded
+props in a game on all four pairs of sides, 3.5 million pairs
+(`war_pairs2.py`):
+
+| the two lines | pairs | share real (se) |
+|---|---|---|
+| one man, separate stats | 117,788 | 1.02 (0.03) |
+| one man, lines that share a stat | 141,340 | 1.01 (0.01) |
+| teammates | 1,527,524 | 0.93 (0.13) |
+| men of the two clubs | 1,761,832 | 1.22 (0.32) |
+
+The pairs the page could list (both legs 52% or better on the sheet's
+side, 339,872 of them): the product said 30.9% and 30.9% landed, Brier
+0.21295; the page's four factors 0.21296; the tie 0.21215, its share
+real 1.00 (0.06). Where the page was wrong was one man's two lines:
+
+| one man, the two legs 52%+ | pairs | product | the page said | the tie says | landed |
+|---|---|---|---|---|---|
+| separate stats | 13,575 | 31.6% | 37.2% | 32.2% | 32.1% |
+| lines that share a stat | 11,368 | 29.9% | 34.4% | 35.4% | 34.7% |
+
+The fixed factors (x1.15, and x1.5 for a man's points with his threes)
+were right on average for lines that share a stat and five points too
+high for the rest. They lift every such pair, an over with an under
+the same as two overs; a man's points and rebounds rise together, so
+his points over with his rebounds under lands LESS often than the
+product, and that is what the tie reads. The Brier on the first row:
+0.21748 the product, 0.22079 the page, 0.21337 the tie; on the second
+0.22838, 0.22618, 0.21148.
+
+On the pairs the page actually listed (the four likeliest legs a game,
+1,374 pairs in 30 nights) nothing separates: Brier 0.23362 the
+product, 0.23388 the page, 0.23406 the tie. Too few pairs, nearly all
+of two different men, where the tie moves a pair by a tenth of a
+point. The case for the tie rests on the large sets above and on the
+one man's pairs, which the page lists whenever a man has two of a
+game's four likeliest legs.
+
+Two overs on one club keep their x0.95 ON TOP of the tie
+(`war_overs.py`). Among the listable pairs two overs land under the
+product for teammates (2.65 points) and for men of the two clubs too
+(1.4), and two unders above it: that is the overs' own lean, not
+something between the two men, and no tie can carry it. With the tie
+in, the factor still earned its place: Brier 0.20095 with it, 0.20151
+without, 26,135 pairs. It was not extended to the two clubs (1.7
+standard errors).
+
+### 6. Through the props run itself
+
+The same nights again through `make_nba_props` offline, exactly as the
+user's machine runs it but with nobody told who would play: no injury
+report, no lineups, the rotation built from the ledger before the
+game, every book's line off the graded backup, no credits
+(`war_e2e_nights.py`; 29 nights, 19,860 props, 926 seconds). The share
+of the tie's move that was real: one man 1.02 (0.03) and 1.01 (0.01),
+teammates 0.79 (0.16), the two clubs 0.70 (0.33). Listable pairs,
+360,273: Brier 0.21090 the product, 0.21093 the page, 0.21018 the tie
+(share real 0.94, se 0.06). The listed pairs, 1,350: 0.23243, 0.23179,
+0.23134. One prop at the line: the curve 0.2545, the replays 0.2548,
+the book 0.2480 (the projections are worse than the real nights' for
+want of the injury report, which is why both are).
+
+Teammates read a little weaker through the run than on the engine
+alone (0.79 against 0.93, inside each other's noise). It is on record
+and the tie is used as it stands, with no shrink: the one man's pairs,
+where the money was, hold at 1.02 both ways.
+
+### 7. In the props run
+
+`slate.py` imports `nbawar.py` if it is beside it. After the props are
+projected, each game is replayed 6,000 times: the posted men at the
+engine's own minutes and means (a part with no line of its own read
+off his combination, else off his rate), the nine most-played men with
+no line as fill, scaled so the club adds to 240, the book's two team
+totals as the game. The seed is the date and the two clubs, so the
+same file comes out of the same inputs. It writes:
+
+- on a projected prop, `war` {`p` the chance of the over on the
+  replays' shape with the mean set on his projection, `raw` the same
+  with the replays' own mean, `mean`, `sd`} and `wlad`, his odds
+  shape;
+- on a game, `war`: the men with a prop, each man's four spreads, and
+  the ties between every two of their base lines (points, rebounds,
+  assists, threes), two characters a value, with the share of replays
+  that went to overtime and that began the fourth 16 or more apart;
+- on the file, `war`: on or off, the count, the seconds, and why not.
+
+It is a reading BESIDE the props and can never cost the run: any fault
+in a game's replays is caught, the game carries `{"off": why}`, and
+its props are written as they were. A club with too few men is not
+played. With `nbawar.py` away, or an old one, or an old `nbasim.py`,
+the run says so in a box and goes on without it. The close run skips
+it. About four seconds a game (1.4 the setup and the tuning, 2 the
+replays, a quarter the card): 44 seconds on eleven games, and the file
+grows from 11.50 to 11.96 MB.
+
+Proved offline three ways on one night (`war_e2e.py`): the old
+`slate.py`, the new one with `nbawar.py` away, and the new one with
+it. The props come out the same in all three (the files differ in the
+folder's name and, in the third, by the blocks above and nothing
+else). Two runs of the third are the same file.
+
+The self-test's new checks (17, 355 in all) caught two real faults in
+the engine before it shipped: a club's minutes summed to 238.4 on rare
+replays (a man capped at twelve minutes a quarter with nowhere for the
+rest to go), and the unnamed reserves had no read of their own. Both
+fixed; a club now adds to 240 exactly on every replay.
+
+### 8. On the page
+
+- **A prop's panel**: a block under the tiles, "The war machine", with
+  the replays' chance of the card's side beside the bell curve's, his
+  spread across the replays beside the curve's, the game's overtime
+  and gone-by-the-fourth shares, and his odds shape. Its heading says
+  shown, not scored.
+- **A same-game pair**: where the game's file carries the table, both
+  land is the two chances joined at the tie, two overs on one club
+  x0.95 on top. The card says "joined at the replays' tie: x0.91 of
+  the product" where it said "measured x1.15"; the panel says the tie
+  in words (his two lines rose and fell together, which hurts an over
+  with an under) and shows the plain product beside it. A game with
+  no table keeps the four fixed factors, and says so.
+- **A three-leg ticket** with two legs in one game: those two are
+  joined the same way, the third multiplied in.
+- **A pair you marked** keeps the tie and the chance it was marked at
+  through a later file, like the rest of a mark.
+- **The record**: "Same-game pairs joined at the war machine's tie
+  (scored)", beside the pairs' own tile, and "The war machine: the
+  replays' chance beside the bell curve's (shown, not scored)", with
+  each one's Brier and the replays' side where the two sit on opposite
+  sides of even money.
+- **Storage**: a game's table rides on ONE of its rows (`wg`), so it
+  is saved, backed up, restored and kept through the trim with the
+  rows it prices; the odds shape goes with the rest of a panel's
+  detail after seven nights. Two runs on one night: the newest file's
+  table is the one read, also when the row that carried the older one
+  is no longer posted (a man ruled out between the runs).
+
+Published as version 181 of the artifact. The props tab's own note and
+the pairs' heading say what changed and from which night.
+
+### 9. Tests
+
+- `slate.py --selftest`: 355 ok.
+- Broken on purpose, the Python: 52 copies of `slate.py` and
+  `nbawar.py`, one fault each (a man's minutes not adding up, garbage
+  time cutting everyone, one tuning pass, the tie's sign, the packing,
+  the guard, the seed). 47 were caught at first; the checks were
+  sharpened (exact minutes arithmetic on a fixed draw, the three
+  passes, the constants) and then 52 of 52, the control passing.
+- The page: seven new checks in the harness (1,397 in all, 80 cases),
+  the numbers held to the tenth of a point against Python's own
+  arithmetic on a toy game (`tools_war_fixture.py`): nineteen pair
+  readings under two tables, a three-leg ticket, the panel, the fall
+  back, a marked pair and a marks file, the record, the newest table,
+  the trim. The night is dated 20 Nov so the rules of the day apply.
+- Broken on purpose, the page: 48 copies of the built page, one fault
+  each in the war machine's code (the table's size and which is the
+  newest, the unpacking, a combination's spreads, the tie turned over,
+  the two bells' integral, the overs' factor, the ticket's join, what
+  rides on a row and through the trim, the cache, the panel's side,
+  the record's counts, a mark's tie). 46 were caught at first; two
+  checks were added (a big man's combination weighed by his own
+  spreads, a marks file that carries a tie) and then 48 of 48, the
+  control passing (`mk_war_page_mutants.py`).
+
+### 10. On record
+
+- Overtime is short in the replays (section 3). It costs the starters
+  a little spread in the tail and nothing measurable at the line.
+- Starters of the two clubs: the minutes' tie is +0.138 in the replays
+  against +0.213 real on the graded nights (+0.117 against +0.126 on
+  the three seasons, where the reads are plain).
+- Teammates' scoring ties are a little weak: points with a teammate's
+  threes -0.034 in the replays against -0.051 real, points with points
+  -0.055 against -0.065.
+- The replays' spread on threes is 4% narrow (1.036) and their shape
+  is the worst of the markets (78 off even, where points are 5).
+- Not built: the replays' chance in the card's blend (a tie with the
+  curve, so nothing to gain); a counted chance for a whole ticket
+  (noise at 6,000 replays); the alternate lines priced against the
+  book (the file carries no alternate prices, and pulling them costs
+  credits).
+- The record tile on the page is the test from here: the pairs joined
+  at the tie, said against landed, night by night.

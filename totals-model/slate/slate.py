@@ -4295,12 +4295,14 @@ def nba_sim_engine_shout(log, note):
 # game how any two of its lines move together across the same replays.
 # Read on the 30 graded prop nights before it scored anything (20,061 props, 229 games; lab war_nights.py, war_singles.py,
 # war_pairs2.py):
-#   one prop: at the line, the replays' chance and the bell curve's are a tie (Brier 0.2529 and 0.2526, the book 0.2479; in
-#     the blend 0.2478 each), so the prop's own chance is NOT changed and the replays' is shown beside it. Away from the line
-#     the replays' shape is the true one (where what he did fell in each one's range for him, ten bins, 9 to spare: the
-#     curve 650, the replays 64).
+#   one prop: at the line the bell curve's chance is a hair the better of the two alone (Brier 0.2526 against the
+#     replays' 0.2531, two standard errors; the book 0.2479) and inside the blend with the book the two come out the same
+#     (0.2478 each), so the prop's own chance is NOT changed and the replays' is shown beside it. Away from the line the
+#     replays' shape is the true one (where what he did fell in each one's range for him, ten bins that should each hold
+#     a tenth: the curve 650 off even, the replays 55).
 #   two lines in one game: of what the replays' tie moves a pair off the plain product, the share that showed up in the
-#     results was 1.02 for two lines on one man (se 0.03), 1.00 for teammates (0.14), 0.98 for men of the two clubs (0.30).
+#     results was 1.02 for two lines on one man (se 0.03), 0.93 for teammates (0.13), 1.22 for men of the two clubs (0.32);
+#     through this run itself on 29 nights, with nobody told who would play: 1.02, 0.79 (0.16) and 0.70 (0.33).
 #     The page's four fixed factors put one man's two lines at 37.2% where 32.1% landed; the tie puts them at 32.2%.
 try:
     import nbawar

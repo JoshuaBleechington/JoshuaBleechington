@@ -8531,6 +8531,16 @@ the pairs' heading say what changed and from which night.
   checks were added (a big man's combination weighed by his own
   spreads, a marks file that carries a tie) and then 48 of 48, the
   control passing (`mk_war_page_mutants.py`).
+- A real file through the page (`war_real.js`, `war_real_check.py`):
+  the props run's own file for 27 Nov from the offline rig (1,133
+  props, 11 games, 11.96 MB) loaded into the built page. 1,126 rows
+  carry the replays' read and each game's table rides on one row (38.6
+  KB for the night). Loaded a game at a time so every pair of a game's
+  four likeliest legs is listed: 66 pairs (28 of teammates, 36 of the
+  two clubs, 2 of one man; legs on threes, assists and rebounds +
+  assists), every one read on the page as Python's own arithmetic on
+  the same file makes it, the tie and the chance to the page's
+  rounding. No page errors, and a real man's panel carries the block.
 
 ### 10. On record
 

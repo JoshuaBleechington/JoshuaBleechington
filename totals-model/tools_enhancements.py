@@ -439,7 +439,9 @@ def build() -> str:
 """
     out = ['<!doctype html><html><head><meta charset="utf-8"><title>The Super Model: the enhancements to date</title><style>' + css + '</style></head><body>']
     out.append('<h1>The Super Model: the enhancements to date</h1>')
-    out.append('<p class="sub">Every change to the model and the page from the first totals model on 4 August 2026 through 19 November 2026, dated by the commit that shipped it. '
+    y_, m_, d_ = (int(x) for x in max(e[1] for e in ENTRIES).split("-"))   # the last entry's date, so the heading keeps up with the list
+    through = "%d %s %d" % (d_, ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][m_ - 1], y_)
+    out.append('<p class="sub">Every change to the model and the page from the first totals model on 4 August 2026 through ' + through + ', dated by the commit that shipped it. '
                'The colour says what kind of change it was; the ones in the box are the ones that matter most to what is bet tonight.</p>')
     out.append('<div class="legend">' + "".join(
         '<div class="leg"><div class="sw" style="background:%s"></div><div><b>%s</b>%s · %d</div></div>' % (COLORS[t], TIERS[t][0], TIERS[t][1], counts[t]) for t in TIERS) + '</div>')

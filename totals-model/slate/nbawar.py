@@ -50,17 +50,44 @@ WAR = {
     # it 10.8% of the time and went past 130% of it 17.1%, which is a bell 6.1 wide to the percent, and not a skewed one),
     # by role, and for a starter a short night now and then (foul trouble, a knock) that takes most of them. A starter
     # read under 24 minutes varies like a bench man; a bench man read at 24 or more sits between the two
-    "min_sd": {"starter": 4.0, "sixth": 5.5, "bench": 5.9, "deep": 6.8},
+    "min_sd": {"starter": 4.3, "sixth": 5.5, "bench": 5.8, "deep": 6.6},
+    "min_sd_cap": 0.75,                                                 # ... and never more than this share of a small read
     "min_short": {"starter": 0.022, "sixth": 0.015, "bench": 0.0, "deep": 0.0},     # the chance of a short night
     "min_short_keep": (0.1, 0.6),                                       # what is left of his minutes on one
     "starter_from": 24.0,                                               # a starter read under this varies like a bench man
     "deep_under": 14.0,                                                 # a bench man read under this many minutes is a deep one
-    "min_club": 2.8,                                                    # the club's night: its starters' minutes up or down together, in minutes
-    "min_give": 0.5,                                                   # the 240 is made up mostly off the bench: a starter gives or takes this share of what a bench man does
+    # the box scores, played on the book's game (1,238 games, six replays each; lab war_minties.py): two starters of a club
+    # miss their reads together at +0.20 (replays +0.16), a starter and a starter of the other club at +0.13 (+0.12), a
+    # starter and his club's bench man read 6 to 12 at -0.32 (-0.30), 12 to 18 at -0.26 (-0.25), 18 to 22 at -0.19 (-0.19),
+    # 26 and more at -0.02 (+0.02)
+    "min_club": 3.6,                                                    # the club's night: the minutes of the men its coach rides up or down together, in minutes
+    "min_game": 2.0,                                                    # the game's own: both clubs' regulars together (a game played tight to the horn), in minutes
+    # who a coach rides: a starter (1), and a bench man read at core_to minutes or more (core_top of one; at core_from or
+    # fewer, none of one). The box scores: a bench man read at 26 or more does not trade minutes with his starters (their
+    # misses of their reads tie at -0.005), one read at 6 to 12 does more than any (-0.31)
+    "core_from": 22.0, "core_to": 28.0, "core_top": 0.5,
+    # who gives: the 240 is made up at the end of the bench. A bench man read at slack_from minutes or fewer gives or takes
+    # a full share of what the club is over or short, one read at slack_to or more next to none (slack_floor), a starter
+    # min_give of a share; and a club always has slack_rest shares of give: what the men given do not carry, the unnamed
+    # rest of its bench does (the men a run cannot know will play: garbage time is theirs)
+    "slack_from": 8.0, "slack_to": 24.0, "slack_floor": 0.05, "min_give": 0.2, "slack_rest": 3.0,
+    # a man with a projection of his own (the book posts a line on him, the props engine has read his minutes with the
+    # injury report and the expected five in hand) against a man with none: his minutes miss the read by less (own_sd of
+    # the spread: the graded nights' starters 5.1 against the box scores' 5.8), and on the bench he is a regular, who
+    # gives own_slack of what an unposted bench man of his minutes gives (the graded nights: a posted bench man read 18
+    # to 22 ties with his starters at -0.07, where every bench man of that read in the box scores ties at -0.19)
+    # ... and he is ridden like a regular from own_core fewer minutes (a posted bench man read 22 to 26 ties with his
+    # starters at +0.04 and with the other club's at +0.12). With these the graded nights' replays give: two starters of
+    # a club +0.24 (real +0.24), a posted bench man read 18 to 22 and his starters -0.04 (-0.07), 22 to 26 +0.05 (+0.04),
+    # 26 and more +0.07 (+0.10); the spread of a starter's miss 5.2 (5.1), of a bench man's read 18 to 26 5.7 (5.6)
+    "own_sd": 0.80, "own_sd_bench": 0.97, "own_slack": 0.15, "own_core": 4.0,
+    "slack_luck": 0.7,            # who gives is not the same men every night: a bench man's share is drawn about its size (a gamma's shape; 0 is every man his full share every night). Two low bench men of a club tie at 0.00 in the box scores, not the +0.13 that sharing every night gives
     # the fourth quarter's share of a man's regulation minutes by role (the league's starters' share by quarter)
     "q4_starter": 0.217, "q4_bench": 0.303,
     # garbage time: what is left of a starter's fourth when it begins this far apart
-    "garbage": ((21, 0.30), (16, 0.72), (11, 0.95)),
+    # (a starter's miss of his read by the final margin, in minutes: 0 to 5 apart +0.5, 16 to 20 -0.5, 21 to 25 -1.3, 26 and
+    # more -2.8, overtime +4.0; the replays +0.7, -0.6, -1.0, -2.3, +4.2)
+    "garbage": ((21, 0.20), (16, 0.66), (11, 0.95)),
     # overtime: the five who finish get most of it
     "ot_starter": 1.0,
     # form on the night, beyond the luck of the draw: the spread of a man's share of his club's scores, threes, rebounds
@@ -68,17 +95,28 @@ WAR = {
     # count whatever the man's level), held under form_cap; form_own is the part his whole line shares (an active night),
     # wider for a man who plays less, and form_min how much of his minutes' luck his rates share (the man who plays over
     # his read is the man going well)
-    "form_score": (0.22, 0.5), "form_three": (0.36, 0.9), "form_reb": (0.40, 1.0), "form_ast": (0.30, 0.3), "form_cap": 0.45,
-    "form_own": 0.085, "form_min": 0.30, "form_mix": 0.35,
+    # (set on the graded prop nights, 20,061 props against the props engine's projections: what a man did less his
+    # projection over the replays' spread for him has a spread of 1.03 in points, 0.99 rebounds, 1.02 assists, 1.04
+    # threes, 1.02 the three together, where 1.00 is a spread the right size)
+    "form_score": (0.28, 0.5), "form_three": (0.50, 0.9), "form_reb": (0.40, 1.0), "form_ast": (0.36, 0.3), "form_cap": 0.45,
+    "form_own": 0.125, "form_min": 0.30, "form_mix": 0.35,
     # the club's night: its scoring level against what its men's projections add to (what no projection knows: the other
     # side's defence on the night, the whistle, a cold gym), its passing, and the boards that go with a good night
-    "club_level": 0.078, "club_ast": 0.12, "club_reb": 0.6, "club_bench": 0.08,
-    "pace_sd": 2.5,               # the game's pace around its expectation, both clubs sharing it (nbasim keeps 1.0 for the game's own markets; a man's counting stats ride the pace more than the score does)
+    # (the level and the pace are set on the game itself, played on the book's numbers: three seasons' finals missed the
+    # book's margin by 13.6 (sd) and its total by 18.2, the two clubs' misses tied at +0.28, 10.9% decided by 26 or more;
+    # with the level at 0.03 and nbasim's own pace the replays give 13.5, 18.5 and +0.30)
+    "club_level": 0.03, "club_ast": 0.04, "club_reb": 0.6, "club_bench": 0.08,       # (the passing night at 0.04: two teammates' assists tie at -0.05 against the lines, and at 0.12 the replays had them at 0.00)
+    "pace_sd": 1.0,               # the game's pace around its expectation, both clubs sharing it (nbasim's own)
     "club_tilt": 0.6,             # a club's good night is its second unit's more than its stars': the bench's share of the scoring moves this much with the level
     # an assisted make: a three is passed to more often than a two
     "ast3_over_2": 1.55,
     # men with no projection (the end of the bench): what a minute of one is worth
     "filler": {"pts": 0.40, "reb": 0.17, "ast": 0.085, "tpm": 0.045},
+    # the market's game: when the book's team points are given, the men with no projection of their own are scaled (inside
+    # these bounds) so the club's men add to the book's number, and the replays play the book's game: its blowouts, its
+    # overtime. The graded nights: the men's sums sat 7.3 points of margin (sd) from the book's spread, and the final
+    # margin missed the book's by 13.7 and the sums' by 15.3
+    "fill_k": (0.5, 1.6),
 }
 GRID_N = 45                   # the war tables reach further than nbasim's: a club's night moves its level
 
@@ -149,6 +187,14 @@ def nbasim_phi(z):
     return 0.5 * (1.0 + math.erf(z / math.sqrt(2.0)))
 
 
+REST = "(the rest of the bench)"
+
+
+def _ramp(x, lo, hi):
+    """0 at lo and below, 1 at hi and above, a straight line between."""
+    return max(0.0, min(1.0, (x - lo) / (hi - lo))) if hi > lo else (1.0 if x >= hi else 0.0)
+
+
 def _role(man):
     mn = float(man.get("min") or 0.0)
     if mn >= WAR["starter_from"]:
@@ -170,22 +216,51 @@ def _threes_share(prof, base, want, poss):
     return (lo + hi) / 2.0
 
 
-def war_setup(setup, away_men, home_men, anchor=True, seed=7, anchor_n=1500):
+def war_setup(setup, away_men, home_men, anchor=True, seed=7, anchor_n=1500, lines=None):
     """The game ready to tune and replay. `setup` is nbasim's (league, away, home); each man is {id, n, st, min, pts, reb,
     ast, tpm}: his read minutes, his projected line and whether he starts (a stat left None is filled at a bench man's
-    rate). The clubs' scoring is anchored on the sum of their men's points (nbasim.anchor_to_lines, the way the book's
-    number is anchored for the game's own markets) and their threes on the sum of theirs. With anchor False the setup's
-    own bases stand (it must be prepared, or anchored already)."""
-    men = [[dict(m) for m in away_men], [dict(m) for m in home_men]]
+    rate, and a man marked `fill` is one with no projection of his own). `lines` is the book's team points (away, home):
+    the fill men's scoring is scaled so each club's men add to it. The clubs' scoring is anchored on the sum of their
+    men's points (nbasim.anchor_to_lines, the way the book's number is anchored for the game's own markets) and their
+    threes on the sum of theirs. With anchor False the setup's own bases stand (it must be prepared, or anchored
+    already)."""
+    men = [[dict(m) for m in away_men if not m.get("rest")], [dict(m) for m in home_men if not m.get("rest")]]
     for side in men:
+        give = 0.0
         for m in side:
             m["min"] = max(0.5, float(m.get("min") or 0.5))
             m["st"] = bool(m.get("st"))
+            if m.get("pts") is None:
+                m["fill"] = True
+            early = 0.0 if m.get("fill") else WAR["own_core"]       # a posted bench man is ridden like a regular from fewer minutes
+            m["core"] = 1.0 if m["st"] else WAR["core_top"] * _ramp(m["min"], WAR["core_from"] - early, WAR["core_to"] - early)
+            m["slack"] = WAR["min_give"] if m["st"] else max(WAR["slack_floor"], (1.0 - _ramp(m["min"], WAR["slack_from"], WAR["slack_to"])) * (1.0 if m.get("fill") else WAR["own_slack"]))
+            give += 0.0 if m["st"] else m["slack"]
+        if give < WAR["slack_rest"] - 0.01:             # the end of the bench the run was not given: it holds the rest of the club's give
+            named = sum(m["min"] for m in side)
+            side.append({"id": None, "n": REST, "st": False, "rest": True, "min": max(0.5, min(6.0, 240.0 - named)), "core": 0.0, "slack": WAR["slack_rest"] - give,
+                         "pts": None, "reb": None, "ast": None, "tpm": None})
+    scale = [1.0, 1.0]
+    for i, side in enumerate(men):
+        for m in side:
             for k in STATS:
                 if m.get(k) is None:
                     m[k] = WAR["filler"][k] * m["min"]
                     m.setdefault("filled", []).append(k)
                 m[k] = max(0.02, float(m[k]))
+            if "pts" in m.get("filled", ()):
+                m["fill"] = True
+        if lines and lines[i]:
+            own = sum(m["pts"] for m in side if not m.get("fill"))
+            fil = sum(m["pts"] for m in side if m.get("fill"))
+            if fil > 0:
+                scale[i] = max(WAR["fill_k"][0], min(WAR["fill_k"][1], (float(lines[i]) - own) / fil))
+                for m in side:
+                    if m.get("fill"):
+                        m["pts"] *= scale[i]
+                        m["tpm"] *= scale[i]
+    for side in men:
+        for m in side:
             m["pts"] = max(m["pts"], 3.0 * m["tpm"] + 0.05)          # a line's points hold its threes
             m["role"] = _role(m)
             m["k3"], m["k2"], m["kr"], m["ka"] = m["tpm"] / m["min"], (m["pts"] - 3.0 * m["tpm"]) / m["min"], m["reb"] / m["min"], m["ast"] / m["min"]
@@ -194,7 +269,7 @@ def war_setup(setup, away_men, home_men, anchor=True, seed=7, anchor_n=1500):
             m["fo"] = min(0.3, WAR["form_own"] * math.sqrt(10.0 / max(3.0, m["pts"])))         # a role player's night swings more than a star's
             # his minutes' luck: its spread held under most of a small read, and the middle moved so the floor at nothing
             # leaves his mean where his read is
-            m["msd"] = min(WAR["min_sd"][m["role"]], 0.75 * m["min"] + 0.5)
+            m["msd"] = min(WAR["min_sd"][m["role"]] * (1.0 if m.get("fill") else WAR["own_sd"] if m["st"] else WAR["own_sd_bench"]), WAR["min_sd_cap"] * m["min"] + 0.5)
             z = (m["min"] - 0.5) / m["msd"]
             lift = m["msd"] * (math.exp(-z * z / 2.0) / math.sqrt(2.0 * math.pi) - z * (1.0 - nbasim_phi(z)))      # what a floor adds to a bell's mean
             m["mid"] = m["min"] - lift
@@ -216,54 +291,78 @@ def war_setup(setup, away_men, home_men, anchor=True, seed=7, anchor_n=1500):
         q = dict(sides[i].prof)
         q["a3"], q["trip"] = lg["quick_a3"], 0.02
         quick.append(event_table(q, sides[i].base - 0.05))
-    return {"setup": setup, "league": lg, "sides": sides, "quick": quick, "men": men, "tot": tot,
+    return {"setup": setup, "league": lg, "sides": sides, "quick": quick, "men": men, "tot": tot, "lines": (list(lines) if lines else None), "scale": scale,
             "ast0": (0.5, 0.5 * WAR["ast3_over_2"]), "ast1": (0.5, 0.5 * WAR["ast3_over_2"]), "rebk0": 1.0, "rebk1": 1.0, "tuned": 0}
 
 
 # ---- the minutes -----------------------------------------------------------------------------------------------------------
-def _appetite(side, rng):
-    """One replay's regulation minutes for a club, by man: each read with his own night's luck on it and the club's night
-    on its starters, then the club made to add to its 240, the bench giving or taking most of the difference."""
-    sd, short, keep, give = WAR["min_sd"], WAR["min_short"], WAR["min_short_keep"], WAR["min_give"]
-    club = rng.gauss(0.0, WAR["min_club"]) if WAR["min_club"] else 0.0
-    a = []
+def _appetite(side, rng, game=0.0):
+    """One replay's regulation minutes for a club, by man: each read with his own night's luck on it, the club's night
+    (and the game's, `game`, which the other club shares) on the men its coach rides, then the club made to add to its
+    240 by the men who give: the end of the bench first, the regulars hardly at all. Returns (the minutes, each man's
+    OWN luck in logs, held inside half and double): his rates share his own luck (the man who plays over his read is the
+    man going well), not the club's night or the game's (five starters kept out there by a close game are not five
+    men going well)."""
+    short, keep = WAR["min_short"], WAR["min_short_keep"]
+    luck = WAR["slack_luck"]
+    give = [m["slack"] * (1.0 if m["st"] else rng.gammavariate(luck, 1.0 / luck)) for m in side] if luck else [m["slack"] for m in side]
+    club = (rng.gauss(0.0, WAR["min_club"]) if WAR["min_club"] else 0.0) + game
+    a, own = [], []
     for m in side:
-        x = m["mid"] + rng.gauss(0.0, m["msd"]) + (club if m["st"] else 0.0)
+        x = m["mid"] + rng.gauss(0.0, m["msd"])
         ps = short[m["role"]]
         if ps and rng.random() < ps:
             x *= rng.uniform(keep[0], keep[1])
+        r = x / m["min"]
+        own.append(math.log(0.5 if r < 0.5 else 2.0 if r > 2.0 else r))
+        x += club * m["core"]
         a.append(x if x > 0.5 else 0.5)
-    for _ in range(3):
+    for _ in range(4):
         gap = 240.0 - sum(a)
         if abs(gap) < 0.05:
+            return a, own
+        w = [g if (x < 46.0 if gap > 0 else x > 0.3) else 0.0 for g, x in zip(give, a)]
+        tw = sum(w)
+        if tw <= 0:
             break
-        w = [(give if m["st"] else 1.0) * x for m, x in zip(side, a)]
-        k = gap / sum(w)
+        k = gap / tw
         a = [min(46.0, max(0.3, x + k * y)) for x, y in zip(a, w)]
-    return a
-
-
-def _luck(t, side):
-    """How far each man's minutes sit from his read tonight, in logs, held inside half and double."""
-    return [math.log(max(0.5, min(2.0, x / m["min"]))) for x, m in zip(t, side)]
+    k = 240.0 / sum(a)                                   # what the men who give could not carry, every man shares
+    return [x * k for x in a], own
 
 
 def _split(t, side, garbage_cut):
-    """Quarters one to three and the fourth from a club's regulation minutes: the fourth by role, a starter's cut when the
-    game is gone. The first three quarters do not know how the fourth will go."""
+    """Quarters one to three and the fourth from a club's regulation minutes: the fourth by role, and when the game is
+    gone the men the coach rides cut and their minutes handed to the men who give (the end of the bench). The first
+    three quarters do not know how the fourth will go."""
     qs, qb = WAR["q4_starter"], WAR["q4_bench"]
-    q13 = [x * (1.0 - (qs if m["st"] else qb)) for x, m in zip(t, side)]
+    sh = [qb + (qs - qb) * m["core"] for m in side]
+    q13 = [x * (1.0 - s) for x, s in zip(t, sh)]
     k = 180.0 / sum(q13)
     q13 = [x * k for x in q13]
-    q4 = [x * (qs * garbage_cut if m["st"] else qb) for x, m in zip(t, side)]
+    q4 = [x * s for x, s in zip(t, sh)]
     k = 60.0 / sum(q4)
     q4 = [min(12.0, x * k) for x in q4]
+    if garbage_cut < 1.0:
+        q4 = [x * (1.0 - m["core"] * (1.0 - garbage_cut)) for x, m in zip(q4, side)]
+        for _ in range(3):
+            gap = 60.0 - sum(q4)
+            if gap < 0.05:
+                break
+            w = [m["slack"] if x < 12.0 else 0.0 for m, x in zip(side, q4)]
+            tw = sum(w)
+            if tw <= 0:
+                break
+            q4 = [min(12.0, x + gap * y / tw) for x, y in zip(q4, w)]
+        left = sum(q4)
+        if left < 59.9:
+            q4 = [min(12.0, x * 60.0 / left) for x in q4]
     return q13, q4
 
 
 def _overtime(t, side, periods):
     """Overtime's minutes: the men who finish games take most of them."""
-    w = [x * (WAR["ot_starter"] if m["st"] else 1.0) for x, m in zip(t, side)]
+    w = [x * (1.0 + (WAR["ot_starter"] - 1.0) * m["core"]) for x, m in zip(t, side)]
     k = 25.0 * periods / sum(w)
     return [min(5.0 * periods, x * k) for x in w]
 
@@ -368,9 +467,10 @@ def war_game(ws, rng):
     men = ws["men"]
     cl = WAR["club_level"]
     za, zh = (rng.gauss(0.0, cl), rng.gauss(0.0, cl)) if cl else (0.0, 0.0)      # each club's night: its level against its men's sum
-    t_a, t_h = _appetite(men[0], rng), _appetite(men[1], rng)
-    A = _Club(men[0], rng, ws["ast0"], ws["rebk0"], _luck(t_a, men[0]), za)
-    H = _Club(men[1], rng, ws["ast1"], ws["rebk1"], _luck(t_h, men[1]), zh)
+    gm = rng.gauss(0.0, WAR["min_game"]) if WAR["min_game"] else 0.0
+    (t_a, lk_a), (t_h, lk_h) = _appetite(men[0], rng, gm), _appetite(men[1], rng, gm)
+    A = _Club(men[0], rng, ws["ast0"], ws["rebk0"], lk_a, za)
+    H = _Club(men[1], rng, ws["ast1"], ws["rebk1"], lk_h, zh)
     qa13, qa4 = _split(t_a, men[0], 1.0)
     qh13, qh4 = _split(t_h, men[1], 1.0)
     A.floor(qa13)
@@ -588,6 +688,8 @@ def _fit(ws, tot, fg, fn, levels):
         if not levels:
             continue
         for m, t in zip(side, tot[i]):
+            if m.get("rest"):                                # the unnamed rest keep a bench man's rates and whatever minutes are left
+                continue
             p, rb, a, t3 = t[0] / fn, t[1] / fn, t[2] / fn, t[3] / fn
             played = t[4] / fn
             m["mid"] += m["min"] - played                    # his minutes over the replays sit on his read (the read is an average over how games go)

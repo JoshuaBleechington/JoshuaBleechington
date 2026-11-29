@@ -684,7 +684,7 @@
   <header class="top">
     <div>
       <div class="eyebrow"><span id="eyebrow">MLB · every market on the game</span>
-        <span class="build">· build <span id="build">2026-11-28</span></span></div>
+        <span class="build">· build <span id="build">2026-11-29</span></span></div>
       <h1>The <em>Super</em> Model</h1>
       <p>One matchup, every market the book posts on it — in baseball the full-game total, the first five,
          the moneyline and the run line;
@@ -2399,7 +2399,9 @@ smStore.ready.then(function () {
     SEASON: { deadline: "2027-02-04", last_two_weeks: "2027-03-29", end: "2027-04-11" },   // A PRIORI for 2026-27 until the league publishes
     REGULAR_MPG: 20,
     EARLY_SIDE_GAMES: 30, EARLY_SIDE_LEAN: 4,   // the WNBA card's pattern on the NBA: the ratings' side at 4+ points of lean 148-124 in a club's first thirty games, 50/50 after; a watch
-    SHORT_DOG_MIN: 0.40, SHORT_DOG_LIFT: 0.04,   // the short dog (16 Oct 2026, two seasons of closing moneylines): a dog the book makes 40%+ won +5.6 points more than priced (z 2.8, +5.6 both seasons, +9.8% a bet); two-thirds of it, tagged, the moneyline pickable
+    SHORT_DOG_MIN: 0.40,   // the short dog, WATCHED from 29 Nov 2026 (totals/nba.py): on nineteen seasons of closing moneylines a dog the book makes 40%+ won 45.4% where 44.6% was priced (5,602 games), so the lift of 16 Oct (two seasons' +5.6) came off
+    UPSET_FAV_OUT_MIN: 60,   // the favourite's missing minutes are named from 60 (29 Nov 2026): at 40 to 59 four seasons of box scores showed nothing
+    OT_FAV_MARGIN: 1.0,   // the favourite off an overtime game, SCORED (29 Nov 2026): its dog won 36.3% where 32.2% was priced on 1,136 games of nineteen seasons and it ran 1.3 points under the number; a point of margin to the dog on the moneyline, tagged, the moneyline pickable
     FAIR_SPAN: 30
   };
   NBA.RATING = Math.round(NBA.POINTS / 2 / NBA.PACE * 100 * 10) / 10;   // 112.7 points per 100 possessions
@@ -2787,32 +2789,35 @@ smStore.ready.then(function () {
           esc(rm > margin ? home : away) + ". <b>WATCHED, NOT SCORED</b>: in a club's first " + NBA.EARLY_SIDE_GAMES + " games the ratings' side at " + NBA.EARLY_SIDE_LEAN + "+ points of lean went 148-124 (54.4%; slope +0.156 a point, t 1.5) against two seasons of closes, " +
           "then 135-143 from thirty to sixty games and 113-125 after, 394-394 over the whole. The WNBA card's spread scores the ratings at 1.2 against the market's 4.0 and is 7-0 informed on seven games; on the NBA that blend went 351-344 at a point of lean. The record section keeps this watch from opening night.");
       }
-      /* the short dog, SCORED and tagged (totals/nba.py SHORT_DOG_*); the rest of the upset watch named, not scored */
+      /* the upset watch (totals/nba.py): the favourite off an overtime game SCORED and tagged from 29 Nov 2026 (OT_FAV_MARGIN), the short dog and
+         the rest named, not scored. Whether a club's last game went to overtime is read off the slate's own form (nbaform, each club's last games
+         with how each ended), so the slate carries nothing new */
       var pH = 1 - ncdf((0 - margin) / NBA.MARGIN_SD);
       var pHomeBook = (hml !== null && aml !== null) ? devig(hml, aml)[0] : pH;
       var favHomeU = pHomeBook >= 0.5, dogU = favHomeU ? away : home, favU = favHomeU ? home : away, pDogBook = favHomeU ? 1 - pHomeBook : pHomeBook;
-      var favOutU = favHomeU ? nbaOutMinutes("home") : nbaOutMinutes("away"), arU = num("narest"), hrU = num("nhrest"), favRestU = favHomeU ? hrU : arU, watchU = [];
+      var favOutU = favHomeU ? nbaOutMinutes("home") : nbaOutMinutes("away"), watchU = [];
       var mlNotesN = ["Read off the margin through a normal at " + NBA.MARGIN_SD + ", which fits the spread's home win rate within a few points at every bucket (big home dogs win a little less than it says). An edge here is only the book's moneyline disagreeing with its own spread."];
-      var shortDog = pDogBook >= NBA.SHORT_DOG_MIN;
-      if (shortDog) {
-        pH = favHomeU ? pH - NBA.SHORT_DOG_LIFT : pH + NBA.SHORT_DOG_LIFT;
-        mlNotesN.push("<b>UPSET SIGNAL, the short dog</b>: the book makes " + esc(dogU) + " " + (pDogBook * 100).toFixed(1) + "% and the market under-prices a dog this short. Against two seasons of closing moneylines dogs at 40% or better won 315 of 626 against 280 priced (+5.6 points, z 2.8, +5.6 and +5.6 by season; +9.8% a bet at the best retail price). " +
-          sgn(NBA.SHORT_DOG_LIFT * 100, 0) + " points to " + esc(dogU) + ", tagged: this side is pickable on the record's own line.");
-        watchU.push(esc(dogU) + " a short dog at " + (pDogBook * 100).toFixed(0) + "% (scored, " + sgn(NBA.SHORT_DOG_LIFT * 100, 0) + " points)" +
-          (favOutU >= 20 ? "; " + esc(favU) + " missing " + favOutU.toFixed(0) + " minutes of regulars, where the short dog ran +7.3 (460 games) against +0.8 at full strength" : ""));
+      var shortDog = pDogBook >= NBA.SHORT_DOG_MIN, favOtU = nbaLastOt(txt("nbaform"), favHomeU ? "home" : "away");   // txt reads the row's own inputs when a stored row is scored (Rescore card, a slate filling a row), the form's box otherwise
+      if (favOtU) {
+        pH = 1 - ncdf((0 - (favHomeU ? margin - NBA.OT_FAV_MARGIN : margin + NBA.OT_FAV_MARGIN)) / NBA.MARGIN_SD);
+        mlNotesN.push("<b>UPSET SIGNAL, the favourite off an overtime game</b>: " + esc(favU) + " played overtime last time out. On nineteen seasons of closing lines a favourite in that spot ran 1.3 points under its number (1,053 games, t -3.4) and its dog won 36.3% where 32.2% was priced (1,136 games, +4.1 points; the same way on 2007-15, 2015-23 and the three recent seasons; +6.6% a bet at the close). " +
+          "It was found in a scan of 59 spots, so it is scored under its size: " + NBA.OT_FAV_MARGIN + " point of margin to " + esc(dogU) + " on the moneyline, tagged: this side is pickable on the record's own line.");
+        watchU.push(esc(favU) + " played overtime last time out (scored, " + NBA.OT_FAV_MARGIN + " point of margin to " + esc(dogU) + ": such dogs won +4.1 points more than priced on 1,136 games of nineteen seasons)");
       }
-      if (favOutU >= 40) watchU.push(esc(favU) + " missing " + favOutU.toFixed(0) + " minutes a game of regulars: dogs won +2.1 points more than priced on 926 such games (z 1.5; -0.2 and +3.4 by season)");
-      if (Math.abs(margin) >= 10 && favRestU !== null && favRestU <= 0) watchU.push(esc(favU) + " a favourite of ten or more on a back to back: dogs won +3.9 points more than priced on 86 games (z 1.0; +0.4 and +7.2)");
+      if (shortDog) watchU.push(esc(dogU) + " a short dog at " + (pDogBook * 100).toFixed(0) + "% (watched: dogs at 40% or better won 45.4% where 44.6% was priced on 5,602 games of nineteen seasons, so the price has been right)" +
+          (favOutU >= NBA.UPSET_FAV_OUT_MIN ? "; " + esc(favU) + " missing " + favOutU.toFixed(0) + " minutes of regulars, where a short dog won 52.0% against 44.9% priced on 202 games of three seasons (two standard errors, level in this one)" : ""));
+      if (favOutU >= NBA.UPSET_FAV_OUT_MIN) watchU.push(esc(favU) + " missing " + favOutU.toFixed(0) + " minutes a game of regulars: against a favourite missing 60 or more the dog won 35.1% where 32.4% was priced on 646 games of three seasons (1.5 standard errors; the books price most of it)");
       if (rm !== null && nSide !== null && nSide >= NBA.MIN_GAMES && nSide < NBA.EARLY_SIDE_GAMES && (favHomeU ? (margin - rm) : (rm - margin)) >= NBA.EARLY_SIDE_LEAN)
         watchU.push("the ratings like " + esc(dogU) + " by " + Math.abs(rm - margin).toFixed(1) + " points more than the market in the first thirty games: dogs won +10.0 points more than priced on 89 games (z 2.0, but +0.4 and +25.5 by season: one season's)");
       var stU = nbaStageOf(($("gdate") || {}).value);
       if (stU) watchU.push(stU[1] + ": FEWER upsets, dogs won " + (stU[0] === NBA.LAST_TWO_WEEKS_DELTA ? "4.9" : "2.4") + " points less than priced (z -1.8); the favourites run through the tankers");
       if (watchU.length) notes.push("<b>Upset watch</b>, " + esc(dogU) + ((hml !== null && aml !== null) ? " at " + sgn(favHomeU ? aml : hml, 0) : "") + ": " + watchU.join("; ") +
-        (shortDog ? ". The scored signal is the short dog; the rest are watched on the record." : ". <b>WATCHED, NOT SCORED</b>: none of these clears noise with the same sign both seasons; the record decides."));
+        (favOtU ? ". The scored signal is the favourite off overtime; the rest are watched on the record." : ". <b>WATCHED, NOT SCORED</b>: none of these clears noise on the long record; the record decides."));
       var mlmN = pickOf("ml", "Moneyline",
         [sideOf(home + " ML", "HOME", pH, 0, hml), sideOf(away + " ML", "AWAY", 1 - pH, 0, aml)],
         hml !== null && aml !== null, "", mlNotesN);
-      mlmN.informed = shortDog;
+      mlmN.informed = favOtU;
+      if (favOtU) { mlmN.sig = "ot"; mlmN.dog = favHomeU ? "AWAY" : "HOME"; }   // what lifted it and which side it lifted, kept on the row: the record gives the spot its own line, apart from the short dogs scored to 28 Nov 2026
       markets.push(mlmN);
       if (spIn !== null) {
         var pr = spreadProbs(margin, spIn, NBA.MARGIN_SD);
@@ -4388,6 +4393,9 @@ smStore.ready.then(function () {
   var NBA_DEC_STRENGTH = { rule: "measured on two seasons of closes", sheet: "the sheet's own edge at the price", rest: "66-33 on the three seasons it was found on and 419-436 on the seventeen before them: not proven, a small bet",
     number: "a point better than the market's number: a small edge, so a small bet", read: "no measured edge at the price: a small bet", winner: "the book's favourite at the book's price: a small bet or a parlay leg" };
   function nbaJson(v) { var d = null; try { d = v ? (typeof v === "string" ? JSON.parse(v) : v) : null; } catch (e) { d = null; } return d && typeof d === "object" ? d : null; }
+  /* whether a club's last game went to overtime, off the slate's form (29 Nov 2026): {away: [...], home: [...]}, each club's last games in order,
+     each with how it ended ("REG", or "OT" for any number of overtimes). No form, or no games on it, is no */
+  function nbaLastOt(form, side) { var f = nbaJson(form), g = f && Array.isArray(f[side]) ? f[side] : []; var last = g.length ? g[g.length - 1] : null; return !!last && typeof last === "object" && String(last.end || "REG") !== "REG"; }
   function nbaDecNum(v) { return v !== null && v !== undefined && v !== "" && isFinite(+v); }
   function nbaDecType(c) {
     if (c.key === "total" || c.key === "h1") return (c.side === "OVER" ? "an OVER" : "an UNDER") + " game" + (c.key === "h1" ? ", first half" : "");
@@ -11118,6 +11126,8 @@ var qrcode = function() {
                 price: m.price, edge: m.edge === null ? null : +m.edge.toFixed(5), fair: +m.fair.toFixed(1),
                 anchored: m.anchored, band: m.band, band1: m.band1, side1: m.side1, other: m.other,
                 informed: m.informed === undefined ? undefined : !!m.informed,
+                sig: m.sig || undefined,   // what lifted an informed moneyline (29 Nov 2026: "ot", the favourite off an overtime game)
+                dog: m.dog || undefined,   // and the side it lifted, as the engine named it
                 point: m.point, book: m.book };   // the alternate total's number and book (19 Oct 2026); undefined on every other market
       if (m.take) o.take = m.take;   // the bet marked as taken rides with its market (26 Oct 2026)
       if (m.decided) { o.decided = m.decided; o.simView = m.simView; o.simRaw = m.simRaw; o.simWorth = m.simWorth; o.sheet = m.sheet; }   // a total the hockey simulation decided, with the sheet's own read beside it (29 Oct 2026)
@@ -12117,14 +12127,23 @@ var qrcode = function() {
      too"): every game on the date where the dog carries a measured signal against the
      favourite, from the row's inputs. Hockey: the dog's backup in net (scored, the only
      one that cleared two seasons), the dog on a back to back and the favourite on the
-     road (watched). NBA: the favourite missing 40+ minutes of regulars, a favourite of
-     ten or more on a back to back (watched, neither clears noise). Each card names the
-     dog, its price, the sheet's chance of the dog and the signals. ---- */
+     road (watched). NBA, re-read on nineteen seasons on 29 Nov 2026: the favourite off
+     an overtime game (scored), the short dog and the favourite missing 60+ minutes of
+     regulars (watched). Each card names the dog, its price, the sheet's chance of the
+     dog and the signals. ---- */
+  /* which side of a priced moneyline is the dog (18 Nov 2026): the side with the longer price, not the side with a plus sign, so at -105 against
+     -115 the first is the dog. A moneyline the NBA engine lifted names its dog itself (29 Nov 2026). At level prices the NBA's dog is the road club,
+     as its engine has it (the home club is the favourite at 50%); elsewhere the side the sheet gives the smaller chance. True when the dog is the
+     side the market lists. */
+  function dogIsListed(sport, ml) {
+    if (sport === "NBA" && (ml.dog === "HOME" || ml.dog === "AWAY")) return ml.side === ml.dog;
+    var a = decimalOf(ml.price), b = decimalOf(ml.other.price);
+    return a > b || (a === b && (sport === "NBA" ? ml.side === "AWAY" : ml.p < ml.other.p));
+  }
   function upsetSignals(r) {
     var i = r.inputs || {}, mks = r.markets || [], ml = mks.filter(function (m) { return m.key === "ml"; })[0];
     if (!ml || ml.price === null || ml.price === undefined || !ml.other || ml.other.price === null || ml.other.price === undefined) return null;
-    /* the dog is the side with the longer price, not the side with a plus sign (18 Nov 2026): at -105 against -115 the first is the dog */
-    var listedDog = decimalOf(ml.price) > decimalOf(ml.other.price) || (ml.price === ml.other.price && ml.p < ml.other.p);
+    var listedDog = dogIsListed(r.sport, ml);
     var dog = { pick: listedDog ? ml.pick : ml.other.pick, p: listedDog ? ml.p : ml.other.p, price: listedDog ? ml.price : ml.other.price, side: listedDog ? ml.side : (FLIP[ml.side] || ml.side) };
     var dogHome = dog.side === "HOME", sig = [], scored = false;
     var n = function (k) { var v = parseFloat(i[k]); return isFinite(v) ? v : null; };
@@ -12140,12 +12159,22 @@ var qrcode = function() {
         var lst = i.nbaout ? JSON.parse(i.nbaout) : {}, ticked = String(i.nbaq || "").split(",").filter(function (x) { return x; });
         ["away", "home"].forEach(function (s) { (lst[s] || []).forEach(function (p) { if ((/^out/i.test(String(p.st || "")) || ticked.indexOf(String(p.id)) >= 0) && +p.mpg >= 20) out[s] += +p.mpg; }); });
       } catch (e) { }
-      var favOut = dogHome ? out.away : out.home, sp = n("sp");
-      /* the short dog, scored (16 Oct 2026): the book's own de-vigged chance of the dog, from the two prices */
+      var favOut = dogHome ? out.away : out.home;
+      /* 29 Nov 2026, the watch re-read on nineteen seasons of closing moneylines and four of box scores (CALLSHEET3.md, "The upset watch on nineteen
+         seasons"): the favourite off an overtime game is the scored signal (the row's moneyline says so where it was lifted: a row made before that
+         day names it and is not scored); the short dog is watched, the price having been right; the favourite's missing minutes are named from 60;
+         a big favourite on a back to back is off the watch */
+      var favOt = typeof nbaLastOt === "function" && nbaLastOt(i.nbaform, dogHome ? "away" : "home"), lifted = ml.sig === "ot";
+      /* a row of 16 Oct to 28 Nov 2026 whose moneyline the short dog lifted keeps the four points it was given: its card says so and stays a scored one */
+      var oldLift = !!ml.informed && !lifted;
+      if (favOt) { sig.push(lifted ? "favourite off an overtime game (scored, a point of margin: +4.1 points on nineteen seasons)" : "favourite off an overtime game (+4.1 points on nineteen seasons; this row was made before it was scored)"); scored = lifted; }
       var ia = implied(dog.price), ib = implied(listedDog ? ml.other.price : ml.price), pDogBook = ia + ib > 0 ? ia / (ia + ib) : 0;
-      if (pDogBook >= 0.40) { sig.push("a short dog at " + (pDogBook * 100).toFixed(0) + "% (scored, +4 points)" + (favOut >= 20 ? "; favourite missing " + favOut.toFixed(0) + " minutes, where it ran +7.3" : "")); scored = true; }
-      if (favOut >= 40) sig.push("favourite missing " + favOut.toFixed(0) + " minutes of regulars (+2.1 points, watched)");
-      if (sp !== null && Math.abs(sp) >= 10 && favRest !== null && favRest <= 0) sig.push("favourite of ten or more on a back to back (+3.9 points, watched)");
+      if (pDogBook >= 0.40) {
+        sig.push("a short dog at " + (pDogBook * 100).toFixed(0) + "% (" + (oldLift ? "scored +4 points when this row was made; watched from 29 Nov 2026, the price having been right on nineteen seasons" : "watched: the price has been right on nineteen seasons") + ")" +
+          (favOut >= 60 ? "; favourite missing " + favOut.toFixed(0) + " minutes, where a short dog ran +7.1 on three seasons" : ""));
+        if (oldLift) scored = true;
+      }
+      if (favOut >= 60) sig.push("favourite missing " + favOut.toFixed(0) + " minutes of regulars (+2.7 points on three seasons, watched)");
     } else if (r.sport === "MLB") {
       return null;
     }
@@ -12173,7 +12202,8 @@ var qrcode = function() {
     return '<div class="upsetcard' + (x.scored ? ' scored' : '') + '"><div class="lab">Upset watch · ' + (x.scored ? 'a scored signal' : 'watched, not scored') + '</div>' +
       '<div class="head"><div class="pick ' + sideClass(x.dog.side || "") + '">' + esc(x.dog.pick) + '</div><div class="p">' + (x.dog.p * 100).toFixed(1) + '%</div></div>' +
       '<div class="why">' + sgn(x.dog.price, 0) + ' needs ' + (x.need * 100).toFixed(1) + '%: ' + (ok ? 'the price agrees.' : 'the book\'s price, not an edge.') + ' <b>Signals</b>: ' + esc(x.sig.join('; ')) + '.' +
-      (x.scored ? ' The dog\'s own backup is the one signal that cleared two seasons (the dog won +7.4 points more than priced on 327 games, +39 units at the close): scored at +5 points, tagged, and this side is pickable on its own record line.'
+      (x.scored ? (x.row.sport === "NBA" ? ' The favourite off an overtime game is the one signal that held on nineteen seasons of closing moneylines (its dog won 36.3% where 32.2% was priced on 1,136 games, the same way on each of three sets of seasons; a unit a dog +6.6% at the close): scored at a point of margin, tagged, and this side is pickable on its own record line.'
+                                             : ' The dog\'s own backup is the one signal that cleared two seasons (the dog won +7.4 points more than priced on 327 games, +39 units at the close): scored at +5 points, tagged, and this side is pickable on its own record line.')
                 : ' Nothing here moves the dog\'s chance; the record decides.') + '</div></div>';
   }
   /* the agreement on the total (28 Oct 2026, the user: "two out of three should be enough to get a green bet"): every NBA
@@ -12659,10 +12689,14 @@ var qrcode = function() {
         }
         /* the upset signals (16 Oct 2026): the dog's record on the rows where it was lifted, hockey's backup and the NBA's short dog */
         if (mk.key === "ml" && (row.sport === "NHL" || row.sport === "NBA") && mk.informed) {
-          var dogListed = mk.price !== null && mk.price !== undefined ? mk.price > 0 : (mk.other && mk.other.p > mk.p);
+          /* the dog by the board's own rule (29 Nov 2026): the NBA's by what the engine named or the longer price, where this line read the plus sign and
+             so counted a dog at -105 against -115 on the wrong side */
+          var bothPr = mk.price !== null && mk.price !== undefined && mk.other && mk.other.price !== null && mk.other.price !== undefined;
+          var dogListed = row.sport === "NBA" && (bothPr || mk.dog) ? dogIsListed("NBA", mk) : (mk.price !== null && mk.price !== undefined ? mk.price > 0 : (mk.other && mk.other.p > mk.p));
           var dres = dogListed ? res : (res === "win" ? "loss" : res === "loss" ? "win" : res);
           if (row.sport === "NHL") count(t.upset || (t.upset = { w: 0, l: 0, p: 0 }), dres);
-          else count(t.shortDog || (t.shortDog = { w: 0, l: 0, p: 0 }), dres);
+          else if (mk.sig === "ot") count(t.otDog || (t.otDog = { w: 0, l: 0, p: 0 }), dres);   // the dog against a favourite off an overtime game, scored from 29 Nov 2026
+          else count(t.shortDog || (t.shortDog = { w: 0, l: 0, p: 0 }), dres);   // the rows of 16 Oct to 28 Nov 2026, when the short dog was the scored one
         }
         if (mk.key === "total" || isPeriod(mk)) {
           var tg = marksOf(row.sport, row.inputs, row.markets);
@@ -12758,7 +12792,8 @@ var qrcode = function() {
       if (s.call) parts.push('the call, ' + NHL_TOTAL_ONLY_LABEL + ' ' + rec(s.call));
       if (s.sharpShade) parts.push("Pinnacle's shade, 3+ points " + rec(s.sharpShade) + (s.sharpShade.off ? " (off the card here: a hockey measure)" : ""));
       if (s.upset) parts.push("the dog with a backup in net " + rec(s.upset));
-      if (s.shortDog) parts.push("the short dog " + rec(s.shortDog));
+      if (s.shortDog) parts.push("the short dog, scored to 28 Nov 2026 and watched since " + rec(s.shortDog));
+      if (s.otDog) parts.push("the dog against a favourite off overtime " + rec(s.otDog));
       if (s.clv.n) parts.push('beat the close ' + s.clv.beat + '-' + s.clv.lost + (s.clv.even ? '-' + s.clv.even : '') + ' · ' + sgn(s.clv.runs / s.clv.n, 2) + ' ' + (unit || 'runs') + ' avg');
       if (s.nocall) { var ncN = s.nocall.w + s.nocall.l + s.nocall.p; parts.push('no call on ' + ncN + ' game' + (ncN === 1 ? '' : 's') + ", the book's own number: the closer side " + rec(s.nocall) + ', not counted'); }
       var noCalls = !!s.nocall && !s.n && !s.p;   // an NBA market the sheet has not called yet (11 Nov 2026)

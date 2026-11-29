@@ -160,34 +160,78 @@ class TestTheMatchup(unittest.TestCase):
         with self.assertRaises(ValueError):
             forecast_matchup_nba("A", "B", total_line=228.5, h1_line=228.5)
 
-    def test_the_short_dog_is_lifted_and_a_long_one_is_not(self):
-        from totals.nba import SHORT_DOG_LIFT
-        # -120/+100 de-vigs the dog to 47.8%: a short dog, lifted
+    def test_the_short_dog_is_watched_and_moves_nothing(self):
+        # 29 Nov 2026: nineteen seasons of closing moneylines say a dog at 40% or better is priced right, so the lift came off
+        # -120/+100 de-vigs the dog to 47.8%: a short dog, named on the watch, the moneyline the book's own number
         m = forecast_matchup_nba("Hornets", "Bucks", total_line=229.5, over_price=-110, under_price=-110, home_ml=-120, away_ml=100)
         ml = next(x for x in m.markets if x.key == "ml")
         away = ml.p if ml.side == "AWAY" else ml.other_side["p"]
-        base = forecast_matchup_nba("Hornets", "Bucks", total_line=229.5, over_price=-110, under_price=-110, spread=-1.5)   # the same margin, no prices: no book chance, no lift
-        self.assertTrue(any(n.startswith("UPSET SIGNAL, the short dog") for n in ml.notes))
-        self.assertTrue(any(n.startswith("Upset watch, Hornets at +100: Hornets a short dog at 48% (scored, +4 points)") for n in m.notes))
-        # -250/+205 de-vigs the dog to 30%: not short, nothing moves, the watch stays quiet
+        base = forecast_matchup_nba("Hornets", "Bucks", total_line=229.5, over_price=-110, under_price=-110, spread=-1.5)   # the same margin with no prices
+        self.assertFalse(any(n.startswith("UPSET SIGNAL") for n in ml.notes))
+        note = [n for n in m.notes if n.startswith("Upset watch, Hornets at +100: Hornets a short dog at 48% (watched: dogs at 40% or better won 45.4% where 44.6% was priced on 5,602 games of nineteen seasons")]
+        self.assertEqual(len(note), 1)
+        self.assertIn("WATCHED, NOT SCORED", note[0])
+        # -250/+205 de-vigs the dog to 30%: not short, the watch stays quiet
         long = forecast_matchup_nba("Hornets", "Bucks", total_line=229.5, over_price=-110, under_price=-110, home_ml=-250, away_ml=205)
         mll = next(x for x in long.markets if x.key == "ml")
         self.assertFalse(any("short dog" in n for n in mll.notes))
         self.assertFalse(any(n.startswith("Upset watch") for n in long.notes))
-        # the lift is the constant on the dog: without it the moneyline round-trips to the book's own de-vigged chance
+        # nothing is lifted: the moneyline round-trips to the book's own de-vigged chance
         from totals.fullgame import devig
-        self.assertAlmostEqual(away - (1.0 - devig(-120, 100)[0]), SHORT_DOG_LIFT, places=4)
+        self.assertAlmostEqual(away, 1.0 - devig(-120, 100)[0], places=4)
+        self.assertFalse(hasattr(__import__("totals.nba", fromlist=["x"]), "SHORT_DOG_LIFT"))
         self.assertEqual(len(base.markets), 3)   # total, ml, spread: the spread alone still gives sides
+
+    def test_the_favourite_off_an_overtime_game_is_scored_a_point_of_margin(self):
+        from totals.nba import OT_FAV_MARGIN, MARGIN_SD, _ncdf
+        base = dict(total_line=229.5, over_price=-110, under_price=-110, spread=-6.5, spread_home_price=-110, spread_away_price=-110, home_ml=-250, away_ml=205)
+        home_p = lambda m: next(x.p if x.side == "HOME" else x.other_side["p"] for x in m.markets if x.key == "ml")
+        plain = forecast_matchup_nba("Hornets", "Bucks", **base)
+        fav = forecast_matchup_nba("Hornets", "Bucks", home_last_ot=True, **base)           # the Bucks, the favourite, played overtime last time out
+        dog = forecast_matchup_nba("Hornets", "Bucks", away_last_ot=True, **base)           # the Hornets, the dog, did: nothing
+        both = forecast_matchup_nba("Hornets", "Bucks", away_last_ot=True, home_last_ot=True, **base)
+        self.assertEqual(OT_FAV_MARGIN, 1.0)
+        self.assertAlmostEqual(home_p(plain), 1.0 - _ncdf(-6.5 / MARGIN_SD), places=4)   # the market keeps five places
+        self.assertAlmostEqual(home_p(fav), 1.0 - _ncdf(-(6.5 - OT_FAV_MARGIN) / MARGIN_SD), places=4)
+        self.assertTrue(0.02 < home_p(plain) - home_p(fav) < 0.035)          # about three points of chance at this number
+        self.assertAlmostEqual(home_p(dog), home_p(plain), places=9)
+        self.assertAlmostEqual(home_p(both), home_p(fav), places=9)          # the favourite's is what counts
+        ml = next(x for x in fav.markets if x.key == "ml")
+        self.assertTrue(any(n.startswith("UPSET SIGNAL, the favourite off an overtime game: Bucks played overtime last time out.") for n in ml.notes))
+        note = [n for n in fav.notes if n.startswith("Upset watch, Hornets at +205: Bucks played overtime last time out (scored, 1 point of margin to Hornets: such dogs won +4.1 points more than priced on 1,136 games of nineteen seasons)")]
+        self.assertEqual(len(note), 1)
+        self.assertTrue(note[0].endswith("The scored signal is the favourite off overtime; the rest are watched on the record."))
+        self.assertFalse(any("overtime" in n for n in dog.notes))
+        self.assertFalse(any("overtime" in n for x in dog.markets for n in x.notes))
+        # the total, the half and the spread do not read it
+        for key in ("total", "spread"):
+            a, b = next(x for x in plain.markets if x.key == key), next(x for x in fav.markets if x.key == key)
+            self.assertAlmostEqual(a.p, b.p, places=12)
+        # the road favourite: the home dog gets the point
+        road = dict(total_line=229.5, over_price=-110, under_price=-110, spread=6.5, spread_home_price=-110, spread_away_price=-110, home_ml=205, away_ml=-250)
+        r0, r1 = forecast_matchup_nba("Bucks", "Hornets", **road), forecast_matchup_nba("Bucks", "Hornets", away_last_ot=True, **road)
+        self.assertAlmostEqual(home_p(r1), 1.0 - _ncdf((6.5 - OT_FAV_MARGIN) / MARGIN_SD), places=4)
+        self.assertTrue(0.02 < home_p(r1) - home_p(r0) < 0.035)
+        self.assertAlmostEqual(home_p(forecast_matchup_nba("Bucks", "Hornets", home_last_ot=True, **road)), home_p(r0), places=9)
+        # with a short dog as well: the watch names both, the overtime is the scored one
+        sd = forecast_matchup_nba("Hornets", "Bucks", total_line=229.5, over_price=-110, under_price=-110, home_ml=-120, away_ml=100, home_last_ot=True)
+        n2 = [n for n in sd.notes if n.startswith("Upset watch, Hornets at +100")]
+        self.assertEqual(len(n2), 1)
+        self.assertIn("Bucks played overtime last time out (scored", n2[0]); self.assertIn("Hornets a short dog at 48% (watched", n2[0])
 
     def test_the_upset_watch_names_the_signals_and_moves_nothing(self):
         base = dict(total_line=229.5, over_price=-110, under_price=-110, spread=-11.5, spread_home_price=-110, spread_away_price=-110, home_ml=-600, away_ml=420)
         quiet = forecast_matchup_nba("Hornets", "Bucks", **base)
         self.assertFalse(any(n.startswith("Upset watch") for n in quiet.notes))
-        loud = forecast_matchup_nba("Hornets", "Bucks", home_out_minutes=48.0, home_rest_days=0, away_rest_days=2, **base)
+        # 29 Nov 2026: the favourite's missing minutes are named from 60 (40 to 59 showed nothing on four seasons), and a big favourite on a
+        # back to back is off the watch (nothing on 452 games of nineteen seasons)
+        mid = forecast_matchup_nba("Hornets", "Bucks", home_out_minutes=48.0, home_rest_days=0, away_rest_days=2, **base)
+        self.assertFalse(any(n.startswith("Upset watch") for n in mid.notes))
+        loud = forecast_matchup_nba("Hornets", "Bucks", home_out_minutes=64.0, home_rest_days=0, away_rest_days=2, **base)
         note = [n for n in loud.notes if n.startswith("Upset watch, Hornets at +420")]
         self.assertEqual(len(note), 1)
-        self.assertIn("Bucks missing 48 minutes a game of regulars", note[0])
-        self.assertIn("a favourite of ten or more on a back to back", note[0])
+        self.assertIn("Bucks missing 64 minutes a game of regulars: against a favourite missing 60 or more the dog won 35.1% where 32.4% was priced on 646 games", note[0])
+        self.assertNotIn("back to back", note[0])
         self.assertIn("WATCHED, NOT SCORED", note[0])
         ml_q, ml_l = (next(m for m in quiet.markets if m.key == "ml"), next(m for m in loud.markets if m.key == "ml"))
         self.assertAlmostEqual(ml_q.p, ml_l.p, places=9)   # named, not scored

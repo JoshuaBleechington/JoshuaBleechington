@@ -69,6 +69,13 @@ def build_nba(i: dict):
                     out[side] += float(p["mpg"])
     except (TypeError, ValueError):
         pass
+
+    def last_ot(side):   # the club's last game on the slate's form went to overtime (29 Nov 2026: the favourite off overtime is scored)
+        try:
+            games = (json.loads(i["nbaform"]) if i.get("nbaform") else {}).get(side) or []
+        except (TypeError, ValueError, AttributeError):
+            return False
+        return bool(games) and isinstance(games[-1], dict) and str(games[-1].get("end") or "REG") != "REG"
     return NB.forecast_matchup_nba(
         away, home, total_line=float(i["line"]), over_price=n(i.get("op")), under_price=n(i.get("up")),
         home_ml=n(i.get("hml")), away_ml=n(i.get("aml")),
@@ -79,6 +86,7 @@ def build_nba(i: dict):
         league_rating=n(i.get("nlrtg")), league_pace=n(i.get("nlpace")),
         away_rest_days=n(i.get("narest")), home_rest_days=n(i.get("nhrest")),
         away_out_minutes=out["away"] or None, home_out_minutes=out["home"] or None,
+        away_last_ot=last_ot("away"), home_last_ot=last_ot("home"),
         game_date=i.get("gdate"), opened=n(i.get("opened")))
 
 
@@ -121,15 +129,30 @@ NBA_CASES = [
                                        "home": [{"id": "3", "n": "Lauri Markkanen", "st": "Questionable", "mpg": 33.0, "ppg": 24.0, "pm": 1.0}]}), nbaq="3")},
     {"name": "a wide hold on the total is regressed as an alternate",
      "inputs": dict(away="Magic", home="Pistons", line="214.5", op="-150", up="120", hml="-105", aml="-115")},
-    {"name": "the short dog: -120/+100 makes the dog 47.8%, lifted four points on the moneyline, tagged, the side pickable",
+    {"name": "the short dog: -120/+100 makes the dog 47.8%, watched from 29 Nov 2026: the moneyline stays the book's number",
      "inputs": dict(away="Hornets", home="Bucks", line="229.5", op="-110", up="-110", sp="-1.5", sph="-110", spa="-110", hml="-120", aml="100")},
     {"name": "a dog at 36% is not short: the moneyline stays the book's number",
      "inputs": dict(away="Hornets", home="Bucks", line="229.5", op="-110", up="-110", hml="-198", aml="164")},
-    {"name": "the upset watch: a big favourite on a back to back missing 48 minutes of regulars, named and not scored",
+    {"name": "the upset watch: a big favourite on a back to back missing 64 minutes of regulars, the minutes named and not scored, the back to back off the watch",
      "inputs": dict(away="Hornets", home="Bucks", line="229.5", op="-110", up="-110", sp="-11.5", sph="-110", spa="-110", hml="-600", aml="420", nhrest="0", narest="2",
                     nbaout=json.dumps({"home": [{"id": "11", "n": "Giannis Antetokounmpo", "st": "Out", "mpg": 34.0, "ppg": 30.0, "pm": 8.0, "note": "knee"},
+                                                {"id": "13", "n": "Khris Middleton", "st": "Out", "mpg": 30.0, "ppg": 15.0, "pm": 2.0},
                                                 {"id": "12", "n": "Damian Lillard", "st": "Out", "mpg": 14.0, "ppg": 6.0, "pm": 1.0}],
                                        "away": []}))},
+    {"name": "the favourite off an overtime game: a point of margin to the dog on the moneyline, tagged, the side pickable",
+     "inputs": dict(away="Hornets", home="Bucks", line="229.5", op="-110", up="-110", sp="-6.5", sph="-110", spa="-110", hml="-250", aml="205",
+                    nbaform=json.dumps({"away": [{"date": "2026-11-25", "opp": "Heat", "home": True, "pf": 110, "pa": 104, "end": "REG"}],
+                                        "home": [{"date": "2026-11-24", "opp": "Magic", "home": False, "pf": 121, "pa": 118, "end": "REG"},
+                                                 {"date": "2026-11-26", "opp": "Pacers", "home": True, "pf": 131, "pa": 127, "end": "OT"}]}))},
+    {"name": "the DOG off an overtime game, and a favourite whose overtime was two games back: nothing moves",
+     "inputs": dict(away="Hornets", home="Bucks", line="229.5", op="-110", up="-110", sp="-6.5", sph="-110", spa="-110", hml="-250", aml="205",
+                    nbaform=json.dumps({"away": [{"date": "2026-11-25", "opp": "Heat", "home": True, "pf": 115, "pa": 112, "end": "OT"}],
+                                        "home": [{"date": "2026-11-24", "opp": "Magic", "home": False, "pf": 121, "pa": 118, "end": "OT"},
+                                                 {"date": "2026-11-26", "opp": "Pacers", "home": True, "pf": 131, "pa": 127, "end": "REG"}]}))},
+    {"name": "a road favourite off overtime: the home dog gets the point",
+     "inputs": dict(away="Bucks", home="Hornets", line="229.5", op="-110", up="-110", sp="6.5", sph="-110", spa="-110", hml="205", aml="-250",
+                    nbaform=json.dumps({"away": [{"date": "2026-11-26", "opp": "Pacers", "home": True, "pf": 131, "pa": 127, "end": "OT"}],
+                                        "home": [{"date": "2026-11-25", "opp": "Heat", "home": True, "pf": 110, "pa": 104, "end": "REG"}]}))},
     {"name": "one price only: the other side is rebuilt",
      "inputs": dict(away="Kings", home="Suns", line="230.5", op="-120")},
 ]
@@ -211,8 +234,8 @@ def main() -> None:
     cases = [c for c in json.loads(SRC.read_text()) if c["sport"] in ("MLB", "WNBA")]
     for c in cases:
         c.pop("expect", None)
-    # every hockey case carries a date, because October carries a delta: November unless the case says
-    cases.extend({"sport": "NHL", "name": c["name"], "inputs": dict({"gdate": "2026-11-15"}, **c["inputs"])} for c in NHL_CASES)
+    # the hockey book came off the page on 30 Oct 2026, and its cases with it (the file had been trimmed by hand; NHL_CASES and
+    # build_nhl stay for totals/nhl.py's own tests)
     # every basketball case carries a date, because the stage of the season carries a delta: December unless the case says
     cases.extend({"sport": "NBA", "name": c["name"], "inputs": dict({"gdate": "2026-12-10"}, **c["inputs"])} for c in NBA_CASES)
     from tools_gen_callsheet2_cases import build as build_mlb

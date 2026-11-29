@@ -274,6 +274,22 @@ against his own minutes, not his new team's.
 
 ## The upset watch, and the short dog, 16 Oct 2026
 
+> **Re-read on 29 Nov 2026 and changed** (CALLSHEET3.md, "The upset watch
+> on nineteen seasons"). On 20,735 games of nineteen seasons at the close
+> a dog the book makes 40% or better won 45.4% where 44.6% was priced
+> (5,602 games, +0.8 points, 1.3 standard errors; -1.9% a bet), and the
+> sheet's own scored short dogs stood 37-47. The 2024-25 file read again
+> says -0.4 at noon, +3.3 at 6:30 pm, +2.3 at the last snapshot and +6.3
+> on Pinnacle's own de-vig, so the +5.6 below was the hour and the book
+> as much as the dog. **The short dog is off the score**: named on the
+> watch, its moneyline the book's own number. **The favourite off an
+> overtime game is the scored signal** in its place (its dog won 36.3%
+> where 32.2% was priced on 1,136 games, the same way on three sets of
+> seasons; a point of margin on the moneyline, `OT_FAV_MARGIN`). The
+> favourite's missing minutes are named from 60, not 40, and the big
+> favourite on a back to back is off the watch. What follows is the
+> study as it stood on 16 Oct.
+
 The user: "look for potential upsets too." First against the spread's own
 model (a normal margin at sd 12.5) on 2,448 games, because KillerSports
 carries no NBA prices; then, the same evening, against two seasons of real
@@ -312,12 +328,15 @@ under-moves for the name's absences. It is the NBA's version of the
 hockey backup finding, with the same shape: the market over-rates the
 publicised side.
 
-**On the sheet.** `SHORT_DOG_MIN` 0.40 and `SHORT_DOG_LIFT` +0.04 (two-thirds
-of the measurement): when the book's two prices de-vig the dog to 40% or
-better, the dog's win chance takes +4 points, tagged, the moneyline becomes
-pickable on that row, the Upset watch card and the moneyline chip say so
-in green, and the record keeps "the short dog" as its own line on the ML
-tile. The rest of the table is watched: named on the card, not scored. The
+**On the sheet, from 16 Oct to 28 Nov 2026** (withdrawn on the 29th, see
+the note at the head of this section). `SHORT_DOG_MIN` 0.40 and
+`SHORT_DOG_LIFT` +0.04 (two-thirds of the measurement): when the book's
+two prices de-vig the dog to 40% or better, the dog's win chance took +4
+points, tagged, the moneyline became pickable on that row, the Upset watch
+card and the moneyline chip said so in green, and the record kept "the
+short dog" as its own line on the ML tile. Rows made in those weeks keep
+the chance they were made with, and the record keeps their line ("the
+short dog, scored to 28 Nov 2026 and watched since"). The rest of the table is watched: named on the card, not scored. The
 one two-sigma line among the watched, the ratings liking the dog early, is
 one season's (+0.9 then +26.0). The late-season caution stands: after the
 deadline the dogs win less than priced.

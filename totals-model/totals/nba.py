@@ -121,8 +121,17 @@ EARLY_SIDE_LEAN = 4.0
 #: after the deadline dogs won 2.4 points LESS than priced and in the last two
 #: weeks 4.9 less (z -1.8): the favourites run through the tankers. Named on
 #: the card, none scored; the record decides.
-UPSET_FAV_OUT_MIN = 40.0
-UPSET_BIG_FAV = 10.0
+#: Re-read on 29 Nov 2026 (the user: "can you look at the patterns for the
+#: upsets on the upset watch ... I'd like to explore what we can exploit
+#: there") against nineteen seasons of closing moneylines (20,735 games:
+#: sportsbookreviewsonline's archive from 2007-08 to January 2023 and the
+#: three recent seasons) and four seasons of box scores for who did not play:
+#: a favourite of ten or more on a back to back is nothing (its dog won 13.1%
+#: where 13.6% was priced, 452 games) and is off the watch; the favourite's
+#: missing minutes show only from 60 (the dog 35.1% where 32.4% was priced on
+#: 646 games, 1.5 standard errors; at 40 to 59 nothing), so the watch starts
+#: there. CALLSHEET3.md, "The upset watch on nineteen seasons".
+UPSET_FAV_OUT_MIN = 60.0
 #: THE SHORT DOG (16 Oct 2026, the user's two seasons of closing moneylines from
 #: The Odds API, 2,403 games joined to the ledgers; scratchpad/nba/dig6.py). A
 #: dog the moneyline makes 40% or better won 315 of 626 (50.3%) against 44.7%
@@ -136,8 +145,30 @@ UPSET_BIG_FAV = 10.0
 #: for its absences. Scored at two-thirds of the measurement on the dog's win
 #: chance, tagged; the moneyline becomes pickable on that row and the record
 #: keeps the short dog's own line.
+#: WATCHED from 29 Nov 2026, the lift off. On nineteen seasons of closing
+#: moneylines a dog at 40% or better won 45.4% where 44.6% was priced (5,602
+#: games, +0.8 points, 1.3 standard errors; +0.4 on 2007-15, +1.0 on 2015-23,
+#: +1.9 on the three recent; -1.9% a bet at the closing price): the price has
+#: been right, and the +5.6 was two seasons'. On the page's own rows it went
+#: 39-45. With who did not play (three seasons): against a favourite missing
+#: 60 or more minutes of regulars the short dog won 52.0% where 44.9% was
+#: priced (202 games, two standard errors; +8 in each of two seasons, level
+#: in this one), which the watch says and does not score.
 SHORT_DOG_MIN = 0.40
-SHORT_DOG_LIFT = 0.04
+#: THE FAVOURITE OFF AN OVERTIME GAME, SCORED (29 Nov 2026). Of 59 spots read
+#: on the first eight seasons of the archive and then on the next eight, this
+#: is the one that points the same way on both (the dog won +3.7 points more
+#: than priced on 2007-15 and +4.5 on 2015-23, two standard errors each) and
+#: on the three recent seasons (+3.9): over all nineteen the dog won 36.3%
+#: where 32.2% was priced (1,136 games, +4.1 points, three standard errors;
+#: +6.6% a bet at the closing price), and the favourite ran 1.3 points under
+#: the closing spread (1,053 games, t -3.4; -1.5, -0.8 and -2.8 on the three
+#: sets of seasons). A dog off overtime shows nothing. It was found in a
+#: scan, so it is scored under its size: a point of margin to the dog on the
+#: moneyline (about three points of chance near a pick'em, two on a long
+#: dog), tagged; the moneyline is pickable on that row and the record keeps
+#: the spot's own line.
+OT_FAV_MARGIN = 1.0
 #: A regular is a player at this many minutes a game; the who-is-out list is
 #: shown, not scored (announced absences are in the close; the live card
 #: measures the late ones).
@@ -409,6 +440,8 @@ def forecast_matchup_nba(
     **total_inputs: Any,
 ) -> Matchup:
     notes: list[str] = []
+    # whether each club's last game went to overtime (29 Nov 2026): the matchup's own, the total does not read them
+    away_last_ot, home_last_ot = bool(total_inputs.pop("away_last_ot", False)), bool(total_inputs.pop("home_last_ot", False))
     f = forecast_nba(f"{away} @ {home}", total_line, over_price, under_price, away=away, home=home, **total_inputs)
     markets: list[Market] = [_total_market(f, total_line, over_price, under_price, 1)]
     anchor = next(e.total for e in f.estimates if e.name == "Market")
@@ -463,7 +496,7 @@ def forecast_matchup_nba(
                      "of lean went 148-124 (54.4%; slope +0.156 a point, t 1.5) against two seasons of closes, then 135-143 from thirty to sixty games and "
                      "113-125 after, 394-394 over the whole. The WNBA card's spread scores the ratings at 1.2 against the market's 4.0 and is 7-0 informed on "
                      "seven games; on the NBA that blend went 351-344 at a point of lean. The record section keeps this watch from opening night.")
-    # --- the short dog: SCORED, tagged; the rest of the upset watch named ------
+    # --- the upset watch: the favourite off an overtime game SCORED, tagged; the rest named ------
     p_h = 1.0 - _ncdf((0.0 - margin) / MARGIN_SD)
     if home_ml is not None and away_ml is not None:
         p_home_book, _ = devig(home_ml, away_ml)
@@ -474,25 +507,25 @@ def forecast_matchup_nba(
     p_dog_book = (1.0 - p_home_book) if fav_home else p_home_book
     a_out, h_out = total_inputs.get("away_out_minutes") or 0.0, total_inputs.get("home_out_minutes") or 0.0
     fav_out = h_out if fav_home else a_out
-    a_rest, h_rest = total_inputs.get("away_rest_days"), total_inputs.get("home_rest_days")
-    fav_rest, dog_rest = (h_rest, a_rest) if fav_home else (a_rest, h_rest)
+    fav_ot = bool(home_last_ot if fav_home else away_last_ot)
     watch = []
     ml_notes = [f"Read off the margin through a normal at {MARGIN_SD:g}, which fits the spread's home win rate within a few points at "
                 "every bucket (big home dogs win a little less than it says). An edge here is only the book's moneyline disagreeing "
                 "with its own spread."]
     short_dog = p_dog_book >= SHORT_DOG_MIN
+    if fav_ot:
+        p_h = 1.0 - _ncdf((0.0 - (margin - OT_FAV_MARGIN if fav_home else margin + OT_FAV_MARGIN)) / MARGIN_SD)
+        ml_notes.append(f"UPSET SIGNAL, the favourite off an overtime game: {fav} played overtime last time out. On nineteen seasons of closing lines "
+                        f"a favourite in that spot ran 1.3 points under its number (1,053 games, t -3.4) and its dog won 36.3% where 32.2% was priced "
+                        f"(1,136 games, +4.1 points; the same way on 2007-15, 2015-23 and the three recent seasons; +6.6% a bet at the close). "
+                        f"It was found in a scan of 59 spots, so it is scored under its size: {OT_FAV_MARGIN:g} point of margin to {dog} on the "
+                        "moneyline, tagged: this side is pickable on the record's own line.")
+        watch.append(f"{fav} played overtime last time out (scored, {OT_FAV_MARGIN:g} point of margin to {dog}: such dogs won +4.1 points more than priced on 1,136 games of nineteen seasons)")
     if short_dog:
-        p_h = p_h - SHORT_DOG_LIFT if fav_home else p_h + SHORT_DOG_LIFT
-        ml_notes.append(f"UPSET SIGNAL, the short dog: the book makes {dog} {p_dog_book * 100:.1f}% and the market under-prices a dog this short. Against two "
-                        f"seasons of closing moneylines dogs at 40% or better won 315 of 626 against 280 priced (+5.6 points, z 2.8, +5.6 and +5.6 by "
-                        f"season; +9.8% a bet at the best retail price). {SHORT_DOG_LIFT * 100:+.0f} points to {dog}, tagged: this side is pickable on the "
-                        "record's own line.")
-        watch.append(f"{dog} a short dog at {p_dog_book * 100:.0f}% (scored, {SHORT_DOG_LIFT * 100:+.0f} points)" +
-                     (f"; {fav} missing {fav_out:.0f} minutes of regulars, where the short dog ran +7.3 (460 games) against +0.8 at full strength" if fav_out >= 20 else ""))
+        watch.append(f"{dog} a short dog at {p_dog_book * 100:.0f}% (watched: dogs at 40% or better won 45.4% where 44.6% was priced on 5,602 games of nineteen seasons, so the price has been right)" +
+                     (f"; {fav} missing {fav_out:.0f} minutes of regulars, where a short dog won 52.0% against 44.9% priced on 202 games of three seasons (two standard errors, level in this one)" if fav_out >= UPSET_FAV_OUT_MIN else ""))
     if fav_out >= UPSET_FAV_OUT_MIN:
-        watch.append(f"{fav} missing {fav_out:.0f} minutes a game of regulars: dogs won +2.1 points more than priced on 926 such games (z 1.5; -0.2 and +3.4 by season)")
-    if abs(margin) >= UPSET_BIG_FAV and fav_rest is not None and fav_rest <= 0:
-        watch.append(f"{fav} a favourite of ten or more on a back to back: dogs won +3.9 points more than priced on 86 games (z 1.0; +0.4 and +7.2)")
+        watch.append(f"{fav} missing {fav_out:.0f} minutes a game of regulars: against a favourite missing 60 or more the dog won 35.1% where 32.4% was priced on 646 games of three seasons (1.5 standard errors; the books price most of it)")
     if rm is not None and n_side is not None and RATINGS_MIN_GAMES <= n_side < EARLY_SIDE_GAMES and ((rm - margin) >= EARLY_SIDE_LEAN if not fav_home else (margin - rm) >= EARLY_SIDE_LEAN):
         watch.append(f"the ratings like {dog} by {abs(rm - margin):.1f} points more than the market in the first thirty games: dogs won +10.0 points more than priced on 89 games (z 2.0, but +0.4 and +25.5 by season: one season's)")
     st_now = stage_of(total_inputs.get("game_date"))
@@ -500,8 +533,8 @@ def forecast_matchup_nba(
         watch.append(f"{st_now[1]}: FEWER upsets, dogs won {'4.9' if st_now[0] == LAST_TWO_WEEKS_DELTA else '2.4'} points less than priced (z -1.8); the favourites run through the tankers")
     if watch:
         notes.append(f"Upset watch, {dog}" + (f" at {away_ml if fav_home else home_ml:+.0f}" if (away_ml is not None and home_ml is not None) else "") + ": " + "; ".join(watch) +
-                     (". The scored signal is the short dog; the rest are watched on the record." if short_dog
-                      else ". WATCHED, NOT SCORED: none of these clears noise with the same sign both seasons; the record decides."))
+                     (". The scored signal is the favourite off overtime; the rest are watched on the record." if fav_ot
+                      else ". WATCHED, NOT SCORED: none of these clears noise on the long record; the record decides."))
     markets.append(_pick(
         "ml", "Moneyline",
         [_side(f"{home} ML", "HOME", p_h, 0.0, home_ml), _side(f"{away} ML", "AWAY", 1.0 - p_h, 0.0, away_ml)],

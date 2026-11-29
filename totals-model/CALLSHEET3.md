@@ -8561,3 +8561,327 @@ the pairs' heading say what changed and from which night.
   credits).
 - The record tile on the page is the test from here: the pairs joined
   at the tie, said against landed, night by night.
+
+## The upset watch on nineteen seasons: 29 Nov 2026
+
+The user, with the backup of the 29th: "Props didnt do to well. And can you
+look at the patterns for the upsets on the upset watch for the game lines?
+They all hit and id like to explore what we can exploit there to help with
+more wins."
+
+The answer in one line: the upset watch went 3-0 on the 28th and is level
+on the season; on nineteen seasons of closing moneylines the short dog the
+sheet had been scoring is priced right, and one spot holds, the favourite
+coming off an overtime game. The short dog came off the score and that
+spot went on it, small.
+
+### 1. The night of 28 Nov
+
+Four games. The moneyline favourites the user marked went 1-2 (Hornets
+-260 lost, Thunder -650 lost, Rockets -600 won; -1.83u). The upset watch
+named three dogs and all three won: the Bulls at +100 (a short dog, the
+Pacers missing 76 minutes of regulars), the Nets at +210 (the Hornets
+missing 62) and the Bucks at +460 (the Thunder missing 84).
+
+Props, on three of the four games (283 props, every one with the war
+machine's read): the LEANs 2-10, all unders; the listed pairs 0-8 where
+41.9% was said; the three-leg ticket lost. The replays against the curve
+on 275 graded props: Brier 0.2631 against 0.2640, and where the two took
+different sides the replays' side went 13-9.
+
+### 2. The watch's own record, 38 nights
+
+Every card the page drew this season (`upset_page.js` through the
+published page on the backup, `upset_season.py`): 146 cards on 38 nights.
+
+| | Cards | Won v asked | Units |
+| --- | --- | --- | --- |
+| Every card | 60-86 | 41.1% v 39.9% | +0.54u |
+| The scored ones (a short dog, +4 points) | 39-45 | 46.4% v 47.2% | -2.41u |
+| Watched only | 21-41 | | +2.95u |
+| The favourite missing 80+ minutes | 10-6 | | +10.16u |
+| ... 60 to 79 | 13-25 | | |
+| ... 40 to 59 | 11-23 | | |
+| A short dog, the favourite missing 20+ | 21-27 | | -3.73u |
+| A short dog, the favourite missing under 20 | 18-18 | | |
+| Priced +150 to +249 | 14-17 | | +9.40u |
+
+Level, and the scored signal the worse half of it. Three in a night is
+what a list of dogs does now and then.
+
+Those are the cards as the page of the 28th drew them. Six of the scored
+ones sat at level prices (-110 a side), where the board named the home
+club and the engine had lifted the road club; counted by the side the
+sheet lifted, as the page counts them from the 29th, **the scored short
+dogs are 37-47 (44.0% where the prices asked 47.2%), -6.22u**, and the
+record's own line, which also holds a row with no card, reads 38-47. The
+new page on the same backup draws 129 cards (the forty-to-fifty-nine
+minute and back-to-back cards are gone): 55-74, +6.23u; the 45 watched
+ones 18-27, +12.45u; the 13 that name a favourite off overtime 5-8 where
+29.5% was asked, +3.45u; the 48 that name a favourite missing 60 or more
+20-28, +8.15u.
+
+### 3. Nineteen seasons of closing moneylines
+
+20,735 games with a dog by the closing prices: sixteen seasons from
+sportsbookreviewsonline's archive (2007-08 to January 2023, 18,265 games)
+and the three recent ones from the season files (2,470). Each line is the
+dog's side: won against its fair chance (the two prices with the vig taken
+out), the gap in points with its standard error, and a unit a bet at the
+closing price (`upset_sbr.py`).
+
+| The dog's fair chance | Games | Won v priced | Gap (se) | A bet |
+| --- | --- | --- | --- | --- |
+| Every dog | 20,735 | 31.4% v 31.1% | +0.3 (1.0) | -3.7% |
+| 0 to 10% | 861 | 6.3% v 7.5% | -1.2 (1.4) | -22.3% |
+| 10 to 20% | 3,366 | 15.7% v 15.5% | +0.2 (0.4) | -3.0% |
+| 20 to 30% | 4,821 | 24.9% v 25.3% | -0.4 (0.7) | -5.4% |
+| 30 to 35% | 2,916 | 33.1% v 32.6% | +0.5 (0.6) | -2.2% |
+| 35 to 40% | 3,169 | 38.2% v 37.5% | +0.7 (0.8) | -1.6% |
+| 40 to 45% | 3,127 | 43.8% v 42.6% | +1.2 (1.4) | -0.7% |
+| 45 to 51% | 2,475 | 47.4% v 47.1% | +0.3 (0.3) | -3.4% |
+| **40% or better, the sheet's short dog** | **5,602** | **45.4% v 44.6%** | **+0.8 (1.3)** | **-1.9%** |
+
+The short dog by era: +0.4 on 2007-15 (2,482 games), +1.0 on 2015-23
+(2,460), +1.9 on the three recent seasons (660, one standard error). At
+home -0.2 (2,593), on the road +1.7 (3,009; +0.2% a bet). Season by season
+it beat its price in 12 of 19 and paid in 5; single seasons run from -2.6
+to +5.7, so two seasons at +5.6 is what two seasons can say by themselves.
+
+**Against the measurement of 16 Oct.** That one read +5.6 points on 626
+games of two seasons, the same in each, and the +4 on the sheet was
+two-thirds of it. It used the 6:30 pm snapshot. The 2024-25 file read
+again, the books' middle of each book's own de-vig
+(`short_dog_recon.py`):
+
+| 2024-25, the short dog | Games | Won v priced | Gap (se) |
+| --- | --- | --- | --- |
+| The noon snapshot, retail books | 305 | 44.3% v 44.6% | -0.4 (0.1) |
+| The 6:30 pm snapshot, retail books | 288 | 47.9% v 44.6% | +3.3 (1.1) |
+| The last snapshot before the tip, retail books | 312 | 46.8% v 44.5% | +2.3 (0.8) |
+| The 6:30 pm snapshot, Pinnacle's own de-vig | 277 | 50.9% v 44.6% | +6.3 (2.1) |
+| The close (the sweep's rows) | 306 | 47.1% v 44.5% | +2.5 |
+
+So the same season says -0.4, +2.3, +3.3 or +6.3 by the hour and the
+book that defines the dog; 2025-26 at DraftKings' close says +2.0, this
+season -1.2 on 80, and the sheet's own scored cards 37-47. The long
+record's +0.8 is the read. A dog at 40% or better is priced about right,
+and a dog priced right loses the vig.
+
+Also read there and nothing: the favourite on no rest laying ten or more
+(452 games, 13.1% v 13.6%, -12.0% a bet), which the watch had been naming;
+the favourite on no rest with the dog rested (2,012 games, +0.1); the
+months (April +0.1 on 1,926 games, where the page's stage-of-season watch
+says fewer upsets: to be re-read before March).
+
+### 4. A scan of 59 spots, found on one half and tested on the other
+
+`upset_scan.py`: 59 spots (rest, travel, streaks, last game, last
+meeting, records, form) found on 2007-08 to 2014-15 (9,524 games) and
+tested on 2015-16 to 2022-23 (8,741). **None** holds two standard errors
+on both halves. The nearest:
+
+| Spot | Found on (se) | Tested on (se) |
+| --- | --- | --- |
+| The favourite off an overtime game | +3.6 (1.9), 563 games | +4.5 (2.1), 471 |
+| The favourite on a run of 5+ wins | +3.1 (2.1), 814 | +2.4 (1.5), 718 |
+| The dog on its 4th+ straight road game | +2.5 (1.6), 749 | +2.7 (1.7), 766 |
+| A losing favourite (under .450) | +1.4 (1.2), 1,688 | +4.0 (3.1), 1,382 |
+
+Things that looked like something on one half and were nothing on the
+other: the favourite having scored 125+ last time (+5.7 then +0.6), a road
+dog getting ten or more (-2.1 then +1.6), the dog having lost the last
+meeting by one to five (-2.5 then +3.6).
+
+### 5. The favourite off an overtime game
+
+The one spot that is the same on every set of seasons (`upset_ot.py`):
+
+| The favourite's last game went to overtime | Games | The dog won v priced | Gap (se) | A bet |
+| --- | --- | --- | --- | --- |
+| All | 1,136 | 36.3% v 32.2% | +4.1 (3.0) | +6.6% |
+| 2007-08 to 2014-15 | 564 | 36.2% v 32.4% | +3.7 (2.0) | +6.3% |
+| 2015-16 to 2022-23 | 471 | 36.9% v 32.4% | +4.5 (2.1) | +8.2% |
+| The three recent seasons | 101 | | +3.9 (0.9) | |
+| The favourite at home | 742 | 35.7% v 30.3% | +5.4 (3.3) | +10.7% |
+| The favourite on the road | 394 | 37.3% v 35.7% | +1.6 (0.7) | -1.2% |
+| The dog priced 35 to 51% | 519 | 48.9% v 42.0% | +6.9 (3.2) | +12.4% |
+| The dog priced 20 to 35% | 420 | 29.8% v 28.4% | +1.3 (0.6) | +0.1% |
+| The dog priced under 20% | 197 | 16.8% v 14.4% | +2.4 (1.0) | +5.1% |
+| No rest since the overtime | 191 | 40.8% v 34.6% | +6.3 (1.9) | +17.0% |
+| One day | 716 | 34.9% v 31.8% | +3.1 (1.9) | +2.0% |
+| Two days | 173 | 37.6% v 31.9% | +5.7 (1.7) | +15.3% |
+
+The favourite's own side in those games loses 10.2% a bet. The DOG off
+overtime (the favourite not) is nothing: 1,106 games, 29.8% v 31.3%.
+5.5% of games have the favourite off overtime, 59 a season.
+
+Against the spread (`upset_ot2.py`, 22,722 games with a closing number,
+the home side's usual margin taken out): a club off overtime whose
+opponent is not runs 0.62 points under its number (t -2.4, covers
+1017-1122); **as the favourite 1.32 under (1,053 games, t -3.4; -1.47,
+-0.81 and -2.75 on the three sets of seasons)**, as the dog level
+(+0.03). The favourite at home 1.48 under (t -3.1, covers 299-368).
+
+What speaks against it, and why it is scored small:
+
+- It came out of a scan of 59 spots. The largest of 59 empty spots runs
+  to about two and a half standard errors by itself; this one is 3.0.
+- On the scan's own two halves it is 1.9 and 2.1, just under the bar.
+- Season by season it is lumpy: the dog beat its price in 10 seasons of
+  18, and five big seasons (+19.4, +13.6, +19.2, +15.6, +10.3 points)
+  carry the mean.
+- A unit a bet reads +6.6% with a standard error near four.
+- 2023-24, a season no scan here had read for it (covers.com's closing
+  spread with the ledger's overtime flags): the favourite off overtime
+  ran 0.56 under its number on 56 games (27-28 against the spread), the
+  same way and no more than that.
+- This season on the page's rows at the slate's prices: the dogs 5-8,
+  38.5% where 28.2% was priced, +3.45u.
+
+### 6. Who did not play: four seasons of box scores
+
+`upset_out.py` on 3,707 games of four seasons, 2,471 with both
+moneylines. A regular is a man of 20 or more minutes a game over his
+last ten; this is hindsight, who in fact did not play, where the page
+reads the injury list at slate time.
+
+| The favourite's regulars missing | ATS (the dog) | The dog won v priced | Gap (se) |
+| --- | --- | --- | --- |
+| 0 to 19 minutes | 532-539 | 27.5% v 29.3% | -1.8 (1.0) |
+| 20 to 39 | 615-601 | 30.7% v 30.6% | +0.1 |
+| 40 to 59 | 274-277 | 31.0% v 31.5% | -0.5 |
+| 60 to 79 | 173-176 | 35.9% v 31.0% | +4.9 (1.8) |
+| 80 or more | 254-231 | 34.6% v 33.4% | +1.2 (0.5) |
+| **60 or more** | **427-407** | **35.1% v 32.4% (646 games)** | **+2.7 (1.5)** |
+
+Forty to fifty-nine minutes, where the watch had been naming it, is
+nothing. From 60 the dog runs +2.7 points (1.5 standard errors, +2.3% a
+bet): the books price most of it. By season the 60+ line reads +2.5,
++3.9, then -0.8 this season; the 80+ line covered 56.0%, 52.5% and 53.8%
+and then 15-25 this season. Sharper cuts, each on a hundred or two
+games: the favourite's missing minutes less the dog's at +60 or more,
+ATS 91-68 and the dog 52-65 outright where 37.2% was priced (+7.3, 1.7
+se); sixty minutes NEWLY missing (they played its last game), ATS 70-50
+and +7.2 (1.5 se); a favourite laying three or less and missing 60+, the
+dog 85-71 where 45.8% was priced (+8.6, 2.2 se). The dog's margin on the
+favourite's minutes missing less the dog's: +0.116 of a point per ten
+minutes (t 2.9), by season +0.04, +0.14, +0.30 and -0.23.
+
+**The short dog against a favourite missing 60 or more** (`upset_short.py`,
+three seasons): 105-97, 52.0% where 44.9% was priced (+7.1, 2.0 se; 48-42
+in 2024-25, 45-40 in 2025-26, 12-15 this season). Two standard errors on
+202 games and level in the season at hand: named on the card, not scored.
+Last night's Bulls were this spot.
+
+### 7. What changed on the sheet
+
+`totals/nba.py` and `web/nba.engine.js` (the same arithmetic; 83 shared
+cases):
+
+- **The short dog is off the score.** `SHORT_DOG_LIFT` is gone. A dog the
+  book makes 40% or better is named on the watch with its long record
+  and its moneyline is the book's own number, shown and not picked.
+- **The favourite off an overtime game is the scored signal.**
+  `OT_FAV_MARGIN` 1.0: a point of margin to the dog on the moneyline
+  only (about three points of chance at a pick'em, two and a half on a
+  +240 dog, where +4.1 was measured). The moneyline is tagged
+  (`informed`, `sig: "ot"`, and the side lifted, `dog`), so the side is
+  pickable where the price is below its chance, and the record keeps the
+  spot on a line of its own. The spread and the total are not touched.
+- Whether a club's last game went to overtime is read off the slate's
+  own form (`nbaform`, each club's last games with how each ended), so
+  slate.py is unchanged and no file changes hands. The engine reads it
+  through `txt("nbaform")`, which is the row's own inputs when a stored
+  row is scored (Rescore card, a slate filling a row) and the form's box
+  otherwise. The first build read the form's box outright, so a row
+  re-scored from the card would have missed the signal: the Rescore
+  check in the harness found it before it was published.
+- **A row already on the card** when the page is reloaded keeps what it
+  was made with. Rescore card re-makes every ungraded row by the rules
+  of the day (the four points off, the point of margin on where the
+  favourite is off overtime); graded rows are a record and stay.
+- The favourite's missing minutes are named from 60 (`UPSET_FAV_OUT_MIN`,
+  was 40). The favourite of ten or more on a back to back is off the
+  watch (`UPSET_BIG_FAV` gone).
+
+The page (`web/callsheet2.tail.js`):
+
+- The board's upset cards and the matchup's upset card say which signal
+  is scored and which are watched, each with its record in a phrase.
+- **Who the dog is.** `dogIsListed`: the side the engine lifted where it
+  named one; else the longer price; at level prices the road club, as
+  the engine has it (the home club is the favourite at 50%).
+- **Rows made before the change** keep the chance they were made with. A
+  short dog scored between 16 Oct and 28 Nov stays a scored card and
+  says so ("scored +4 points when this row was made; watched from 29 Nov
+  2026"); a favourite off overtime on an older row is named as not
+  scored then.
+- **The record.** "The short dog, scored to 28 Nov 2026 and watched
+  since" keeps the old rows; "the dog against a favourite off overtime"
+  is the new line. Both now count the dog by the board's rule. The old
+  line read the plus sign, so a dog priced -105 against -115 that won
+  was counted as a loss.
+
+### 8. The props of the 28th, and the pairs' legs
+
+Not a new leak (`props_short.py`, 22,751 graded props on 37 nights
+joined to the box scores): the sheet's unders on a club missing 60 or
+more minutes are 552-475 (53.7%, -1.7% a bet) against 702-609 (53.5%) on
+clubs missing under 40. Every under 1521-1308 (-1.4% a bet), every over
+697-724 (-9.3%). A 2-10 night is inside that.
+
+The pairs are a different matter and it is in the legs, not the tie
+(`pairs_legs.py`, `pairs_legs2.py`): a game's four likeliest legs (1,132
+legs) were said at 64.5% by the sheet, 62.3% by the book's own prices,
+and landed 60.5% (-4.0, 2.2 se by night). The pairs made of them
+(1,698): said 41.6%, both landed 37.9% (-3.8, 1.7 se). With each leg at
+the book's own chance the pairs say 38.9% (-1.1). The sheet's edge over
+the book is real at about a sixth of its size across every pick at 52%
+or better (15,639 picks: +0.15, 0.17 se), so the legs the sheet likes
+most are the ones it overstates most. **Measured, not built**: pricing a
+pair's legs at the book's own number is the next step, on the user's
+word.
+
+### 9. Testing
+
+- Python: 558 tests (`tests/test_nba.py`: the short dog watched and
+  moving nothing, the favourite off overtime scored a point of margin,
+  the watch naming its signals).
+- The shared cases: 83 (45 MLB, 21 NBA, 17 WNBA), three new (the
+  favourite off overtime; the DOG off overtime and an overtime two
+  games back, both nothing; a road favourite off overtime).
+- The page's harness, 1,448 checks: the form (the short dog watched, the
+  dog off overtime, an overtime two games back, the favourite off
+  overtime scored); who the dog is at level prices and at a minus price;
+  the missing minutes from 60; no back-to-back watch; rows made before
+  the change; the record's two lines; Rescore card; and the decision's
+  examples moved to the new spot (a moneyline the sheet lifts is now a
+  dog against a favourite off overtime; the read's example is -110
+  against -120 at a spread of a half, since a point of margin reads the
+  old one at a level 50.0%).
+- Mutants (`mk_upset_mutants.py`): 45 copies of the built page, one line
+  broken in each (the margin's size and sign, whose last game is read,
+  the first game for the last, the tag and the side it names, the
+  thresholds, the dog at level prices and by the shorter price, the old
+  rows' flags, the record's split, its plus sign and its two lines
+  swapped, the form's box for the row's inputs): 45 of 45 caught, the
+  untouched copy passing.
+- The season's backup through the built page (`upset_page.js`,
+  `upset_record_real.js`, `upset_new_read.py`): 285 NBA rows on 38
+  nights, no page errors, the cards and the record's lines as section 2
+  has them.
+
+### 10. On record
+
+- The page's minutes missing are the injury list at slate time,
+  long-term absentees included; the measurement's are who did not play,
+  by last-ten minutes. The two are not the same thing.
+- The stage-of-season watch ("fewer upsets" after the deadline and in
+  the last two weeks) was not re-read; nineteen seasons show nothing in
+  April. Before March.
+- Not built: the pairs' legs at the book's own chance (section 8); a
+  lift for the short dog against a favourite missing 60 or more (two
+  standard errors on 202 games, level this season); the favourite on a
+  run of five or more wins (+2.4 on 1,765 games, 2.4 se, a bet +1.5%).
+- The record's two lines are the test from here.

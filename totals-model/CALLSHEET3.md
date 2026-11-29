@@ -8839,9 +8839,11 @@ and landed 60.5% (-4.0, 2.2 se by night). The pairs made of them
 the book's own chance the pairs say 38.9% (-1.1). The sheet's edge over
 the book is real at about a sixth of its size across every pick at 52%
 or better (15,639 picks: +0.15, 0.17 se), so the legs the sheet likes
-most are the ones it overstates most. **Measured, not built**: pricing a
-pair's legs at the book's own number is the next step, on the user's
-word.
+most are the ones it overstates most. Measured here and built the same
+day on the user's word ("make it awesome"): see "The apps' own numbers"
+below, which also corrects "the book's own prices" above (the file's
+`pb` carries the consensus shift; the carded book's two prices with the
+vig out say 61.2% on these legs, not 62.3%).
 
 ### 9. Testing
 
@@ -8880,8 +8882,246 @@ word.
 - The stage-of-season watch ("fewer upsets" after the deadline and in
   the last two weeks) was not re-read; nineteen seasons show nothing in
   April. Before March.
-- Not built: the pairs' legs at the book's own chance (section 8); a
+- Built the same day, in the next section: the pairs' legs at the apps'
+  own number. Not built: a
   lift for the short dog against a favourite missing 60 or more (two
   standard errors on 202 games, level this season); the favourite on a
   run of five or more wins (+2.4 on 1,765 games, 2.4 se, a bet +1.5%).
 - The record's two lines are the test from here.
+
+## The apps' own numbers: 29 Nov 2026
+
+The user, told that the pairs were listed about three points high and
+that no props list had a measured edge: "make it awesome". From the
+night of 29 Nov a ticket's leg is priced at what the apps' own prices
+say, the pairs and the tickets say what their price takes, and the
+lists are headed as what the record makes them: a watch list. The sheet
+still chooses the legs. Nothing new is scored. Lab scripts are in the
+session's scratchpad under `lab/` (`hp_*.py`, `hp_dump.js`,
+`mk_lab_page.py`); the fixture's generator is in the repo
+(`tools_hp_fixture.py`).
+
+### 1. What a leg is worth
+
+The 29 Nov backup: 38 nights of props, 30 of them (28 Oct on) keeping
+every app's line and two prices on each row. 216,240 quotes, a quote
+being one side of one line at one app (`hp_quotes.py`,
+`hp_quotes2.py`).
+
+- A side lands as often as its own two prices say with the vig out:
+  inside a point from 40% to 60%.
+- The heavy side runs short: said 60 to 64%, landed 59.9% where 61.6%
+  was said (-1.8, 2.2 se by night); 64 to 70%, -1.9 (2.3 se). By price:
+  -249 to -200, -2.1 (2.1 se), -9.5% a bet; -299 to -250, -2.8 (3.4 se),
+  -10.0% a bet; 9,144 quotes at -200 or shorter. The long side: +150 to
+  +199, -0.8% a bet; +200 or longer, +2.0% (1,716 quotes).
+- That shortfall is mostly one stretch. To 13 Nov overs landed about
+  three points under their prices at every level (the over-shade
+  weeks); from 14 Nov overs at 60% or better are -0.4 and unders -1.4.
+  A shrink toward a coin fits at 0.896 (se 0.033 by night; 0.851 to 13
+  Nov, 0.952 from 14 Nov) and buys nothing walk-forward (Brier 0.23305
+  against 0.23306). **Not built.**
+- Every pick the apps' middle makes 60% or better: 1,276 picks, 62.5%
+  said, 62.5% landed (from 14 Nov: 490, 62.3% against 62.7%).
+- The pairs' legs themselves (`hp_top.py`, `hp_legs.py`: a game's four
+  likeliest by the sheet at 52% or better, 912 legs from 28 Oct): the
+  sheet said 64.2%, the file's `pb` (the consensus shift in it) 63.1%,
+  the carded book's two prices with the vig out 61.2%, and 60.1%
+  landed. Brier: 0.2390 for the middle of the apps on the line, 0.2393
+  for the carded book's de-vig, 0.2408 for the sheet. Where the sheet
+  sat four or more points above the apps' number the leg landed with the
+  apps (from 14 Nov: 6.0 under the sheet's reading on 142 picks). Over
+  every pick the sheet's gap from the book is real at +0.14 of its size
+  (se 0.15).
+
+So the number a leg is priced at is **the apps' own**: the middle
+(median) of every app the row keeps on the leg's line, each with the vig
+out.
+
+### 2. A longer price than the other apps' is not a bet
+
+`hp_shop.py`: at the four apps the user bets (Fanatics, DraftKings,
+FanDuel, BetMGM), 2,138 quotes whose price beat the middle of the other
+apps on the same line. The others said 50.7%, 49.3% landed, the price
+asked 49.9%: -1.2% a bet (se 1.8). The best of the four prices on a
+prop and side each night, 2,106 of them: -1.2% a bet (se 1.7), +1.0%
+from 14 Nov (se 3.1). There is no shopping edge in this file, only vig
+to save.
+
+### 3. The lists as they were listed
+
+- The same-game pairs, 304 on 38 nights: 130-174 (42.8%). The sheet
+  said 47.0%; the same legs at the apps' numbers say 39.5%. By stretch:
+  to 4 Nov 65-55, 5 to 13 Nov 33-39, 14 to 20 Nov 16-40, 21 to 28 Nov
+  16-40.
+- The tickets kept at grading, 116 graded: 27-89 (23.3%). The sheet
+  said 32.8%, the apps' numbers 27.0%. The ones marked taken: 1-9.
+- The singles, for the record: the BET band 340-341; the LEANs about
+  1,880-1,701 at the price posted for about -122 units.
+
+No list has a measured edge. The apps' number explains most of the
+pairs' miss and all of the tickets'.
+
+### 4. Rules replayed
+
+`hp_replay.py`, `hp_replay2.py`, `hp_mk.py`: 240 pairs from 28 Oct,
+every one priced at the apps' numbers, eight a night.
+
+- As the page chose them: between 81-159 and 93-147 by how they are
+  ranked.
+- The sheet's four likeliest a game, no leg priced -200 or shorter: 88-152
+  (36.7%) where the apps' number said 35.9% and the prices asked 38.6%
+  (-4.7% a pair, se 10.1).
+- The apps' four likeliest a game, the same price rule: 86-154, said
+  38.0%, -10.7% a pair.
+
+No rule is a winner (the standard error of a pair's return is 10 to 15%
+on 240). The sheet's choice with the heavy legs out was the least bad
+and the best calibrated, and is the rule built.
+
+The page's own code with the rule switched on from 28 Oct in a lab copy
+(`mk_lab_page.py`, `hp_dump.js`, `hp_verify.py`): 240 pairs, every
+chance and every price equal to arithmetic done apart from the page (0
+differ), 94-146 (39.2%), said 36.1%, asked 38.9%, +2.7 units. Its eight
+a night are the lab's on all 22 nights from 5 Nov; the seven nights
+before it differ because the page built those pairs from the carded
+legs, an app each, which is why this count and the 88-152 above are not
+the same number.
+
+### 5. The pairs the price did not take from
+
+`hp_gives.py`. With the rule replayed, 45 of the 240 pairs paid more by
+the two prices multiplied than the fair price for their chance. Every
+one of the 45 was **one man's two markets** (44 at the measured 1.15,
+one at 1.5): the factor lifts the chance and the product of two prices
+knows nothing of it.
+
+- They landed 24-21 (53.3%) where the page's number said 40.4%; every
+  one-man pair, 29-25 (53.7%) where 39.6% was said. About two standard
+  errors on 54 pairs: tied tighter than 1.15 on legs this far from the
+  median, or luck.
+- The +18.2 units at the two prices multiplied are not money. An app
+  prices one man's two markets as tied and quotes well under the
+  product, and the odds feed carries no same-game quotes, so whether an
+  app's own quote is ever long enough cannot be measured here.
+- On singles nothing of the kind: of 12,671 picks the sheet read 52% or
+  better, 97 had a price at one of the four apps that beat the apps'
+  number; 53.6% landed where 54.1% was said (+0.9% a bet, se 9.9).
+
+So a card never says a price gives. Where the two prices multiplied are
+no shorter than fair it says **the app's own price decides** and names
+the fair price to hold that quote against. The record's tile says the
+one-man pairs apart, since their units at the two prices multiplied
+flatter them.
+
+### 6. What was built (the page only; no file to copy)
+
+`web/props.engine.js`:
+
+- `PROPS_HONEST_FROM = "2026-11-29"`, `propsHonestOn(date)`.
+- `propHonestAt(row, line, side)`: the middle of every app in the row's
+  `books` that posts that line, each with the vig out; the carded
+  book's two prices where the row keeps no app on it. An app that posts
+  another line is no part of it, and a leg read at that app is read at
+  that app's line.
+- The sheet still chooses: a game's four likeliest by the sheet at 52%
+  or better make the pairs, and the tickets are ranked by the sheet's
+  chance and expected value (`sch`, `sev`), as the lists were tested.
+- From that night no leg of a pair is priced -200 or shorter: not on
+  its card, and not at the ticket's app (an app where a leg is so priced
+  is chosen only when every app is, and such a pair is left off).
+- A pair's card: "both land X% by the apps' own prices, fair at +N ·
+  pays ... needs ...", each leg at the apps' number with the sheet's
+  beside it, the sheet's reading of both, and a verdict: "the price
+  takes N%" (one less the chance times what the two prices multiplied
+  pay) or "the app's own price decides". No card priced at the apps'
+  number is drawn as agreed (`propsAgreed`), on the page or the phone
+  sheet.
+- A pair's panel: six tiles (both land, the two prices multiplied, what
+  the price takes or the fair price, the sheet's reading, the two
+  legs), the arithmetic in words with how many apps made each middle,
+  and the same ticket at each app, the one with a leg at -200 or shorter
+  marked; that table's last column is headed "lands less needs", not
+  "edge", and is never green.
+- The two-leg and three-leg tickets: each leg at the apps' number (the
+  sheet's beside it), "the price takes N%" where "edge" stood, and a
+  line that the ticket is a watch and not a measured edge.
+- What is kept keeps it: a marked pair (`pairsAt`: `hon`, `sheet`, each
+  leg's number sixth on its line) and a ticket kept at grading (fifth on
+  its leg), to six places so the kept ticket prints the tenth the card
+  printed.
+- The heads: the pairs, both ticket lists and the LEANs are headed as a
+  watch list from 29 Nov with the record behind them (`PROPS_WATCH`,
+  and the LEANs' own record as the rows stand).
+- The record: "Same-game pairs at the apps' own numbers, from 29 Nov
+  2026 (a watch list)", with the one-man pairs said apart, and "Two-leg
+  / Three-leg tickets at the apps' own numbers". Says against does on
+  those tiles is the test from here.
+- A night before the 29th reads as it was listed: the sheet's chances,
+  every leg, "the price agrees", the edge.
+
+### 7. Testing
+
+- `tools_hp_fixture.py` writes `web/callsheet3-hp-fixture.json`: three
+  toy games with every app's line and prices, and Python's own
+  arithmetic for both rules. In it: a man posted by five apps, one of
+  them not among the four bet at, and a point higher at another; a man
+  priced -210 at one app where the pair's two prices multiplied are
+  longest; a man priced -200 or shorter everywhere; a man carded under
+  that at a fifth app and over it at all four; one man's two markets; a
+  ninth pair to be cut; a ticket the apps' number would rank first and
+  the sheet does not.
+- The harness's case, ten checks held to that file to the tenth of a
+  point: the night's eight pairs; the same rows on a night before the
+  rule; the first night (the 29th priced at the apps' numbers, the 28th
+  as it was); a pair's panel; a one-man pair's panel and a leg at an
+  app's other line; the old panel; the tickets; the old tickets; a
+  marked pair through a later run that moves a price; the record with
+  both nights graded.
+- The Example's three older pair checks take the new look, with the
+  arithmetic held (what the price takes, the fair price).
+  `tools_check_tickets.js`, the brute-force ticket checker, holds a
+  card's chance to the apps' numbers from the 29th and still reads "the
+  best one left" on the sheet's.
+- 1,458 checks pass, 83 cases.
+- Mutants (`mk_hp_mutants.py`): 52 copies of the built page with one
+  line broken in each (the middle taken as a mean, a minimum, the lower
+  of two, unsorted; the side turned; the vig left in; an app on another
+  line counted; only the four apps; the carded book always added; the
+  date a day either way and the comparison strict; what the price takes
+  as points, rounded down, always a number; the fair price from the
+  wrong chance; a card drawn as agreed; the heavy legs and tickets let
+  in; the heavy app chosen; a leg at an app's other line read at the
+  card's; the sheet's chance said for the apps'; the ranking by the
+  apps' number; what a kept ticket and a marked pair store, to four
+  places and not at all; the record's splits; the heads on every night;
+  the list sorted by the sheet; nine listed; the apps table called an
+  edge and drawn green). 51 caught by the case, the other (the last-five
+  list ranked by the apps' number) by the brute-force checker; the
+  untouched copy passes both.
+- Found by the case before anything was published: a kept ticket stored
+  the apps' number to four places and printed 52.8% where its card had
+  said 52.9%. Six places.
+- The season's backup through the built page (`hp_dump.js`,
+  `hp_verify.py`): no page errors; every pair and kept ticket of the 38
+  nights before the rule reads as it did.
+
+### 8. On record
+
+- The pairs listed from 14 Nov landed 32-80 where even the apps' number
+  said 39.8% (-11.3, 2.2 se). Not explained by the price.
+- Threes are 221 of the 404 pair legs from 14 Nov, and heavy threes
+  unders ran three to five points under their prices (1.1 to 1.5 se).
+- The consensus shift reads overdone on the likeliest legs (63.1% with
+  it, 61.2% without, 60.1% landed).
+- One man's two markets landed far more often than 1.15 says on 54
+  pairs. The replays' tie has priced them from 28 Nov where the file
+  carries it; the watch tile's line is the test.
+- An app's same-game quote is the one number the page cannot see. The
+  fair price on a card is what to hold it against, and on the evidence
+  a longer price than fair is break-even at best.
+- Two level legs of a ticket are ordered by their row ids compared as
+  text, as they always were; a night's order can differ from another's.
+- Not built: the favourite's shrink (section 1); any rule that bets a
+  longer price (section 2); a change to which legs the sheet chooses
+  (section 4).

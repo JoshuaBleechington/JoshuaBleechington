@@ -14,6 +14,10 @@
 // From 15 Nov 2026 two prices keep a leg out, as the user was told them: a leg priced -200 or shorter, and an over priced
 // -110 to -101 (the pick carded at such a price is left off the lists, so it is a leg at no app; a pick carded at another
 // price is no leg at an app that prices its over so).
+// From 29 Nov 2026 a ticket SAYS the chance its legs land by the apps' own prices: each leg the middle of every app that posts its
+// line, each with the vig out, the product capped at the least likely leg (two overs on one club at 0.95). The sheet's own chances
+// still choose and rank the tickets, so "the best one left" is read on the sheet's numbers as before, and the card's figure on the
+// apps'. Written here a second time, from those words.
 const APPS = ['fanatics', 'draftkings', 'fanduel', 'betmgm'], APPNAME = { fanatics: 'Fanatics', draftkings: 'DraftKings', fanduel: 'FanDuel', betmgm: 'BetMGM' };
 const LABEL = { pts: 'points', reb: 'rebounds', ast: 'assists', tpm: 'threes', pra: 'pts + reb + ast', pr: 'pts + reb', pa: 'pts + ast', ra: 'reb + ast' };
 const rng = (seed) => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -71,6 +75,15 @@ function worth(legs) {   // a ticket's games and expected value: the product of 
   const chance = Math.min(...legs.map(l => l.chance), c * f);
   return { games: gs.size, ev: chance * d - 1, chance, dec: d };
 }
+function honestOf(m) {   // the side's chance by the apps' own prices on the carded line: the middle of the apps that post it, each with the vig out
+  const ds = Object.values(m.books).filter(b => b && b[0] === m.line).map(b => { const io = implied(b[1]), iu = implied(b[2]); return m.side === 'OVER' ? io / (io + iu) : iu / (io + iu); }).sort((a, b) => a - b);
+  const n = ds.length; return n % 2 ? ds[(n - 1) / 2] : (ds[n / 2 - 1] + ds[n / 2]) / 2;
+}
+function landsHonest(legs) {   // what a ticket of 29 Nov 2026 or later says: the legs at the apps' own number
+  let f = 1, c = 1; const hs = legs.map(l => honestOf(l.m));
+  legs.forEach((a, i) => { c *= hs[i]; legs.slice(i + 1).forEach(b => { if (a.m.team === b.m.team && a.m.gi === b.m.gi && a.m.side === 'OVER' && b.m.side === 'OVER') f *= 0.95; }); });
+  return Math.min(...hs, c * f);
+}
 function combos(xs, k) { const out = []; const go = (s, acc) => { if (acc.length === k) { out.push(acc.slice()); return; } for (let i = s; i < xs.length; i++) { acc.push(xs[i]); go(i + 1, acc); acc.pop(); } }; go(0, []); return out; }
 function bestLeft(N, k, used, mode) {   // every valid ticket among the men not yet used, at every app; the best by games then value
   let best = null, count = 0;
@@ -118,7 +131,8 @@ async function checkNights(pg, nights, seed0, dense, dateBase, verbose) {
         if (!app || legs.length !== k || legs.some(l => !l) || new Set(legs.map(l => l.m.pid)).size < k || legs.some(l => used.has(l.m.pid)) || (mode === 't3o' && legs.some(l => l.m.side !== 'OVER')) || (mode === 't3u' && legs.some(l => l.m.side !== 'UNDER'))) { ok = false; stats.fails.push(`seed ${seed} k${k} ${mode} #${i + 1}: not a valid ticket: ${JSON.stringify(t)}`); break; }
         const w = worth(legs); stats.valid++; stats.tickets[k]++; if (w.games < k) stats.shared++;
         if (!best || w.games !== best.games || Math.abs(w.ev - best.ev) > 1e-9) { ok = false; stats.fails.push(`seed ${seed} k${k} ${mode} #${i + 1}: the page's ticket is worth ${w.ev.toFixed(5)} on ${w.games} games (${legs.map(l => l.m.name).join(' + ')} at ${app}); the best left is ${best ? best.ev.toFixed(5) + ' on ' + best.games + ' games (' + best.legs.map(l => l.m.name).join(' + ') + ' at ' + best.app + ')' : 'none'}`); break; }
-        if (Math.abs(parseFloat(t.lands) - 100 * w.chance) > 0.0501) { ok = false; stats.fails.push(`seed ${seed} k${k} ${mode} #${i + 1}: the card says ${t.lands} to land, the legs make ${(100 * w.chance).toFixed(2)}%`); break; }
+        const says = N.doc.date >= '2026-11-29' ? landsHonest(legs) : w.chance;   // the apps' own number from 29 Nov 2026, the sheet's before
+        if (Math.abs(parseFloat(t.lands) - 100 * says) > 0.0501) { ok = false; stats.fails.push(`seed ${seed} k${k} ${mode} #${i + 1}: the card says ${t.lands} to land, the legs make ${(100 * says).toFixed(2)}%`); break; }
         legs.forEach(l => used.add(l.m.pid));
       }
       if (verbose && k === 2 && mode === 't3') console.log(`seed ${seed}: ${N.men.length} props on ${N.games.length} games, ${stats.sizes[stats.sizes.length - 1]} valid pairs, the page lists ${list.length}: ${list.map(t => t.legs.map(x => x.split('|')[0]).join('+') + '@' + t.app + ' ' + t.lands).join(' ; ')}`);

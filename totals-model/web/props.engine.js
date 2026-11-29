@@ -717,6 +717,64 @@
      its legs split across apps. Nights before keep the carded legs, so the record stands as it was */
   var PROPS_APPS = ["fanatics", "draftkings", "fanduel", "betmgm"], PROPS_APP_NAME = { fanatics: "Fanatics", draftkings: "DraftKings", fanduel: "FanDuel", betmgm: "BetMGM" };
   var PROPS_PAIR_APP_FROM = "2026-11-05";
+  /* THE APPS' OWN NUMBER (29 Nov 2026, the user, told the pairs were listed three points high and no props list had a measured edge:
+     "make it awesome"). Measured on the 30 nights that keep every app's prices (216,240 quotes, a side of a line at an app; lab
+     hp_quotes.py, hp_quotes2.py, hp_shop.py, hp_top.py, hp_replay.py, hp_replay2.py):
+       a side lands as often as the apps' own two prices say with the vig out: inside a point from 40% to 60% (186,000 quotes), and
+         every pick the apps make 60% or better landed 62.5% where they said 62.5% (1,276 picks);
+       the sheet's chance on the legs the pairs take (a game's four likeliest) said 64.2% and 60.1% landed (912 legs; the apps' own
+         61.2%), and where the sheet sat four points or more above the apps the leg landed with the apps;
+       a price better than the other apps' own number is about a fair bet and no more (2,138 such prices at the four apps: 49.3%
+         landed where the others said 50.7% and the price asked 49.9%, -1.2% a bet), so there is no edge to shop for, only vig to save;
+       a side priced -200 or shorter is the dearest on the board (9,144 quotes: 2 to 3 points under its own prices, -10% a bet).
+     So from this night a ticket's leg is priced at the apps' own number: the middle of every app that posts the leg's line, each with
+     the vig out (the app alone where no other does). The sheet still chooses the legs. The pairs as listed to 28 Nov went 130-174
+     where the sheet said 47.0%; the same pairs re-read this way say 39.5%. The eight a night chosen this way and with no leg at -200
+     or shorter landed 88 of 240 (36.7%) where this number said 35.9% and the prices asked 38.6%. Nights before keep the chance they
+     were listed at, so the record stands as it was read */
+  var PROPS_HONEST_FROM = "2026-11-29";
+  function propsHonestOn(dateISO) { return (dateISO || "") >= PROPS_HONEST_FROM; }
+  function propHonestAt(r, line, side) {   // a side's chance at a line by the apps' own prices: null where no app the row keeps posts that line
+    var ds = [], add = function (o, u) { var io = implied(+o), iu = implied(+u); if (io + iu > 0) ds.push(side === "OVER" ? io / (io + iu) : iu / (io + iu)); };
+    var ok = function (v) { return v !== null && v !== undefined && v !== "" && isFinite(+v); }, bk = (r && r.books) || {};
+    Object.keys(bk).forEach(function (app) { var v = bk[app]; if (v && ok(v[0]) && ok(v[1]) && ok(v[2]) && Math.abs(+v[0] - +line) < 1e-9) add(v[1], v[2]); });
+    if (!ds.length && r && ok(r.line) && ok(r.op) && ok(r.up) && Math.abs(+r.line - +line) < 1e-9) add(r.op, r.up);   // a row that keeps no apps: the carded book's own two prices
+    if (!ds.length) return null;
+    ds.sort(function (x, y) { return x - y; });
+    var n = ds.length; return n % 2 ? ds[(n - 1) / 2] : (ds[n / 2 - 1] + ds[n / 2]) / 2;
+  }
+  /* THE WATCH LIST (29 Nov 2026, asked of the user on 28 Nov, "do you want me to turn the LEAN lists and the tickets into a watch list
+     on the page", and answered "make it awesome"): from the night the tickets are priced at the apps' own number no pair, ticket or
+     LEAN is put forward as a bet. Each list says so at its head with the record behind it, a card says what its price takes, Take
+     and the record go on as they were, and a list is a bet again when its record says so */
+  var PROPS_WATCH = { pairs: "130-174 where the sheet said 47.0% and the apps' own prices on the same legs 39.5%", tickets: "27-89 where the sheet said 32.8% and the apps' own prices 27.0%" };
+  function propsLeanRecord() {   // the LEAN band's own record as the rows stand: every graded LEAN at the price posted
+    var w = 0, l = 0, u = 0;
+    props.forEach(function (r) { if (r.band !== "LEAN" || (r.result !== "win" && r.result !== "loss")) return; if (r.result === "win") { w++; u += decimalOf(+r.price) - 1; } else { l++; u -= 1; } });
+    return { w: w, l: l, units: u };
+  }
+  function propsWatchWords(kind) {
+    if (kind === "pairs") return "A watch list from 29 Nov 2026, not bets. To 28 Nov the pairs listed here went " + PROPS_WATCH.pairs + ". Each card now says what lands by the apps' own prices, the price that would be fair for it, and what the two prices multiplied take of a unit staked. An app prices two legs of one game its own way: hold its own quote against the fair price. No leg priced " + PROPS_T3_HEAVY + " or shorter, the dearest side on the board. The sheet still chooses the legs.";
+    if (kind === "tickets") return "A watch list from 29 Nov 2026, not bets. The tickets kept at grading to 28 Nov went " + PROPS_WATCH.tickets + ". Each card now says what lands by the apps' own prices and what the price takes; the sheet still chooses and ranks the legs.";
+    var s = propsLeanRecord();
+    return "LEANs below, a watch list from 29 Nov 2026: information, not a measured edge" + (s.w + s.l ? " (" + s.w + "-" + s.l + " at the price posted, " + sgn(s.units, 1) + " units on the record)" : "");
+  }
+  function propsLegCh(t, l) { return t && t.hon && l && l.hon !== null && l.hon !== undefined ? +l.hon : (l ? +l.chance : NaN); }   // the chance a ticket reads a leg at: the apps' own where the ticket is priced by it
+  function propsAgreed(t) { return !t.hon && t.chance >= t.need; }   // a ticket drawn as agreed: only one read at the sheet's own chances, on a night before the apps' numbers (29 Nov 2026); the phone sheet's line follows it
+  function propsTakeOf(t) { return 1 - t.chance * t.dec; }   // what the price keeps of a unit staked, on average: one less the chance times what it pays
+  function propsTakeWords(t) {   // the ticket's verdict in a phrase: what the price takes by the apps' own numbers, or the sheet's older phrase on a night before them
+    if (!t.hon) return t.chance >= t.need ? "the price agrees" : "the price asks more";
+    var k = propsTakeOf(t);
+    return k > 0.005 ? "the price takes " + Math.round(k * 100) + "%" : "the app's own price decides";
+  }
+  /* the price at which nothing is taken, by the apps' own numbers: what to hold the app's own quote against. The two prices multiplied
+     are the most an app pays on two legs of one game, and on one man's two markets it pays well under them: with the rule replayed
+     from 28 Oct 2026 every pair whose two prices multiplied beat this price was one man's two markets (45 of 240; lab hp_gives.py),
+     so such a card says the app's own price decides and never that the price gives. A price longer than the apps' number was no
+     bet on singles either (2,138 prices that beat the other apps' number: 49.3% landed where 49.9% was asked) */
+  function propsFairOf(t) { return americanOf(1 / t.chance); }
+  function propsPairOneMan(kind) { return kind === "same_man" || kind === "same_man_pts_tpm"; }
+  function propsPairAppPrice(kind) { return propsPairOneMan(kind) ? "an app prices one man's two markets as tied and quotes well under the two prices multiplied" : "an app prices two legs of one game its own way, usually a little under the two prices multiplied"; }
   /* the slate's own blend, re-read at another line and price pair: the model's chance from the centre and the sigma (a whole
      line pushing), the book's from the prices (less the over's shade by market on the nights that carried one), the books'
      consensus shift at that line, the two blended on the logit at the anchor's weight. The constants mirror slate.py by the
@@ -745,21 +803,29 @@
     var line = +bk[0], price = r.side === "OVER" ? bk[1] : bk[2]; if (price === null || price === undefined || !isFinite(+price)) return null;
     var same = Math.abs(line - +r.line) < 1e-9, chance = same ? r.chance : propChanceAt(r, line, bk[1], bk[2]);
     if (chance === null || chance === undefined) return null;
-    return { app: app, line: line, price: +price, chance: chance, same: same };
+    return { app: app, line: line, price: +price, chance: chance, same: same, hon: propHonestAt(r, line, r.side) };
   }
   function propsPairTicket(a, b, at) {
     if (!a || !b || !propHas(a) || !propHas(b) || String(a.id) === String(b.id)) return null;
     if (b.chance > a.chance) { var s = a; a = b; b = s; if (at) at = [at[1], at[0]]; }   // the likelier carded leg first, so a ticket's id is the same from either leg
-    var la = at ? at[0] : { app: a.book || null, line: +a.line, price: +a.price, chance: a.chance, same: true }, lb = at ? at[1] : { app: b.book || null, line: +b.line, price: +b.price, chance: b.chance, same: true };
+    var la = at ? at[0] : { app: a.book || null, line: +a.line, price: +a.price, chance: a.chance, same: true, hon: propHonestAt(a, +a.line, a.side) }, lb = at ? at[1] : { app: b.book || null, line: +b.line, price: +b.price, chance: b.chance, same: true, hon: propHonestAt(b, +b.line, b.side) };
     var kind;
     if (String(a.pid) === String(b.pid)) { if (a.mk === b.mk) return null; kind = ((a.mk === "pts" && b.mk === "tpm") || (a.mk === "tpm" && b.mk === "pts")) ? "same_man_pts_tpm" : "same_man"; }
     else kind = (a.team === b.team && a.side === "OVER" && b.side === "OVER") ? "same_club_overs" : "cross";
-    var f = PROPS_PAIR_FACTOR[kind], chance = Math.min(la.chance, lb.chance, la.chance * lb.chance * f), dec = decimalOf(la.price) * decimalOf(lb.price);
-    /* the war machine (28 Nov 2026): a game whose file carries the table of ties joins the two legs at theirs; two overs on one club keep their factor on top */
-    var tie = propsWarTie(a, b), joined = tie === null ? null : propsWarBoth(la.chance, lb.chance, tie, a.side === b.side);
-    if (joined !== null) { chance = Math.min(la.chance, lb.chance, joined * (kind === "same_club_overs" ? PROPS_PAIR_FACTOR.same_club_overs : 1)); f = chance / (la.chance * lb.chance); } else tie = null;
-    return { id: a.id + "|" + b.id, game: a.game, legs: [a, b], at: [la, lb], app: at ? la.app : null, kind: kind, f: f, tie: tie, chance: chance, dec: dec, price: americanOf(dec), need: 1 / dec };
+    /* the two legs at the apps' own number from 29 Nov 2026 (PROPS_HONEST_FROM), at the sheet's chance on a night before it or where a leg has none */
+    var has = function (l) { return l.hon !== null && l.hon !== undefined && isFinite(+l.hon); }, hon = propsHonestOn(a.gdate) && has(la) && has(lb);
+    var both = function (ca, cb) {   // the chance both land from the two legs' chances: the measured factor of the pair's kind, or the replays' tie where the game's file carries it
+      var f = PROPS_PAIR_FACTOR[kind], chance = Math.min(ca, cb, ca * cb * f);
+      /* the war machine (28 Nov 2026): a game whose file carries the table of ties joins the two legs at theirs; two overs on one club keep their factor on top */
+      var tie = propsWarTie(a, b), joined = tie === null ? null : propsWarBoth(ca, cb, tie, a.side === b.side);
+      if (joined !== null) { chance = Math.min(ca, cb, joined * (kind === "same_club_overs" ? PROPS_PAIR_FACTOR.same_club_overs : 1)); f = chance / (ca * cb); } else tie = null;
+      return { f: f, tie: tie, chance: chance };
+    };
+    var x = both(hon ? +la.hon : la.chance, hon ? +lb.hon : lb.chance), dec = decimalOf(la.price) * decimalOf(lb.price);
+    return { id: a.id + "|" + b.id, game: a.game, legs: [a, b], at: [la, lb], app: at ? la.app : null, kind: kind, f: x.f, tie: x.tie, chance: x.chance, dec: dec, price: americanOf(dec), need: 1 / dec,
+             hon: hon, sheet: hon ? both(la.chance, lb.chance).chance : null };   // sheet: the same ticket by the sheet's own chances, shown beside the apps' number
   }
+  function propsPairHeavy(t) { return !!(t && t.at && (propT3Heavy(t.at[0].price) || propT3Heavy(t.at[1].price))); }   // a leg priced -200 or shorter at the ticket's app
   function propsPairTicketAt(a, b, app) {
     var la = propLegAt(a, app), lb = propLegAt(b, app);
     return la && lb ? propsPairTicket(a, b, [la, lb]) : null;
@@ -769,21 +835,26 @@
     if (!a || !b) return null;
     var d = dateISO || a.gdate || "";
     if (!d || d < PROPS_PAIR_APP_FROM) return propsPairTicket(a, b);
-    var best = null;
-    PROPS_APPS.forEach(function (app) { var t = propsPairTicketAt(a, b, app); if (t && (!best || (t.chance - t.need) > (best.chance - best.need) + 1e-9)) best = t; });
+    var best = null, shun = propsHonestOn(d);   // from 29 Nov 2026 an app where a leg is priced -200 or shorter is chosen only when every app is
+    PROPS_APPS.forEach(function (app) {
+      var t = propsPairTicketAt(a, b, app); if (!t) return;
+      var hv = shun && propsPairHeavy(t) ? 1 : 0, bh = best && shun && propsPairHeavy(best) ? 1 : 0;
+      if (!best || hv < bh || (hv === bh && (t.chance - t.need) > (best.chance - best.need) + 1e-9)) best = t;
+    });
     if (best) return best;
     var t0 = propsPairTicket(a, b); if (t0) t0.split = true;
     return t0;
   }
   function propsPairs(dateISO, rowsIn) {
-    var rows = (rowsIn || propsSource()).filter(function (r) { return (r.gdate || "") === dateISO && propHas(r) && r.chance >= PROPS_PAIR_MIN && r.result !== "void"; });
+    var hon = propsHonestOn(dateISO);   // from 29 Nov 2026 no leg priced -200 or shorter, on the card or at the ticket's app: the dearest side on the board
+    var rows = (rowsIn || propsSource()).filter(function (r) { return (r.gdate || "") === dateISO && propHas(r) && r.chance >= PROPS_PAIR_MIN && r.result !== "void" && !(hon && propT3Heavy(r.price)); });
     var byGame = {};
     rows.forEach(function (r) { (byGame[r.game] = byGame[r.game] || []).push(r); });
     var out = [];
     Object.keys(byGame).forEach(function (game) {
       var legs = byGame[game].slice().sort(function (a, b) { return b.chance - a.chance; }).slice(0, PROPS_PAIR_LEGS);
       for (var i = 0; i < legs.length; i++) for (var j = i + 1; j < legs.length; j++) {
-        var t = propsPairBest(legs[i], legs[j], dateISO); if (t) out.push(t);
+        var t = propsPairBest(legs[i], legs[j], dateISO); if (t && !(hon && propsPairHeavy(t))) out.push(t);
       }
     });
     out.sort(function (x, y) { return ((x.split ? 1 : 0) - (y.split ? 1 : 0)) || (y.chance - x.chance) || (x.need - y.need); });   // one-app tickets first
@@ -835,8 +906,10 @@
   /* a leg of a kept pair: what it read at the ticket's app (line, price, chance), its side, and the card's own line then, which
      is what the ticket's heading names (a pair's card heads each leg as carded and says the app's line beside it where it differs) */
   function propsPairSpec(t, at) {
-    var s = { ks: t.legs.map(function (r) { return propKey(r); }), app: t.app || null, kind: t.kind, f: t.f, chance: Math.round(t.chance * 10000) / 10000,
-              at: t.legs.map(function (r, i) { var l = t.at ? t.at[i] : { line: +r.line, price: +r.price, chance: r.chance }; return [+l.line, +l.price, Math.round(+l.chance * 10000) / 10000, r.side, +r.line]; }) };
+    var q = t.hon ? 1e6 : 1e4;   // a ticket priced at the apps' own number keeps six places, so read back from its mark it says what the card said to the tenth
+    var s = { ks: t.legs.map(function (r) { return propKey(r); }), app: t.app || null, kind: t.kind, f: t.f, chance: Math.round(t.chance * q) / q,
+              at: t.legs.map(function (r, i) { var l = t.at ? t.at[i] : { line: +r.line, price: +r.price, chance: r.chance }; var x = [+l.line, +l.price, Math.round(+l.chance * 10000) / 10000, r.side, +r.line]; if (t.hon) x.push(Math.round(+l.hon * q) / q); return x; }) };
+    if (t.hon) { s.hon = true; if (t.sheet !== null && t.sheet !== undefined) s.sheet = Math.round(t.sheet * q) / q; }   // priced at the apps' own number when it was marked (29 Nov 2026): each leg's sits sixth on its line
     if (t.tie !== null && t.tie !== undefined) { s.tie = Math.round(t.tie * 1000) / 1000; s.f = Math.round(t.f * 10000) / 10000; }   // joined at the replays' tie when it was marked (28 Nov 2026)
     if (t.split) s.split = true; if (at) s.at0 = at;
     return s;
@@ -844,9 +917,10 @@
   function propsPairFromSpec(sp, a, b) {   // the ticket as it was marked: its two legs on the side and the lines kept, at the app's prices kept
     var rows = propKey(a) === sp.ks[0] ? [a, b] : [b, a], carded = function (x) { return x[4] === undefined || x[4] === null ? +x[0] : +x[4]; };
     var legs = rows.map(function (r0, i) { var r = r0._row || r0; return propAsMarked(r, sp.at[i][3] || r.side, carded(sp.at[i]), r.price, r.chance); });
-    var at = sp.at.map(function (x) { return { app: sp.app || null, line: +x[0], price: +x[1], chance: +x[2], same: Math.abs(+x[0] - carded(x)) < 1e-9 }; });
+    var at = sp.at.map(function (x) { return { app: sp.app || null, line: +x[0], price: +x[1], chance: +x[2], same: Math.abs(+x[0] - carded(x)) < 1e-9, hon: sp.hon && x[5] !== undefined && x[5] !== null && isFinite(+x[5]) ? +x[5] : null }; });
     var dec = decimalOf(at[0].price) * decimalOf(at[1].price);
-    var t = { id: legs[0].id + "|" + legs[1].id, game: legs[0].game, legs: legs, at: at, app: sp.app || null, split: !!sp.split, kind: sp.kind, f: +sp.f || 1, tie: (sp.tie === null || sp.tie === undefined || !isFinite(+sp.tie) ? null : +sp.tie), chance: +sp.chance, dec: dec, price: americanOf(dec), need: 1 / dec, kept: sp };
+    var t = { id: legs[0].id + "|" + legs[1].id, game: legs[0].game, legs: legs, at: at, app: sp.app || null, split: !!sp.split, kind: sp.kind, f: +sp.f || 1, tie: (sp.tie === null || sp.tie === undefined || !isFinite(+sp.tie) ? null : +sp.tie), chance: +sp.chance, dec: dec, price: americanOf(dec), need: 1 / dec, kept: sp,
+              hon: !!sp.hon && at.every(function (l) { return l.hon !== null; }), sheet: sp.hon && isFinite(+sp.sheet) ? +sp.sheet : null };
     t.now = legs.map(function (l, i) {   // each leg as the rows read it now, at the ticket's app: null where nothing has moved from the mark
       var r = l._row, n = sp.app ? propLegAt(r, sp.app) : (propHas(r) ? { line: +r.line, price: +r.price } : null);
       if (propHas(r) && r.side === l.side && n && Math.abs(n.line - at[i].line) < 1e-9 && n.price === at[i].price) return null;
@@ -931,7 +1005,8 @@
   function propsPairAppWords(t) { return t.app ? 'at ' + esc(bookName(t.app)) : t.split ? 'legs at two apps' : ''; }
   function propsPairLegAt(t, i) {   // the leg as the ticket reads it: the app's line when it differs from the carded one
     var r = t.legs[i], l = t.at ? t.at[i] : null;
-    return esc(r.name) + ' ' + (l ? (l.chance * 100).toFixed(1) : (r.chance * 100).toFixed(1)) + '% at ' + sgn(l ? l.price : r.price, 0) + (l && !l.same ? ' (' + esc(String(l.line)) + ' there, the card\'s ' + esc(String(r.line)) + ')' : '');
+    return esc(r.name) + ' ' + (l ? (propsLegCh(t, l) * 100).toFixed(1) : (r.chance * 100).toFixed(1)) + '% at ' + sgn(l ? l.price : r.price, 0) + (l && !l.same ? ' (' + esc(String(l.line)) + ' there, the card\'s ' + esc(String(r.line)) + ')' : '') +
+           (t.hon && l ? ' (the sheet ' + (l.chance * 100).toFixed(1) + '%)' : '');
   }
   function propsPairKindWords(kind) { return kind === "same_club_overs" ? "two overs on one club" : kind === "cross" ? "two players" : kind === "same_man_pts_tpm" ? "one man, his points with his threes" : "one man, two markets"; }
   function propsPairLeg(r) { return esc(r.name) + ' ' + esc(r.side) + ' ' + r.line + ' ' + esc(PROPS_LABEL[r.mk] || r.mk); }
@@ -940,12 +1015,13 @@
     return 'As you marked it' + (when ? ' at ' + esc(when) : '') + (t.moved ? ': the card has moved since (' + t.now.filter(Boolean).join(', ') + ' now). Your ticket stays as marked.' : '.');
   }
   function propsPairCard(t, i, asTaking) {
-    var res = propsPairRes(t), ok = t.chance >= t.need, a = t.legs[0], b = t.legs[1], on = propsPairTaken(t), leg = propsPairLeg;
+    var res = propsPairRes(t), ok = propsAgreed(t), a = t.legs[0], b = t.legs[1], on = propsPairTaken(t), leg = propsPairLeg;
     var appW = propsPairAppWords(t);
-    return '<div class="pk pair' + (ok ? ' agrees' : '') + (res ? ' ' + res : '') + (on ? ' taking' : '') + '" data-pair="' + esc(t.id) + '"><div class="n1">' + (asTaking ? 'TAKING · SAME-GAME PAIR' : 'PAIR #' + (i + 1)) + ' · ' + esc(t.game) + (appW ? ' · ' + appW : '') + ' · ' + (ok ? 'the price agrees' : 'the price asks more') + '</div>' +
+    return '<div class="pk pair' + (ok ? ' agrees' : '') + (res ? ' ' + res : '') + (on ? ' taking' : '') + '" data-pair="' + esc(t.id) + '"><div class="n1">' + (asTaking ? 'TAKING · SAME-GAME PAIR' : 'PAIR #' + (i + 1)) + ' · ' + esc(t.game) + (appW ? ' · ' + appW : '') + ' · ' + esc(propsTakeWords(t)) + '</div>' +
       '<div class="n2">' + leg(a) + ' <span class="amp">+</span> ' + leg(b) + (res ? ' <span class="chip ' + res + '">' + esc(res.toUpperCase()) + '</span>' : '') + '</div>' +
-      '<div class="n3">both land ' + (t.chance * 100).toFixed(1) + '% · pays ' + sgn(t.price, 0) + ' (' + t.dec.toFixed(2) + '×) needs ' + (t.need * 100).toFixed(1) + '%</div>' +
-      '<div class="n4">' + propsPairLegAt(t, 0) + ' · ' + propsPairLegAt(t, 1) + ' · ' + esc(propsPairKindWords(t.kind)) + (t.tie !== null && t.tie !== undefined ? ', joined at the replays\' tie: ×' + t.f.toFixed(2) + ' of the product' : ', measured ×' + t.f.toFixed(2)) + '</div>' +
+      '<div class="n3">both land ' + (t.chance * 100).toFixed(1) + '%' + (t.hon ? ' by the apps\' own prices, fair at ' + sgn(propsFairOf(t), 0) : '') + ' · pays ' + sgn(t.price, 0) + ' (' + t.dec.toFixed(2) + '×) needs ' + (t.need * 100).toFixed(1) + '%</div>' +
+      '<div class="n4">' + propsPairLegAt(t, 0) + ' · ' + propsPairLegAt(t, 1) + ' · ' + esc(propsPairKindWords(t.kind)) + (t.tie !== null && t.tie !== undefined ? ', joined at the replays\' tie: ×' + t.f.toFixed(2) + ' of the product' : ', measured ×' + t.f.toFixed(2)) +
+        (t.hon && t.sheet !== null && t.sheet !== undefined ? ' · the sheet reads both at ' + (t.sheet * 100).toFixed(1) + '%' : '') + '</div>' +
       (t.kept ? '<div class="n5 marked">' + propsPairMarkedWords(t) + '</div>' : '') +
       '<div class="n6">' + propsPairTakeBtn(t) + '</div></div>';
   }
@@ -1075,7 +1151,7 @@
     if (propCoinOver(r, l.price)) return null;   // and no over priced -110 to -101 at the app (15 Nov 2026)
     if (mode === "t3c") {   // by best chance: the sheet's own chance at the app's line, and the two measured leaks on the over kept out
       if (propT3CWhy(r, l) !== "") return null;
-      return { r: r, side: r.side, line: l.line, price: l.price, chance: l.chance, same: l.same, hr: propLastGames(r).length ? propHitRate(r, l.line) : null, ev: l.chance * decimalOf(l.price) - 1 };
+      return { r: r, side: r.side, line: l.line, price: l.price, chance: l.chance, hon: l.hon, same: l.same, hr: propLastGames(r).length ? propHitRate(r, l.line) : null, ev: l.chance * decimalOf(l.price) - 1 };
     }
     var hr = propHitRate(r, l.line);
     if (hr.n5 < 5 || hr.h5 < PROPS_T3.l5 || hr.n10 < PROPS_T3.n10 || hr.h10 / hr.n10 < PROPS_T3.l10) return null;
@@ -1086,24 +1162,32 @@
     /* the over on a favourite's man is the measured leak (5.4 points under the book's chance on 3,223 props, both halves): out
        unless its own record reads green, so a page with little graded yet does not list it for want of a colour */
     if (r.side === "OVER" && fv !== null && fv >= 5 && !tells.some(function (x) { return x.k === "fav" && x.state === "green"; })) return null;
-    return { r: r, side: r.side, line: l.line, price: l.price, chance: l.chance, same: l.same, hr: hr, ev: l.chance * decimalOf(l.price) - 1 };
+    return { r: r, side: r.side, line: l.line, price: l.price, chance: l.chance, hon: l.hon, same: l.same, hr: hr, ev: l.chance * decimalOf(l.price) - 1 };
   }
   function propsT3Make(app, legs, spec) {
-    var f = 1, dec = 1, ch = 1, games = {}, war = false;
-    for (var i = 0; i < legs.length; i++) {
-      dec *= decimalOf(legs[i].price); ch *= legs[i].chance; games[legs[i].r.game] = 1;
-      for (var j = i + 1; j < legs.length; j++) {
-        if (legs[i].r.game === legs[j].r.game) {   // two legs of one game: joined at the replays' tie where the game's file carries it (28 Nov 2026)
-          var tie = propsWarTie(legs[i].r, legs[j].r), jn = tie === null ? null : propsWarBoth(legs[i].chance, legs[j].chance, tie, legs[i].side === legs[j].side);
-          if (jn !== null) { f *= jn / (legs[i].chance * legs[j].chance); war = true; }
+    var dec = 1, games = {};
+    legs.forEach(function (l) { dec *= decimalOf(l.price); games[l.r.game] = 1; });
+    var join = function (cOf) {   // the chance every leg lands, from each leg's own: the product, two legs of one game joined at the replays' tie, capped at the least likely leg
+      var f = 1, ch = 1, war = false;
+      for (var i = 0; i < legs.length; i++) {
+        ch *= cOf(legs[i]);
+        for (var j = i + 1; j < legs.length; j++) {
+          if (legs[i].r.game === legs[j].r.game) {   // two legs of one game: joined at the replays' tie where the game's file carries it (28 Nov 2026)
+            var tie = propsWarTie(legs[i].r, legs[j].r), jn = tie === null ? null : propsWarBoth(cOf(legs[i]), cOf(legs[j]), tie, legs[i].side === legs[j].side);
+            if (jn !== null) { f *= jn / (cOf(legs[i]) * cOf(legs[j])); war = true; }
+          }
+          if (legs[i].r.team === legs[j].r.team && legs[i].r.game === legs[j].r.game && legs[i].side === "OVER" && legs[j].side === "OVER") f *= PROPS_PAIR_FACTOR.same_club_overs;
         }
-        if (legs[i].r.team === legs[j].r.team && legs[i].r.game === legs[j].r.game && legs[i].side === "OVER" && legs[j].side === "OVER") f *= PROPS_PAIR_FACTOR.same_club_overs;
       }
-    }
-    var chance = Math.min.apply(null, legs.map(function (l) { return l.chance; }).concat([ch * f]));
+      return { f: f, war: war, chance: Math.min.apply(null, legs.map(cOf).concat([ch * f])) };
+    };
+    /* the legs at the apps' own number from 29 Nov 2026 (PROPS_HONEST_FROM): what the ticket says. The sheet's own chances still choose
+       and rank the tickets (sch, sev), as the lists were tested, and are shown beside it */
+    var gd = legs[0].r.gdate || "", hon = propsHonestOn(gd) && legs.every(function (l) { return l.hon !== null && l.hon !== undefined && isFinite(+l.hon); });
+    var S = join(function (l) { return l.chance; }), H = hon ? join(function (l) { return +l.hon; }) : S;
     /* the id is the app and the three legs whatever their order, so a ticket taken before a reload is the same ticket after it */
-    return { id: "t3|" + (legs[0].r.gdate || "") + "|" + app + "|" + legs.map(function (l) { return l.r.pid + ":" + l.r.mk; }).sort().join("|"), app: app, gdate: legs[0].r.gdate || "", legs: legs, f: f, war: war, chance: chance, dec: dec,
-             price: americanOf(dec), need: 1 / dec, ev: chance * dec - 1, games: Object.keys(games).length, spec: spec || null };
+    return { id: "t3|" + gd + "|" + app + "|" + legs.map(function (l) { return l.r.pid + ":" + l.r.mk; }).sort().join("|"), app: app, gdate: gd, legs: legs, f: H.f, war: H.war, chance: H.chance, dec: dec,
+             price: americanOf(dec), need: 1 / dec, ev: H.chance * dec - 1, games: Object.keys(games).length, spec: spec || null, hon: hon, sheet: hon ? S.chance : null, sch: S.chance, sev: S.chance * dec - 1 };
   }
   function propsTreblesLive(dateISO, rowsIn, mode, k) {
     k = k === 3 ? 3 : 2;
@@ -1117,11 +1201,11 @@
         var t = propsT3Make(app, legs);
         if (byCh) {   // each leg on its own game, then the most likely to land together, then the most expected value
           if (t.games < k) return;
-          if (!best || t.chance > best.chance + 1e-12 || (Math.abs(t.chance - best.chance) <= 1e-12 && t.ev > best.ev + 1e-12)) best = t;
+          if (!best || t.sch > best.sch + 1e-12 || (Math.abs(t.sch - best.sch) <= 1e-12 && t.sev > best.sev + 1e-12)) best = t;
           return;
         }
         if (k === 2 && t.games < 2) return;   // two legs sit on two games: a same-game two is priced the app's own way and has the pairs' section
-        if (!best || t.games > best.games || (t.games === best.games && t.ev > best.ev + 1e-12)) best = t;   // separate games before a shared one, then the most expected value
+        if (!best || t.games > best.games || (t.games === best.games && t.sev > best.sev + 1e-12)) best = t;   // separate games before a shared one, then the most expected value by the sheet
       };
       PROPS_APPS.forEach(function (app) {
         var c = pools[app].filter(function (l) { return !usedMan[l.r.pid]; });
@@ -1188,13 +1272,13 @@
   /* a ticket kept on the rows: the spec sits on its first leg's row (`t3`), with the app, the three legs' keys and what each read
      at the app (line, price, chance, side), so it rides through a backup, a reload of the props file and the trim, and is graded
      on the app's own lines and the side it was listed on */
-  function propsT3Spec(t, mode) { return { id: t.id, app: t.app, m: mode, ks: t.legs.map(function (l) { return propKey(l.r); }), at: t.legs.map(function (l) { return [l.line, l.price, Math.round(l.chance * 10000) / 10000, l.side]; }) }; }
+  function propsT3Spec(t, mode) { return { id: t.id, app: t.app, m: mode, ks: t.legs.map(function (l) { return propKey(l.r); }), at: t.legs.map(function (l) { var x = [l.line, l.price, Math.round(l.chance * 10000) / 10000, l.side]; if (t.hon) x.push(Math.round(+l.hon * 1e6) / 1e6); return x; }) }; }   // the apps' own number sits fifth on a leg where the ticket was priced by it (29 Nov 2026), to six places so the kept ticket reads to the tenth as the card did
   function propsT3FromSpec(spec, byKey) {
     var legs = [];
     for (var i = 0; i < spec.ks.length; i++) {
       var r = byKey[spec.ks[i]], a = spec.at[i]; if (!r || !a) return null;
       var side = a[3] || r.side;
-      legs.push({ r: r, side: side, line: +a[0], price: +a[1], chance: +a[2], same: Math.abs(+a[0] - +r.line) < 1e-9, hr: propLastGames(r).length ? propHitRate(r, +a[0], side) : null });
+      legs.push({ r: r, side: side, line: +a[0], price: +a[1], chance: +a[2], hon: a[4] !== undefined && a[4] !== null && isFinite(+a[4]) ? +a[4] : null, same: Math.abs(+a[0] - +r.line) < 1e-9, hr: propLastGames(r).length ? propHitRate(r, +a[0], side) : null });
     }
     return legs.length === 2 || legs.length === 3 ? propsT3Make(spec.app, legs, spec) : null;
   }
@@ -1295,16 +1379,17 @@
     }).join("") + '</span>';
   }
   function propsT3Card(t, i, asTaking) {
-    var res = propsT3Res(t), on = propsT3Taken(t), ok = t.chance >= t.need, units = res ? propsT3Units(t, res) : null;
+    var res = propsT3Res(t), on = propsT3Taken(t), ok = propsAgreed(t), units = res ? propsT3Units(t, res) : null;
     var legLine = function (l, k) {
       var r = l.r, lr = propsT3LegRes(t, k), tl = (r.parts && r.parts.length && l.side === r.side) ? propsLeverTally(r) : null, hr = l.hr;
       var tells = l.side === r.side ? propTells(r).filter(function (x) { return x.state === "green"; }) : [];
       return '<div class="leg' + (lr ? ' ' + lr : '') + '" data-prop="' + r.id + '" title="Open his panel">' +
         '<div class="l1"><span class="lno">' + (k + 1) + '</span><span class="lwho"><b class="lname">' + esc(r.name) + '</b> <span class="chip ' + (l.side === "OVER" ? 'over' : 'under') + '">' + esc(l.side) + ' ' + esc(String(l.line)) + ' <i>' + esc(PROPS_LABEL[r.mk] || r.mk) + '</i></span></span>' +
-          '<span class="lpr">' + sgn(l.price, 0) + ' · ' + (l.chance * 100).toFixed(1) + '%</span></div>' +
+          '<span class="lpr"' + (t.hon ? ' title="' + (propsLegCh(t, l) * 100).toFixed(1) + '% by the apps\' own prices at this line with the vig out; the sheet reads it ' + (l.chance * 100).toFixed(1) + '%"' : '') + '>' + sgn(l.price, 0) + ' · ' + (propsLegCh(t, l) * 100).toFixed(1) + '%</span></div>' +
         (hr ? '<div class="l2">' + propsT3Pips(l) + '<span class="lhr">last 5: <b>' + hr.h5 + ' of ' + hr.n5 + '</b> · last 10: <b>' + hr.h10 + ' of ' + hr.n10 + '</b></span></div>' : '') +
         '<div class="l3">' + esc((r.team || "") + (r.athome ? " v " : " @ ") + (r.opp || "")) + (hr && hr.avg5 !== null ? ' · averaging ' + hr.avg5.toFixed(1) + ' his last five' : '') + (tl && tl.n ? ' · <span class="llev" title="' + esc(tl.words) + '">levers ' + tl.text + '</span>' : '') +
           (l.same ? '' : ' · ' + esc(String(l.line)) + (t.spec ? ' on the ticket' : ' at this app') + ', the card\'s ' + esc(String(r.line))) +
+          (t.hon ? ' · the sheet ' + (l.chance * 100).toFixed(1) + '%' : '') +
           tells.map(function (x) { return ' <span class="tell green" title="' + esc(x.words) + '">' + esc(x.label) + '</span>'; }).join("") +
           (lr ? ' <span class="chip ' + lr + '">' + esc(lr.toUpperCase()) + (r.actual !== null && r.actual !== undefined ? ' · ' + esc(String(r.actual)) : '') + '</span>' : '') + '</div></div>';
     };
@@ -1321,8 +1406,10 @@
         '<div class="t3pay" title="what a unit wins: the product of the ' + wL + ' legs\' prices at this app"><b>' + sgn(t.price, 0) + '</b><span>' + t.dec.toFixed(2) + '×</span></div></div>' + tabs +
       '<div class="n2 legs">' + t.legs.map(legLine).join("") + '</div>' +
       '<div class="t3foot"><div class="t3stats"><div><span>' + (nL === 2 ? 'both land' : 'all three land') + '</span><b>' + (t.chance * 100).toFixed(1) + '%</b></div><div><span>needs</span><b>' + (t.need * 100).toFixed(1) + '%</b></div>' +
-        '<div><span>edge</span><b class="' + (ok ? 'pos' : 'neg') + '">' + sgn((t.chance - t.need) * 100, 1) + '</b></div>' +
+        (t.hon ? '<div title="what the price keeps of a unit staked, on average: one less the chance by the apps\' own prices times what the ticket pays"><span>the price takes</span><b' + (propsTakeOf(t) > 0.005 ? ' class="neg">' + (propsTakeOf(t) * 100).toFixed(0) + '%' : '>nothing') + '</b></div>'
+               : '<div><span>edge</span><b class="' + (ok ? 'pos' : 'neg') + '">' + sgn((t.chance - t.need) * 100, 1) + '</b></div>') +
         (res ? '<div><span>result</span><b class="' + (units > 0 ? 'pos' : units < 0 ? 'neg' : '') + '">' + sgn(units, 2) + 'u</b></div>' : '<div><span>a unit wins</span><b>' + (t.dec - 1).toFixed(2) + 'u</b></div>') + '</div>' +
+      (t.hon ? '<div class="n4 t3hon">' + (nL === 2 ? 'Both' : 'All three') + ' land ' + (t.chance * 100).toFixed(1) + '% by the apps\' own prices, each leg the middle of the apps that post its line with the vig out' + (t.sheet !== null && t.sheet !== undefined ? '; the sheet, which chose the legs, reads ' + (t.sheet * 100).toFixed(1) + '%' : '') + '. A watch, not a measured edge.</div>' : '') +
       (t.games < nL ? '<div class="n4">Two legs share a game: the app prices same-game legs its own way, usually a little under the product shown' + (t.war ? '; here they are joined at the tie between the two lines in the war machine\'s replays (×' + t.f.toFixed(2) + ' of the product)' : t.f < 1 ? '; two overs on one club carry the measured ×' + PROPS_PAIR_FACTOR.same_club_overs.toFixed(2) : '') + '.</div>' : '') +
       '<div class="n6">' + propsT3TakeBtn(t) + ' <button type="button" class="takebtn copy" data-t3copy="' + esc(t.id) + '" title="Copy this ticket as text, to key it into the app">Copy ticket</button></div></div></div>';
   }
@@ -1337,39 +1424,50 @@
   function propsPairDetailHtml(t) {
     var a = t.legs[0], b = t.legs[1], res = propsPairRes(t), ok = t.chance >= t.need, leg = propsPairLeg, pc = function (v) { return (v * 100).toFixed(1) + "%"; };
     var tile = function (k, v, s, cls) { return '<div class="pd-tile' + (cls ? ' ' + cls : '') + '"><div class="k">' + esc(k) + '</div><div class="v">' + v + '</div>' + (s ? '<div class="s">' + s + '</div>' : '') + '</div>'; };
-    var h = '<div class="pd-band">Same-game pair · ' + (ok ? 'the price agrees' : 'the price asks more') + '</div>';
+    var h = '<div class="pd-band">Same-game pair · ' + esc(propsTakeWords(t)) + '</div>';
     h += '<h3>' + leg(a) + ' <span class="amp">+</span> ' + leg(b) + '</h3>';
-    h += '<div class="pd-pick">both land ' + pc(t.chance) + ' · pays ' + sgn(t.price, 0) + ' (' + t.dec.toFixed(2) + '×) needs ' + pc(t.need) + (res ? ' <span class="chip ' + res + '">' + esc(res.toUpperCase()) + '</span>' : '') + '</div>';
+    h += '<div class="pd-pick">both land ' + pc(t.chance) + (t.hon ? ' by the apps\' own prices, fair at ' + sgn(propsFairOf(t), 0) : '') + ' · pays ' + sgn(t.price, 0) + ' (' + t.dec.toFixed(2) + '×) needs ' + pc(t.need) + (res ? ' <span class="chip ' + res + '">' + esc(res.toUpperCase()) + '</span>' : '') + '</div>';
     var la = t.at ? t.at[0] : { line: +a.line, price: +a.price, chance: a.chance, same: true }, lb = t.at ? t.at[1] : { line: +b.line, price: +b.price, chance: b.chance, same: true }, appW = propsPairAppWords(t);
     h += '<div class="pd-sub">' + esc(t.game) + ' · ' + esc(gameDate(a.gdate)) + ' · ' + esc(propsPairKindWords(t.kind)) + (t.tie !== null && t.tie !== undefined ? ', joined at the replays\' tie: ×' + t.f.toFixed(2) + ' of the product' : ', measured ×' + t.f.toFixed(2)) + ' · ' + (t.app ? 'both ' + appW : t.split ? appW + ': ' + esc(a.book || "the book") + (b.book && b.book !== a.book ? ' and ' + esc(b.book) : '') : esc(a.book || "the book") + (b.book && b.book !== a.book ? ' and ' + esc(b.book) : '')) + '</div>';
     if ((propsPairTakeBtn(t, true) || "").length) h += '<div class="pd-take">' + propsPairTakeBtn(t, true) + '</div>';
     if (t.kept) h += '<p class="note pd-took">' + propsPairMarkedWords(t) + ' The ticket above is the one you marked, graded on its own lines; each leg\'s panel reads as the card stands now.</p>';
+    var ca = propsLegCh(t, la), cb = propsLegCh(t, lb), napps = function (r, l) { var n = 0, bk = r.books || {}; Object.keys(bk).forEach(function (k) { var v = bk[k]; if (v && v[0] !== null && v[0] !== undefined && isFinite(+v[0]) && Math.abs(+v[0] - l.line) < 1e-9 && v[1] !== null && v[2] !== null && isFinite(+v[1]) && isFinite(+v[2])) n++; }); return n; };
+    var byApps = function (r, l) { var n = napps(r, l); return n >= 2 ? "the middle of the " + n + " apps on that line" : n === 1 ? "the one app on that line" : "the carded book's prices"; };
     h += '<div class="pd-tiles">' +
-      tile("Both land", pc(t.chance), t.tie !== null && t.tie !== undefined ? "the two chances joined at the tie between the two lines in the replays (" + propsWarSgn(t.tie) + "): × " + t.f.toFixed(2) + " of the product" : "the two chances multiplied, × " + t.f.toFixed(2) + " measured, capped at the lesser leg") +
+      tile("Both land", pc(t.chance), (t.hon ? "by the apps' own prices, " : "") + (t.tie !== null && t.tie !== undefined ? "the two chances joined at the tie between the two lines in the replays (" + propsWarSgn(t.tie) + "): × " + t.f.toFixed(2) + " of the product" : "the two chances multiplied, × " + t.f.toFixed(2) + " measured, capped at the lesser leg")) +
       tile("Parlay price", sgn(t.price, 0), t.dec.toFixed(2) + "× the stake · needs " + pc(t.need)) +
-      tile("Edge", sgn((t.chance - t.need) * 100, 1), "points of chance over the parlay price", ok ? "good" : "bad") +
-      tile("Leg 1", pc(la.chance), leg(a) + " at " + sgn(la.price, 0) + (la.same ? "" : " (" + esc(String(la.line)) + " there)") + " · " + esc(a.band)) +
-      tile("Leg 2", pc(lb.chance), leg(b) + " at " + sgn(lb.price, 0) + (lb.same ? "" : " (" + esc(String(lb.line)) + " there)") + " · " + esc(b.band)) +
+      (t.hon ? (propsTakeOf(t) > 0.005 ? tile("The price takes", (propsTakeOf(t) * 100).toFixed(0) + "%", "of a unit staked, on average: one less " + pc(t.chance) + " × " + t.dec.toFixed(2) + " · fair at " + sgn(propsFairOf(t), 0), "bad")
+                                        : tile("Fair at", sgn(propsFairOf(t), 0), "the price at which nothing is taken, by the apps' own numbers. The two prices multiplied are longer, but " + propsPairAppPrice(t.kind) + ": its own price decides")) +
+               (t.sheet !== null && t.sheet !== undefined ? tile("By the sheet", pc(t.sheet), "the same two legs at the sheet's own chances: it chose them; the apps' number prices them") : "")
+             : tile("Edge", sgn((t.chance - t.need) * 100, 1), "points of chance over the parlay price", ok ? "good" : "bad")) +
+      tile("Leg 1", pc(ca), leg(a) + " at " + sgn(la.price, 0) + (la.same ? "" : " (" + esc(String(la.line)) + " there)") + (t.hon ? " · the sheet " + pc(la.chance) : "") + " · " + esc(a.band)) +
+      tile("Leg 2", pc(cb), leg(b) + " at " + sgn(lb.price, 0) + (lb.same ? "" : " (" + esc(String(lb.line)) + " there)") + (t.hon ? " · the sheet " + pc(lb.chance) : "") + " · " + esc(b.band)) +
       '</div>';
-    var raw = la.chance * lb.chance * t.f, capped = t.chance < raw - 1e-9;
-    h += '<h4>How the chance is made</h4><p class="pd-base">' + leg(a) + ' lands <b>' + pc(la.chance) + '</b> by the sheet and ' + leg(b) + ' <b>' + pc(lb.chance) + '</b>, each the blended chance on its own panel. ' +
+    var raw = ca * cb * t.f, capped = t.chance < raw - 1e-9;
+    h += '<h4>How the chance is made</h4><p class="pd-base">' +
+         (t.hon ? leg(a) + ' lands <b>' + pc(ca) + '</b> by the apps\' own prices (' + byApps(a, la) + ', each with the vig out; the sheet reads it ' + pc(la.chance) + ') and ' + leg(b) + ' <b>' + pc(cb) + '</b> (' + byApps(b, lb) + '; the sheet ' + pc(lb.chance) + '). ' +
+                  'From 29 Nov 2026 a ticket is priced at the apps\' number: on 30 graded nights a side landed as often as its own prices say with the vig out (every pick the apps made 60% or better: 62.5% said, 62.5% landed), where the sheet\'s chance on the pairs\' legs said 64.2% and 60.1% landed. The sheet still chooses the legs. '
+                : leg(a) + ' lands <b>' + pc(la.chance) + '</b> by the sheet and ' + leg(b) + ' <b>' + pc(lb.chance) + '</b>, each the blended chance on its own panel. ') +
          (t.tie !== null && t.tie !== undefined
-           ? 'The war machine replayed this game man by man and ' + esc(propsWarTieWords(a, b, t.tie)) + '. Joined at that tie (two bells tied there and cut at the two legs\' own chances: with no tie the product, with a full one the lesser leg) the two give <b>' + pc(t.chance) + '</b>, where the plain product is ' + pc(la.chance * lb.chance) +
+           ? 'The war machine replayed this game man by man and ' + esc(propsWarTieWords(a, b, t.tie)) + '. Joined at that tie (two bells tied there and cut at the two legs\' own chances: with no tie the product, with a full one the lesser leg) the two give <b>' + pc(t.chance) + '</b>, where the plain product is ' + pc(ca * cb) +
              (t.kind === "same_club_overs" ? ' (two overs on one club keep their measured ×' + PROPS_PAIR_FACTOR.same_club_overs.toFixed(2) + ' on top: the overs\' own lean, no tie)' : '') +
              '. Measured on 30 graded nights: of what the tie moves a pair off the product, the share that showed up in the results was 1.02 for two lines on one man, 0.93 for teammates and 1.22 for men of the two clubs (within the noise of 1 each), and the old fixed factor put one man\'s two lines at 37.2% where 32.1% landed'
-           : propsPairMeasured(t.kind) + ': ' + pc(la.chance) + ' × ' + pc(lb.chance) + ' × ' + t.f.toFixed(2) + ' = <b>' + pc(raw) + '</b>' + (capped ? ', capped at the lesser leg\'s ' + pc(t.chance) : '')) +
+           : propsPairMeasured(t.kind) + ': ' + pc(ca) + ' × ' + pc(cb) + ' × ' + t.f.toFixed(2) + ' = <b>' + pc(raw) + '</b>' + (capped ? ', capped at the lesser leg\'s ' + pc(t.chance) : '')) +
          '. The ticket pays the two prices multiplied, ' + decimalOf(la.price).toFixed(2) + ' × ' + decimalOf(lb.price).toFixed(2) + ' = ' + t.dec.toFixed(2) + '×, ' + sgn(t.price, 0) + ', which needs ' + pc(t.need) + ': ' +
-         (ok ? 'the price agrees by ' + ((t.chance - t.need) * 100).toFixed(1) + ' points' : 'the price asks ' + ((t.need - t.chance) * 100).toFixed(1) + ' points more than the sheet gives') +
+         (t.hon ? (propsTakeOf(t) > 0.005 ? 'the price asks ' + ((t.need - t.chance) * 100).toFixed(1) + ' points more than the apps\' own numbers give, so it takes ' + (propsTakeOf(t) * 100).toFixed(0) + '% of a unit staked on average: a watch, not a measured edge. By the apps\' own numbers the pair is fair at ' + sgn(propsFairOf(t), 0) + ', and ' + propsPairAppPrice(t.kind)
+                                             : 'by the two prices multiplied nothing is taken, but that is not the price the app pays: ' + propsPairAppPrice(t.kind) + '. By the apps\' own numbers the pair is fair at <b>' + sgn(propsFairOf(t), 0) + '</b>: at a shorter quote the app keeps the difference, and a price longer than the apps\' number was no bet on singles either (2,138 prices that beat the other apps\' number: 49.3% landed where 49.9% was asked). A watch, not a measured edge')
+                : (ok ? 'the price agrees by ' + ((t.chance - t.need) * 100).toFixed(1) + ' points' : 'the price asks ' + ((t.need - t.chance) * 100).toFixed(1) + ' points more than the sheet gives')) +
          '. A pushed leg drops out of the ticket as the books do it; a lost leg loses it.' +
          (t.app ? ' Both legs are read at ' + esc(bookName(t.app)) + (la.same && lb.same ? ', at the carded lines' : ', the chance re-read at its line where it differs from the carded one') + ', so the ticket goes into one app as it reads here.' : t.split ? ' No single app posts both legs, so this ticket is the carded legs, one app each.' : '') + '</p>';
     /* the same ticket at each of the four apps (5 Nov 2026): both legs at that app's line and price, the chosen one marked */
     if ((a.gdate || "") >= PROPS_PAIR_APP_FROM) {
       var legAt = function (l) { return l ? esc(String(l.line)) + ' ' + sgn(l.price, 0) : '<span class="dim">—</span>'; };
-      h += '<h4>The ticket at each app <span class="dim">· both legs in one app; the best edge is the one above</span></h4><table class="form pd-apps"><thead><tr><th>App</th><th>Leg 1</th><th>Leg 2</th><th>Both land</th><th>Pays</th><th>Needs</th><th>Edge</th></tr></thead><tbody>' +
+      h += '<h4>The ticket at each app <span class="dim">· both legs in one app; ' + (t.hon ? 'the app whose two prices multiplied ask least against the apps\' own numbers is the one above, and its own same-game quote is what it pays' : 'the best edge is the one above') + '</span></h4><table class="form pd-apps"><thead><tr><th>App</th><th>Leg 1</th><th>Leg 2</th><th>Both land</th><th>Pays</th><th>Needs</th><th>' + (t.hon ? 'Lands less needs' : 'Edge') + '</th></tr></thead><tbody>' +
         PROPS_APPS.map(function (app) {
           var x = propsPairTicketAt(a, b, app), ch = app === t.app;
           if (!x) return '<tr><td>' + esc(bookName(app)) + '</td><td>' + legAt(propLegAt(a, app)) + '</td><td>' + legAt(propLegAt(b, app)) + '</td><td colspan="4" class="dim">does not post both legs</td></tr>';
-          return '<tr' + (ch ? ' class="carded"' : '') + '><td>' + esc(bookName(app)) + (ch ? ' <span class="tag">chosen</span>' : '') + '</td><td>' + legAt(x.at[0]) + '</td><td>' + legAt(x.at[1]) + '</td><td>' + pc(x.chance) + '</td><td>' + sgn(x.price, 0) + '</td><td>' + pc(x.need) + '</td><td class="' + (x.chance >= x.need ? 'pos' : 'neg') + '">' + sgn((x.chance - x.need) * 100, 1) + '</td></tr>';
+          var hv = t.hon && propsPairHeavy(x);
+          return '<tr' + (ch ? ' class="carded"' : '') + '><td>' + esc(bookName(app)) + (ch ? ' <span class="tag">chosen</span>' : hv ? ' <span class="tag" title="a side priced ' + PROPS_T3_HEAVY + ' or shorter landed 2 to 3 points under its own prices on 9,144 quotes, -10% a bet: an app where a leg is so priced is chosen only when every app is">a leg at ' + PROPS_T3_HEAVY + ' or shorter</span>' : '') + '</td><td>' + legAt(x.at[0]) + '</td><td>' + legAt(x.at[1]) + '</td><td>' + pc(x.chance) + '</td><td>' + sgn(x.price, 0) + '</td><td>' + pc(x.need) + '</td><td class="' + (x.chance >= x.need ? (t.hon ? '' : 'pos') : 'neg') + '">' + sgn((x.chance - x.need) * 100, 1) + '</td></tr>';   // no green on a ticket priced at the apps' own numbers: the two prices multiplied are not what an app pays on two legs of one game
         }).join('') + '</tbody></table>';
     }
     [a, b].forEach(function (r, i) {
@@ -1731,7 +1829,9 @@
       if (res === "win") { s.w++; s.units += propsPairUnits(t, res); } else { s.l++; s.units -= 1; }
     }; };
     var byPairWar = mk();   // the same-game pairs joined at the replays' tie (28 Nov 2026): scored, so the tile measures them
-    Object.keys(pairDates).forEach(function (d) { propsPairs(d, props).forEach(function (t) { pairSink(byPair)(t); if (t.tie !== null && t.tie !== undefined) pairSink(byPairWar)(t); }); pairTakesOn(d).forEach(pairSink(byPairTake)); });
+    var byPairHon = mk();   // the same-game pairs priced at the apps' own number (29 Nov 2026): a watch list, and this is its test
+    var byPairHonMan = mk();   // one man's two markets among them: an app pays those well under the two prices multiplied, so their units flatter them
+    Object.keys(pairDates).forEach(function (d) { propsPairs(d, props).forEach(function (t) { pairSink(byPair)(t); if (t.tie !== null && t.tie !== undefined) pairSink(byPairWar)(t); if (t.hon) { pairSink(byPairHon)(t); if (propsPairOneMan(t.kind)) pairSink(byPairHonMan)(t); } }); pairTakesOn(d).forEach(pairSink(byPairTake)); });
     /* the replays' chance beside the bell curve's on every graded prop that carries it (28 Nov 2026; shown, not scored): each one's
        Brier, and where the two sit on opposite sides of even money, the replays' side */
     var byWar = { n: 0, bw: 0, bc: 0, w: 0, l: 0 };
@@ -1803,11 +1903,13 @@
     /* the three-leg tickets (11 Nov 2026): the list frozen when each date was graded, and the ones marked as taken */
     var byT3 = { 2: mk(), 3: mk() }, byT3Take = { 2: mk(), 3: mk() }, byT3C = { 2: mk(), 3: mk() };   // byT3C: the best-chance list kept at grading (12 Nov 2026)
     var byT3Cap = { 2: mk(), 3: mk() }, byT3CCap = { 2: mk(), 3: mk() };   // the lists kept from the day a leg priced -200 or shorter was left out (15 Nov 2026)
+    var byT3Hon = { 2: mk(), 3: mk() };   // the tickets kept from the night they were priced at the apps' own number (29 Nov 2026), either list, a ticket once
     propsT3Stored().forEach(function (t) {
       var res3 = propsT3Res(t); if (!res3 || res3 === "void") return;
       var capped = (t.gdate || "") >= PROPS_T3_HEAVY_FROM;
       [t.spec.listed ? byT3[t.legs.length] : null, t.spec.take ? byT3Take[t.legs.length] : null, t.spec.c ? byT3C[t.legs.length] : null,
-       capped && t.spec.listed ? byT3Cap[t.legs.length] : null, capped && t.spec.c ? byT3CCap[t.legs.length] : null].forEach(function (s) {
+       capped && t.spec.listed ? byT3Cap[t.legs.length] : null, capped && t.spec.c ? byT3CCap[t.legs.length] : null,
+       t.hon && (t.spec.listed || t.spec.c) ? byT3Hon[t.legs.length] : null].forEach(function (s) {
         if (!s) return;
         if (res3 === "push") { s.p++; return; }
         s.n++; s.says += t.chance;
@@ -1877,6 +1979,8 @@
     });
     if (byTake.n || byTake.p) h2 += tile("Taken: the props you marked", byTake, []);
     if (byPair.n || byPair.p) h2 += tile("Same-game pairs, at the parlay price", byPair, []);
+    if (byPairHon.n || byPairHon.p) h2 += tile("Same-game pairs at the apps' own numbers, from 29 Nov 2026 (a watch list)", byPairHon, ["each leg at the middle of the apps that post its line with the vig out, no leg priced " + PROPS_T3_HEAVY + " or shorter, the sheet choosing the legs; to 28 Nov the pairs as listed went " + PROPS_WATCH.pairs + ". Says against does on this tile is the test"].concat(byPairHonMan.n ? ["one man's two markets among them " + byPairHonMan.w + "-" + byPairHonMan.l + ", " + sgn(byPairHonMan.units, 2) + "u of the units: an app pays those well under the two prices multiplied, so their units flatter them"] : []));
+    [2, 3].forEach(function (k) { if (byT3Hon[k].n || byT3Hon[k].p) h2 += tile(propsT3Word(k, true) + "-leg tickets at the apps' own numbers, from 29 Nov 2026 (a watch list)", byT3Hon[k], ["either list kept at grading, each ticket said at the apps' own numbers; to 28 Nov the kept tickets went " + PROPS_WATCH.tickets]); });
     if (byPairWar.n || byPairWar.p) h2 += tile("Same-game pairs joined at the war machine's tie (scored)", byPairWar, ["the pairs in games whose file carries the replays, at the parlay price: the two legs joined at how their lines moved together across the replays" + (byPairWar.n ? ", " + (100 * byPairWar.says / byPairWar.n).toFixed(1) + "% said on average and " + (100 * byPairWar.w / byPairWar.n).toFixed(1) + "% landed" : "") +
       " · measured on 30 graded nights before it scored: the tie's move off the plain product showed up in the results at 1.02 of its size for two lines on one man, 0.93 for teammates, 1.22 for men of the two clubs"]);
     if (byWar.n) h2 += '<div><p class="k">' + esc("The war machine: the replays' chance beside the bell curve's (shown, not scored)") + '</p><p class="v">' + byWar.n + ' prop' + (byWar.n === 1 ? '' : 's') + '</p><p class="s sides">' +
@@ -2283,7 +2387,7 @@
     var plusNone = plusMode && !plusPicks.length && rows.length ? '<div class="pk-divider plusd">' + (nBetCards ? '' : (tellMode ? 'No BET among these. ' : 'No BET on this date. ')) + propsPlusWords() + '</div><div class="empty plusnone">No pick with an edge on this date pays even money or better' + (nBetCards ? ' outside the BETs above' : '') + '.</div>' : '';
     t3List = t3List.map(function (t) { var a = t3View[propsT3Base(t)], alt = a && a !== t.app ? propsT3At(t, a) : null; if (alt) alt.primary = t; return alt || t; });   // the same three at the app chosen on the card
     var t3Spec0 = t3Mode && t3List.length ? (t3List[0].primary || t3List[0]).spec : null, t3Kept = !!(t3Spec0 && (t3Mode === "t3c" ? t3Spec0.c : t3Spec0.listed)), t3Graded = rows.some(function (r) { return !!r.result; });
-    var t3Html = !t3Mode ? '' : '<div class="pk-divider t3d">' + (nBetCards ? '' : (tellMode ? 'No BET among these. ' : 'No BET on this date. ')) +
+    var t3Html = !t3Mode ? '' : '<div class="pk-divider t3d">' + (nBetCards ? '' : (tellMode ? 'No BET among these. ' : 'No BET on this date. ')) + (propsHonestOn(date) ? '<b class="watchw">' + esc(propsWatchWords("tickets")) + '</b> ' : '') +
       (t3Mode === "t3c"
         ? '<b>' + propsT3Word(propsLegs, true) + '-leg tickets by best chance below, to test</b>, in the LEANs\' place: the ' + propsT3Word(propsLegs) + ' picks likeliest to land together at one app, each on its own game. A leg is a pick with an edge on its card and at the app\'s own line and price that the sheet gives ' + Math.round(PROPS_T3C.chance * 100) + '% or more there; an over in a game with a spread of ' + PROPS_T3C.lop + ' or more is left out, an over on a man whose minutes swing, and from 15 Nov 2026 any leg priced ' + PROPS_T3_HEAVY + ' or shorter and any over priced ' + PROPS_COIN.lo + ' to ' + PROPS_COIN.hi + '. A card is one app throughout; where the same ' + propsT3Word(propsLegs) + ' also pass at another app, a tab on the card shows the ticket there. ' + propsT3CMeasured(propsLegs)
         : '<b>' + propsT3Word(propsLegs, true) + '-leg tickets below, to test</b>, in the LEANs\' place: ' + propsT3Word(propsLegs) + ' men at one app' + (propsLegs === 2 ? ' on two games' : '') + ', each a pick with an edge whose last five games went his way four times or more and his last ten at least half, more levers toward the pick than against, no red chip and, from 15 Nov 2026, no leg priced ' + PROPS_T3_HEAVY + ' or shorter and no over priced ' + PROPS_COIN.lo + ' to ' + PROPS_COIN.hi + (t3Mode === "t3o" ? ', the overs only' : t3Mode === "t3u" ? ', the unders only' : '') + '. A card is one app throughout; where the same ' + propsT3Word(propsLegs) + ' also pass at another app, a tab on the card shows the ticket there. ' + propsT3Measured(propsLegs)) +
@@ -2295,7 +2399,7 @@
     var heldNote = propsHeldNote(rows), heldHtml = heldNote ? '<div class="pk-note heldn">' + esc(heldNote) + '</div>' : '';   // the picks left off the lists, said whatever the list shows (15 Nov 2026)
     $("propsBest").innerHTML = (picks.length || ((t3Mode || plusMode) && rows.length)) ? (betsNote ? '<div class="pk-note">' + esc(betsNote) + '</div>' : '') + heldHtml + (plusMode ? picks : picks.slice(0, 12)).map(function (r, i) {
       var tl = propsLeverTally(r), isBet = r.band === "BET", div = '';
-      if (!isBet && !leanDivider) { leanDivider = true; div = '<div class="pk-divider' + (plusMode ? ' plusd' : '') + '">' + (i === 0 ? (tellMode ? 'No BET among these. ' : 'No BET on this date. ') : '') + (plusMode ? propsPlusWords() : 'LEANs below: information, not a measured edge (the band says 55% and does 52% over 1,300 graded picks)' + (i === 0 ? '.' : '; the BETs above are the bets.')) + '</div>'; }
+      if (!isBet && !leanDivider) { leanDivider = true; div = '<div class="pk-divider' + (plusMode ? ' plusd' : '') + '">' + (i === 0 ? (tellMode ? 'No BET among these. ' : 'No BET on this date. ') : '') + (plusMode ? propsPlusWords() : (propsHonestOn(date) ? esc(propsWatchWords("leans")) : 'LEANs below: information, not a measured edge (the band says 55% and does 52% over 1,300 graded picks)') + (i === 0 ? '.' : '; the BETs above are the bets.')) + '</div>'; }
       var clv = propClv(r);
       return div + '<div class="pk' + (isBet ? ' scored bet' : ' lean') + '" data-prop="' + r.id + '"><div class="n1">' + (isBet ? '<span class="betbadge">BET</span> ' : '') + '#' + (i + 1) + ' · ' + esc(r.band) + (isBet ? ' · ' + esc(PROPS_EDGE_TIER(+r.edge)) : '') + (tl.n ? ' <span class="tag' + (tl.all ? ' agree' : '') + '" title="' + esc(tl.words) + '">levers ' + tl.text + '</span>' : '') + '</div>' +
         '<div class="n2">' + esc(r.name) + ' ' + esc(r.side) + ' ' + r.line + ' ' + esc(PROPS_LABEL[r.mk] || r.mk) + '</div>' +
@@ -2345,7 +2449,8 @@
     if ($("propsPairs")) {
       var pairs = propsPairs(date, rows);
       pairsOrder = pairs.map(function (t) { return String(t.id); });   // the panel's Previous / Next walk the night's tickets
-      $("propsPairs").innerHTML = pairs.length ? pairs.map(function (t, i) { return propsPairCard(t, i); }).join("") : '<div class="empty">' + (rows.length ? 'No game on this date has two props at 52% or better.' : 'Load a props file and the pairs land here.') + '</div>';
+      $("propsPairs").innerHTML = pairs.length ? (propsHonestOn(date) ? '<div class="pk-note watchn">' + esc(propsWatchWords("pairs")) + '</div>' : '') + pairs.map(function (t, i) { return propsPairCard(t, i); }).join("")
+        : '<div class="empty">' + (rows.length ? (propsHonestOn(date) ? 'No game on this date has two props at 52% or better priced longer than ' + PROPS_T3_HEAVY + '.' : 'No game on this date has two props at 52% or better.') : 'Load a props file and the pairs land here.') + '</div>';
     }
     if ($("propsShown")) $("propsShown").textContent = rows.length ? (list.length === pool.length ? pool.length + " shown" : list.length + " of " + pool.length + " shown") + (propsTableView.sort !== "default" ? " · sorted by " + (PROPS_SORT_COLS.filter(function (c) { return c[0] === propsTableView.sort; })[0] || ["", propsTableView.sort])[1].toLowerCase() + (propsTableView.dir < 0 ? " ▾" : " ▴") : "") : "";
     var h = '<table class="form props"><thead><tr>' + PROPS_SORT_COLS.map(function (c) {

@@ -99,7 +99,7 @@
     var P = { v: 1, d: dateISO, at: new Date().toISOString(), take: [], h1: [], four: [], bets: [], likely: [], props: [], sim: [], pairs: [], t3: [] };
     if (typeof propsPairs === "function") propsPairs(dateISO).slice(0, 6).forEach(function (t) {
       var res = propsPairRes(t);
-      P.pairs.push(phoneRefs(keep, { g: t.game, p: t.legs.map(function (r) { return r.name + " " + r.side + " " + r.line + " " + (PROPS_LABEL[r.mk] || r.mk); }).join(" + "), c: phoneChance(t.chance), pr: t.price, ok: t.chance >= t.need ? 1 : undefined, r: res || undefined }, t.legs, 3));
+      P.pairs.push(phoneRefs(keep, { g: t.game, p: t.legs.map(function (r) { return r.name + " " + r.side + " " + r.line + " " + (PROPS_LABEL[r.mk] || r.mk); }).join(" + "), c: phoneChance(t.chance), pr: t.price, ok: propsAgreed(t) ? 1 : undefined, r: res || undefined }, t.legs, 3));   // a pair priced at the apps' own number never reads as agreed (29 Nov 2026): the card's own rule
     });
     var res = function (mk, row) { var r = gradeMarket(mk, row.finals); return r && r !== "invalid" ? r : undefined; };
     takesOn(dateISO).forEach(function (x) { P.take.push(phoneGameRef(keep, { k: "card", s: x.row.sport, g: x.row.matchup, p: x.mk.pick, m: x.mk.label || x.mk.key, c: phoneChance(x.mk.p), pr: x.mk.price, r: res(x.mk, x.row) }, x.row, 0)); });

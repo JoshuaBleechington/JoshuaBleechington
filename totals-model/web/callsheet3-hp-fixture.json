@@ -1,0 +1,1592 @@
+{
+ "note": "tools_hp_fixture.py: the apps' own numbers (29 Nov 2026). Do not edit by hand.",
+ "g1": [
+  {
+   "pid": "A0",
+   "name": "Star One",
+   "team": "AAA",
+   "opp": "HHH",
+   "home": false,
+   "pos": "G",
+   "mk": "pts",
+   "line": 24.5,
+   "op": -115,
+   "up": -105,
+   "book": "fanatics",
+   "books": {
+    "fanatics": [
+     24.5,
+     -115,
+     -105
+    ],
+    "draftkings": [
+     24.5,
+     -110,
+     -110
+    ],
+    "fanduel": [
+     25.5,
+     -150,
+     120
+    ],
+    "betmgm": [
+     24.5,
+     -118,
+     -102
+    ],
+    "pinnacle": [
+     24.5,
+     -112,
+     -104
+    ]
+   },
+   "proj": 26.0,
+   "sd": 7.5,
+   "pm": 0.65,
+   "pb": 0.5108,
+   "p": 0.6,
+   "push": 0,
+   "side": "OVER",
+   "chance": 0.6,
+   "price": -115,
+   "need": 0.5349,
+   "edge": 0.0651,
+   "band": "LEAN",
+   "mins": 34.0,
+   "rate36": 20.0,
+   "base": 24.5,
+   "med": 26.0,
+   "usg": 24,
+   "sdf": 1,
+   "why": [
+    "a reason"
+   ],
+   "starter": true,
+   "start_src": "RotoWire's expected five",
+   "log": [
+    [
+     "2026-10-20",
+     "OPP",
+     0,
+     32,
+     26.5,
+     [
+      "won by 3"
+     ]
+    ],
+    [
+     "2026-10-21",
+     "OPP",
+     1,
+     32,
+     22.5,
+     [
+      "won by 3"
+     ]
+    ],
+    [
+     "2026-10-22",
+     "OPP",
+     0,
+     32,
+     27.5,
+     [
+      "won by 3"
+     ]
+    ],
+    [
+     "2026-10-23",
+     "OPP",
+     1,
+     32,
+     23.5,
+     [
+      "won by 3"
+     ]
+    ],
+    [
+     "2026-10-24",
+     "OPP",
+     0,
+     32,
+     25.5,
+     [
+      "won by 3"
+     ]
+    ],
+    [
+     "2026-10-25",
+     "OPP",
+     1,
+     32,
+     26.5,
+     [
+      "won by 3"
+     ]
+    ],
+    [
+     "2026-10-26",
+     "OPP",
+     0,
+     32,
+     28.5,
+     [
+      "won by 3"
+     ]
+    ],
+    [
+     "2026-10-27",
+     "OPP",
+     1,
+     32,
+     21.5,
+     [
+      "won by 3"
+     ]
+    ],
+    [
+     "2026-10-28",
+     "OPP",
+     0,
+     32,
+     25.5,
+     [
+      "won by 3"
+     ]
+    ],
+    [
+     "2026-10-29",
+     "OPP",
+     1,
+     32,
+     26.5,
+     [
+      "won by 3"
+     ]
+    ]
+   ],
+   "parts": [
+    {
+     "k": "pace",
+     "t": "Pace",
+     "eff": 0.4,
+     "i": 0
+    },
+    {
+     "k": "dvp",
+     "t": "Defence v position",
+     "eff": 0.6,
+     "i": 0
+    }
+   ]
+  },
+  {
+   "pid": "A1",
+   "name": "Mate Two",
+   "team": "AAA",
+   "opp": "HHH",
+   "home": false,
+   "pos": "G",
+   "mk": "reb",
+   "line": 6.5,
+   "op": 100,
+   "up": -130,
+   "book": "fanatics",
+   "books": {
+    "fanatics": [
+     6.5,
+     100,
+     -130
+    ],
+    "draftkings": [
+     6.5,
+     -105,
+     -125
+    ],
+    "fanduel": [
+     6.5,
+     105,
+     -135
+    ],
+    "betmgm": [
+     6.5,
+     -102,
+     -128
+    ]
+   },
+   "proj": 5.0,
+   "sd": 2.5,
+   "pm": 0.33,
+   "pb": 0.4694,
+   "p": 0.38,
+   "push": 0,
+   "side": "UNDER",
+   "chance": 0.62,
+   "price": -130,
+   "need": 0.5652,
+   "edge": 0.0548,
+   "band": "LEAN",
+   "mins": 34.0,
+   "rate36": 20.0,
+   "base": 6.5,
+   "med": 5.0,
+   "usg": 24,
+   "sdf": 1,
+   "why": [
+    "a reason"
+   ],
+   "starter": true,
+   "start_src": "RotoWire's expected five",
+   "log": []
+  },
+  {
+   "pid": "H0",
+   "name": "Foe Three",
+   "team": "HHH",
+   "opp": "AAA",
+   "home": true,
+   "pos": "G",
+   "mk": "ast",
+   "line": 5.5,
+   "op": -140,
+   "up": 110,
+   "book": "fanatics",
+   "books": {
+    "fanatics": [
+     5.5,
+     -140,
+     110
+    ],
+    "draftkings": [
+     5.5,
+     -135,
+     105
+    ],
+    "fanduel": [
+     5.5,
+     -150,
+     120
+    ],
+    "betmgm": [
+     5.5,
+     -210,
+     165
+    ]
+   },
+   "proj": 7.0,
+   "sd": 2.5,
+   "pm": 0.66,
+   "pb": 0.5506,
+   "p": 0.61,
+   "push": 0,
+   "side": "OVER",
+   "chance": 0.61,
+   "price": -140,
+   "need": 0.5833,
+   "edge": 0.0267,
+   "band": "LEAN",
+   "mins": 34.0,
+   "rate36": 20.0,
+   "base": 5.5,
+   "med": 7.0,
+   "usg": 24,
+   "sdf": 1,
+   "why": [
+    "a reason"
+   ],
+   "starter": true,
+   "start_src": "RotoWire's expected five",
+   "log": []
+  },
+  {
+   "pid": "A4",
+   "name": "Big Four",
+   "team": "AAA",
+   "opp": "HHH",
+   "home": false,
+   "pos": "G",
+   "mk": "reb",
+   "line": 9.5,
+   "op": -230,
+   "up": 180,
+   "book": "fanatics",
+   "books": {
+    "fanatics": [
+     9.5,
+     -230,
+     180
+    ],
+    "draftkings": [
+     9.5,
+     -220,
+     170
+    ],
+    "fanduel": [
+     9.5,
+     -240,
+     185
+    ],
+    "betmgm": [
+     9.5,
+     -225,
+     175
+    ]
+   },
+   "proj": 11.0,
+   "sd": 2.5,
+   "pm": 0.75,
+   "pb": 0.6612,
+   "p": 0.7,
+   "push": 0,
+   "side": "OVER",
+   "chance": 0.7,
+   "price": -230,
+   "need": 0.697,
+   "edge": 0.003,
+   "band": "LEAN",
+   "mins": 34.0,
+   "rate36": 20.0,
+   "base": 9.5,
+   "med": 11.0,
+   "usg": 24,
+   "sdf": 1,
+   "why": [
+    "a reason"
+   ],
+   "starter": true,
+   "start_src": "RotoWire's expected five",
+   "log": []
+  },
+  {
+   "pid": "A2",
+   "name": "Fifth Man",
+   "team": "AAA",
+   "opp": "HHH",
+   "home": false,
+   "pos": "G",
+   "mk": "pts",
+   "line": 14.5,
+   "op": -112,
+   "up": -108,
+   "book": "fanatics",
+   "books": {
+    "fanatics": [
+     14.5,
+     -112,
+     -108
+    ],
+    "draftkings": [
+     14.5,
+     -115,
+     -105
+    ],
+    "fanduel": [
+     14.5,
+     -120,
+     100
+    ],
+    "betmgm": [
+     14.5,
+     135,
+     -165
+    ]
+   },
+   "proj": 16.0,
+   "sd": 7.5,
+   "pm": 0.63,
+   "pb": 0.5043,
+   "p": 0.58,
+   "push": 0,
+   "side": "OVER",
+   "chance": 0.58,
+   "price": -112,
+   "need": 0.5283,
+   "edge": 0.0517,
+   "band": "LEAN",
+   "mins": 34.0,
+   "rate36": 20.0,
+   "base": 14.5,
+   "med": 16.0,
+   "usg": 24,
+   "sdf": 1,
+   "why": [
+    "a reason"
+   ],
+   "starter": true,
+   "start_src": "RotoWire's expected five",
+   "log": []
+  }
+ ],
+ "g2": [
+  {
+   "pid": "F1",
+   "name": "Far Man",
+   "team": "CHI",
+   "opp": "MIL",
+   "home": false,
+   "pos": "G",
+   "mk": "pts",
+   "line": 14.5,
+   "op": -105,
+   "up": -115,
+   "book": "fanatics",
+   "books": {
+    "fanatics": [
+     14.5,
+     -105,
+     -115
+    ]
+   },
+   "proj": 13.0,
+   "sd": 7.5,
+   "pm": 0.35,
+   "pb": 0.4892,
+   "p": 0.4,
+   "push": 0,
+   "side": "UNDER",
+   "chance": 0.6,
+   "price": -115,
+   "need": 0.5349,
+   "edge": 0.0651,
+   "band": "LEAN",
+   "mins": 34.0,
+   "rate36": 20.0,
+   "base": 14.5,
+   "med": 13.0,
+   "usg": 24,
+   "sdf": 1,
+   "why": [
+    "a reason"
+   ],
+   "starter": true,
+   "start_src": "RotoWire's expected five",
+   "log": [
+    [
+     "2026-10-20",
+     "OPP",
+     0,
+     32,
+     12.5,
+     [
+      "won by 3"
+     ]
+    ],
+    [
+     "2026-10-21",
+     "OPP",
+     1,
+     32,
+     16.5,
+     [
+      "won by 3"
+     ]
+    ],
+    [
+     "2026-10-22",
+     "OPP",
+     0,
+     32,
+     11.5,
+     [
+      "won by 3"
+     ]
+    ],
+    [
+     "2026-10-23",
+     "OPP",
+     1,
+     32,
+     15.5,
+     [
+      "won by 3"
+     ]
+    ],
+    [
+     "2026-10-24",
+     "OPP",
+     0,
+     32,
+     13.5,
+     [
+      "won by 3"
+     ]
+    ],
+    [
+     "2026-10-25",
+     "OPP",
+     1,
+     32,
+     12.5,
+     [
+      "won by 3"
+     ]
+    ],
+    [
+     "2026-10-26",
+     "OPP",
+     0,
+     32,
+     10.5,
+     [
+      "won by 3"
+     ]
+    ],
+    [
+     "2026-10-27",
+     "OPP",
+     1,
+     32,
+     17.5,
+     [
+      "won by 3"
+     ]
+    ],
+    [
+     "2026-10-28",
+     "OPP",
+     0,
+     32,
+     13.5,
+     [
+      "won by 3"
+     ]
+    ],
+    [
+     "2026-10-29",
+     "OPP",
+     1,
+     32,
+     12.5,
+     [
+      "won by 3"
+     ]
+    ]
+   ],
+   "parts": [
+    {
+     "k": "pace",
+     "t": "Pace",
+     "eff": -0.4,
+     "i": 0
+    },
+    {
+     "k": "dvp",
+     "t": "Defence v position",
+     "eff": -0.6,
+     "i": 0
+    }
+   ]
+  },
+  {
+   "pid": "F2",
+   "name": "Far Mate",
+   "team": "MIL",
+   "opp": "CHI",
+   "home": true,
+   "pos": "G",
+   "mk": "reb",
+   "line": 9.5,
+   "op": -112,
+   "up": -108,
+   "book": "fanatics",
+   "books": {
+    "fanatics": [
+     9.5,
+     -112,
+     -108
+    ],
+    "draftkings": [
+     9.5,
+     -115,
+     -105
+    ]
+   },
+   "proj": 11.0,
+   "sd": 2.5,
+   "pm": 0.6,
+   "pb": 0.5043,
+   "p": 0.55,
+   "push": 0,
+   "side": "OVER",
+   "chance": 0.55,
+   "price": -112,
+   "need": 0.5283,
+   "edge": 0.0217,
+   "band": "LEAN",
+   "mins": 34.0,
+   "rate36": 20.0,
+   "base": 9.5,
+   "med": 11.0,
+   "usg": 24,
+   "sdf": 1,
+   "why": [
+    "a reason"
+   ],
+   "starter": true,
+   "start_src": "RotoWire's expected five",
+   "log": []
+  },
+  {
+   "pid": "F2",
+   "name": "Far Mate",
+   "team": "MIL",
+   "opp": "CHI",
+   "home": true,
+   "pos": "G",
+   "mk": "pts",
+   "line": 11.5,
+   "op": -112,
+   "up": -108,
+   "book": "fanatics",
+   "books": {
+    "fanatics": [
+     11.5,
+     -112,
+     -108
+    ],
+    "draftkings": [
+     11.5,
+     -105,
+     -115
+    ]
+   },
+   "proj": 13.0,
+   "sd": 7.5,
+   "pm": 0.61,
+   "pb": 0.5043,
+   "p": 0.56,
+   "push": 0,
+   "side": "OVER",
+   "chance": 0.56,
+   "price": -112,
+   "need": 0.5283,
+   "edge": 0.0317,
+   "band": "LEAN",
+   "mins": 34.0,
+   "rate36": 20.0,
+   "base": 11.5,
+   "med": 13.0,
+   "usg": 24,
+   "sdf": 1,
+   "why": [
+    "a reason"
+   ],
+   "starter": true,
+   "start_src": "RotoWire's expected five",
+   "log": []
+  },
+  {
+   "pid": "F3",
+   "name": "Far Six",
+   "team": "MIL",
+   "opp": "CHI",
+   "home": true,
+   "pos": "G",
+   "mk": "tpm",
+   "line": 1.5,
+   "op": 120,
+   "up": -150,
+   "book": "espnbet",
+   "books": {
+    "espnbet": [
+     1.5,
+     120,
+     -150
+    ],
+    "fanatics": [
+     1.5,
+     165,
+     -205
+    ],
+    "draftkings": [
+     1.5,
+     170,
+     -210
+    ],
+    "fanduel": [
+     1.5,
+     160,
+     -200
+    ],
+    "betmgm": [
+     1.5,
+     165,
+     -205
+    ]
+   },
+   "proj": 0.0,
+   "sd": 2.5,
+   "pm": 0.32,
+   "pb": 0.431,
+   "p": 0.37,
+   "push": 0,
+   "side": "UNDER",
+   "chance": 0.63,
+   "price": -150,
+   "need": 0.6,
+   "edge": 0.03,
+   "band": "LEAN",
+   "mins": 34.0,
+   "rate36": 20.0,
+   "base": 1.5,
+   "med": 0.0,
+   "usg": 24,
+   "sdf": 1,
+   "why": [
+    "a reason"
+   ],
+   "starter": true,
+   "start_src": "RotoWire's expected five",
+   "log": []
+  }
+ ],
+ "g3": [
+  {
+   "pid": "L1",
+   "name": "Lone Man",
+   "team": "SAC",
+   "opp": "PHX",
+   "home": false,
+   "pos": "G",
+   "mk": "reb",
+   "line": 8.5,
+   "op": 100,
+   "up": -130,
+   "book": "draftkings",
+   "books": {
+    "draftkings": [
+     8.5,
+     100,
+     -130
+    ]
+   },
+   "proj": 7.0,
+   "sd": 2.5,
+   "pm": 0.36,
+   "pb": 0.4694,
+   "p": 0.41,
+   "push": 0,
+   "side": "UNDER",
+   "chance": 0.59,
+   "price": -130,
+   "need": 0.5652,
+   "edge": 0.0248,
+   "band": "LEAN",
+   "mins": 34.0,
+   "rate36": 20.0,
+   "base": 8.5,
+   "med": 7.0,
+   "usg": 24,
+   "sdf": 1,
+   "why": [
+    "a reason"
+   ],
+   "starter": true,
+   "start_src": "RotoWire's expected five",
+   "log": []
+  }
+ ],
+ "box": {
+  "g1": {
+   "A0": [
+    "Star One",
+    34.0,
+    30,
+    0,
+    0,
+    0
+   ],
+   "A1": [
+    "Mate Two",
+    34.0,
+    0,
+    4,
+    0,
+    0
+   ],
+   "H0": [
+    "Foe Three",
+    34.0,
+    0,
+    0,
+    3,
+    0
+   ],
+   "A4": [
+    "Big Four",
+    34.0,
+    0,
+    12,
+    0,
+    0
+   ],
+   "A2": [
+    "Fifth Man",
+    34.0,
+    20,
+    0,
+    0,
+    0
+   ]
+  },
+  "g2": {
+   "F1": [
+    "Far Man",
+    32.0,
+    12,
+    0,
+    0,
+    0
+   ],
+   "F2": [
+    "Far Mate",
+    32.0,
+    14,
+    11,
+    0,
+    0
+   ],
+   "F3": [
+    "Far Six",
+    32.0,
+    0,
+    0,
+    0,
+    3
+   ]
+  },
+  "g3": {
+   "L1": [
+    "Lone Man",
+    30.0,
+    0,
+    6,
+    0,
+    0
+   ]
+  }
+ },
+ "honest": {
+  "pairs": [
+   {
+    "a": "A1|reb",
+    "b": "H0|ast",
+    "names": [
+     "Mate Two",
+     "Foe Three"
+    ],
+    "game": "Aways @ Homes",
+    "app": "draftkings",
+    "kind": "cross",
+    "chance": 0.2958581423854862,
+    "dec": 3.1333333333333333,
+    "need": 0.3191489361702128,
+    "price": 213,
+    "legs": [
+     0.5285411770181276,
+     0.5597636574970941
+    ],
+    "sheetLegs": [
+     0.62,
+     0.61
+    ],
+    "prices": [
+     -125,
+     -135
+    ],
+    "sheet": 0.3782,
+    "heavy": false,
+    "take": 0.07297782052547663,
+    "words": "the price takes 7%",
+    "fair": 238,
+    "res": "loss",
+    "units": -1.0
+   },
+   {
+    "a": "F2|pts",
+    "b": "F2|reb",
+    "names": [
+     "Far Mate",
+     "Far Mate"
+    ],
+    "game": "Bulls @ Bucks",
+    "app": "draftkings",
+    "kind": "same_man",
+    "chance": 0.28996125134299444,
+    "dec": 3.6501035196687366,
+    "need": 0.27396483267158256,
+    "price": 265,
+    "legs": [
+     0.49674775894181,
+     0.5075819951281588
+    ],
+    "sheetLegs": [
+     0.56,
+     0.55
+    ],
+    "prices": [
+     -105,
+     -115
+    ],
+    "sheet": 0.3542,
+    "heavy": false,
+    "take": -0.058388584094615226,
+    "words": "the app's own price decides",
+    "fair": 245,
+    "res": "win",
+    "units": 2.6501035196687366
+   },
+   {
+    "a": "H0|ast",
+    "b": "A0|pts",
+    "names": [
+     "Foe Three",
+     "Star One"
+    ],
+    "game": "Aways @ Homes",
+    "app": "draftkings",
+    "kind": "cross",
+    "chance": 0.2854077360532999,
+    "dec": 3.323232323232323,
+    "need": 0.3009118541033435,
+    "price": 232,
+    "legs": [
+     0.5597636574970941,
+     0.5098718579363676
+    ],
+    "sheetLegs": [
+     0.61,
+     0.6
+    ],
+    "prices": [
+     -135,
+     -110
+    ],
+    "sheet": 0.366,
+    "heavy": false,
+    "take": 0.05152378624711451,
+    "words": "the price takes 5%",
+    "fair": 250,
+    "res": "loss",
+    "units": -1.0
+   },
+   {
+    "a": "H0|ast",
+    "b": "A2|pts",
+    "names": [
+     "Foe Three",
+     "Fifth Man"
+    ],
+    "game": "Aways @ Homes",
+    "app": "draftkings",
+    "kind": "cross",
+    "chance": 0.2841259540726104,
+    "dec": 3.254428341384863,
+    "need": 0.30727362691736765,
+    "price": 225,
+    "legs": [
+     0.5597636574970941,
+     0.5075819951281588
+    ],
+    "sheetLegs": [
+     0.61,
+     0.58
+    ],
+    "prices": [
+     -135,
+     -115
+    ],
+    "sheet": 0.35379999999999995,
+    "heavy": false,
+    "take": 0.07533244254308291,
+    "words": "the price takes 8%",
+    "fair": 252,
+    "res": "loss",
+    "units": -1.0
+   },
+   {
+    "a": "A1|reb",
+    "b": "A0|pts",
+    "names": [
+     "Mate Two",
+     "Star One"
+    ],
+    "game": "Aways @ Homes",
+    "app": "draftkings",
+    "kind": "cross",
+    "chance": 0.2694882719221073,
+    "dec": 3.4363636363636365,
+    "need": 0.291005291005291,
+    "price": 244,
+    "legs": [
+     0.5285411770181276,
+     0.5098718579363676
+    ],
+    "sheetLegs": [
+     0.62,
+     0.6
+    ],
+    "prices": [
+     -125,
+     -110
+    ],
+    "sheet": 0.372,
+    "heavy": false,
+    "take": 0.07394030194039491,
+    "words": "the price takes 7%",
+    "fair": 271,
+    "res": "win",
+    "units": 2.4363636363636365
+   },
+   {
+    "a": "A1|reb",
+    "b": "A2|pts",
+    "names": [
+     "Mate Two",
+     "Fifth Man"
+    ],
+    "game": "Aways @ Homes",
+    "app": "betmgm",
+    "kind": "cross",
+    "chance": 0.2682779851382466,
+    "dec": 4.1859375000000005,
+    "need": 0.2388951101157148,
+    "price": 319,
+    "legs": [
+     0.5285411770181276,
+     0.5075819951281588
+    ],
+    "sheetLegs": [
+     0.62,
+     0.58
+    ],
+    "prices": [
+     -128,
+     135
+    ],
+    "sheet": 0.3596,
+    "heavy": false,
+    "take": -0.12299487841462908,
+    "words": "the app's own price decides",
+    "fair": 273,
+    "res": "win",
+    "units": 3.1859375000000005
+   },
+   {
+    "a": "F1|pts",
+    "b": "F2|reb",
+    "names": [
+     "Far Man",
+     "Far Mate"
+    ],
+    "game": "Bulls @ Bucks",
+    "app": "fanatics",
+    "kind": "cross",
+    "chance": 0.259290260783236,
+    "dec": 3.5388198757763973,
+    "need": 0.28258007898200965,
+    "price": 254,
+    "legs": [
+     0.5108342361863488,
+     0.5075819951281588
+    ],
+    "sheetLegs": [
+     0.6,
+     0.55
+    ],
+    "prices": [
+     -115,
+     -112
+    ],
+    "sheet": 0.33,
+    "heavy": false,
+    "take": 0.08241847154503901,
+    "words": "the price takes 8%",
+    "fair": 286,
+    "res": "win",
+    "units": 2.5388198757763973
+   },
+   {
+    "a": "F1|pts",
+    "b": "F2|pts",
+    "names": [
+     "Far Man",
+     "Far Mate"
+    ],
+    "game": "Bulls @ Bucks",
+    "app": "fanatics",
+    "kind": "cross",
+    "chance": 0.25375576201632005,
+    "dec": 3.5388198757763973,
+    "need": 0.28258007898200965,
+    "price": 254,
+    "legs": [
+     0.5108342361863488,
+     0.49674775894181
+    ],
+    "sheetLegs": [
+     0.6,
+     0.56
+    ],
+    "prices": [
+     -115,
+     -112
+    ],
+    "sheet": 0.336,
+    "heavy": false,
+    "take": 0.10200406578386123,
+    "words": "the price takes 10%",
+    "fair": 294,
+    "res": "win",
+    "units": 2.5388198757763973
+   }
+  ],
+  "middle": {
+   "A0|pts": 0.5098718579363676,
+   "A1|reb": 0.5285411770181276,
+   "H0|ast": 0.5597636574970941,
+   "A4|reb": 0.658410052082625,
+   "A2|pts": 0.5075819951281588,
+   "F1|pts": 0.5108342361863488,
+   "F2|reb": 0.5075819951281588,
+   "F2|pts": 0.49674775894181,
+   "F3|tpm": 0.6404361921603301,
+   "L1|reb": 0.5306122448979592
+  },
+  "t3": {
+   "names": [
+    "Star One",
+    "Far Man"
+   ],
+   "app": "fanatics",
+   "chance": 0.26046000110183887,
+   "sheet": 0.36,
+   "legs": [
+    0.5098718579363676,
+    0.5108342361863488
+   ],
+   "sheetLegs": [
+    0.6,
+    0.6
+   ],
+   "prices": [
+    -115,
+    -115
+   ],
+   "dec": 3.4952741020793945,
+   "need": 0.28610059491617096,
+   "price": 250,
+   "take": 0.08962090352117202,
+   "res": "win",
+   "units": 2.4952741020793945
+  },
+  "t3c": {
+   "names": [
+    "Mate Two",
+    "Far Man"
+   ],
+   "app": "fanatics",
+   "chance": 0.269996928455089,
+   "sheet": 0.372,
+   "legs": [
+    0.5285411770181276,
+    0.5108342361863488
+   ],
+   "sheetLegs": [
+    0.62,
+    0.6
+   ],
+   "prices": [
+    -130,
+    -115
+   ],
+   "dec": 3.3076923076923075,
+   "need": 0.3023255813953489,
+   "price": 231,
+   "take": 0.10693323664855181,
+   "res": "win",
+   "units": 2.3076923076923075
+  },
+  "record": {
+   "w": 5,
+   "l": 3,
+   "says": 0.2757706704642876,
+   "units": 10.350044407585168,
+   "man": {
+    "w": 1,
+    "l": 0,
+    "says": 0.28996125134299444,
+    "units": 2.6501035196687366
+   }
+  },
+  "t3cOther": {
+   "names": [
+    "Mate Two",
+    "Lone Man"
+   ],
+   "app": "draftkings",
+   "chance": 0.28045042045859836,
+   "sheet": 0.36579999999999996,
+   "legs": [
+    0.5285411770181276,
+    0.5306122448979592
+   ],
+   "sheetLegs": [
+    0.62,
+    0.59
+   ],
+   "prices": [
+    -125,
+    -130
+   ],
+   "dec": 3.1846153846153844,
+   "need": 0.3140096618357488,
+   "price": 218,
+   "take": 0.10687327638569455,
+   "res": "win",
+   "units": 2.1846153846153844
+  }
+ },
+ "old": {
+  "pairs": [
+   {
+    "a": "A4|reb",
+    "b": "A1|reb",
+    "names": [
+     "Big Four",
+     "Mate Two"
+    ],
+    "game": "Aways @ Homes",
+    "app": "draftkings",
+    "kind": "cross",
+    "chance": 0.434,
+    "dec": 2.618181818181818,
+    "need": 0.3819444444444444,
+    "price": 162,
+    "legs": [
+     0.7,
+     0.62
+    ],
+    "sheetLegs": [
+     0.7,
+     0.62
+    ],
+    "prices": [
+     -220,
+     -125
+    ],
+    "sheet": 0.434,
+    "heavy": true,
+    "take": -0.13629090909090902,
+    "words": "the price agrees",
+    "fair": 130,
+    "res": "win",
+    "units": 1.6181818181818182
+   },
+   {
+    "a": "A4|reb",
+    "b": "H0|ast",
+    "names": [
+     "Big Four",
+     "Foe Three"
+    ],
+    "game": "Aways @ Homes",
+    "app": "draftkings",
+    "kind": "cross",
+    "chance": 0.427,
+    "dec": 2.531986531986532,
+    "need": 0.3949468085106383,
+    "price": 153,
+    "legs": [
+     0.7,
+     0.61
+    ],
+    "sheetLegs": [
+     0.7,
+     0.61
+    ],
+    "prices": [
+     -220,
+     -135
+    ],
+    "sheet": 0.427,
+    "heavy": true,
+    "take": -0.08115824915824921,
+    "words": "the price agrees",
+    "fair": 134,
+    "res": "loss",
+    "units": -1.0
+   },
+   {
+    "a": "A4|reb",
+    "b": "A0|pts",
+    "names": [
+     "Big Four",
+     "Star One"
+    ],
+    "game": "Aways @ Homes",
+    "app": "draftkings",
+    "kind": "same_club_overs",
+    "chance": 0.39899999999999997,
+    "dec": 2.7768595041322315,
+    "need": 0.3601190476190476,
+    "price": 178,
+    "legs": [
+     0.7,
+     0.6
+    ],
+    "sheetLegs": [
+     0.7,
+     0.6
+    ],
+    "prices": [
+     -220,
+     -110
+    ],
+    "sheet": 0.39899999999999997,
+    "heavy": true,
+    "take": -0.10796694214876035,
+    "words": "the price agrees",
+    "fair": 151,
+    "res": "win",
+    "units": 1.7768595041322315
+   },
+   {
+    "a": "A1|reb",
+    "b": "H0|ast",
+    "names": [
+     "Mate Two",
+     "Foe Three"
+    ],
+    "game": "Aways @ Homes",
+    "app": "draftkings",
+    "kind": "cross",
+    "chance": 0.3782,
+    "dec": 3.1333333333333333,
+    "need": 0.3191489361702128,
+    "price": 213,
+    "legs": [
+     0.62,
+     0.61
+    ],
+    "sheetLegs": [
+     0.62,
+     0.61
+    ],
+    "prices": [
+     -125,
+     -135
+    ],
+    "sheet": 0.3782,
+    "heavy": false,
+    "take": -0.18502666666666667,
+    "words": "the price agrees",
+    "fair": 164,
+    "res": "loss",
+    "units": -1.0
+   },
+   {
+    "a": "F3|tpm",
+    "b": "F1|pts",
+    "names": [
+     "Far Six",
+     "Far Man"
+    ],
+    "game": "Bulls @ Bucks",
+    "app": "fanatics",
+    "kind": "cross",
+    "chance": 0.378,
+    "dec": 2.781548250265111,
+    "need": 0.35951200914982845,
+    "price": 178,
+    "legs": [
+     0.63,
+     0.6
+    ],
+    "sheetLegs": [
+     0.63,
+     0.6
+    ],
+    "prices": [
+     -205,
+     -115
+    ],
+    "sheet": 0.378,
+    "heavy": true,
+    "take": -0.051425238600212086,
+    "words": "the price agrees",
+    "fair": 165,
+    "res": "loss",
+    "units": -1.0
+   },
+   {
+    "a": "A1|reb",
+    "b": "A0|pts",
+    "names": [
+     "Mate Two",
+     "Star One"
+    ],
+    "game": "Aways @ Homes",
+    "app": "draftkings",
+    "kind": "cross",
+    "chance": 0.372,
+    "dec": 3.4363636363636365,
+    "need": 0.291005291005291,
+    "price": 244,
+    "legs": [
+     0.62,
+     0.6
+    ],
+    "sheetLegs": [
+     0.62,
+     0.6
+    ],
+    "prices": [
+     -125,
+     -110
+    ],
+    "sheet": 0.372,
+    "heavy": false,
+    "take": -0.27832727272727276,
+    "words": "the price agrees",
+    "fair": 169,
+    "res": "win",
+    "units": 2.4363636363636365
+   },
+   {
+    "a": "H0|ast",
+    "b": "A0|pts",
+    "names": [
+     "Foe Three",
+     "Star One"
+    ],
+    "game": "Aways @ Homes",
+    "app": "draftkings",
+    "kind": "cross",
+    "chance": 0.366,
+    "dec": 3.323232323232323,
+    "need": 0.3009118541033435,
+    "price": 232,
+    "legs": [
+     0.61,
+     0.6
+    ],
+    "sheetLegs": [
+     0.61,
+     0.6
+    ],
+    "prices": [
+     -135,
+     -110
+    ],
+    "sheet": 0.366,
+    "heavy": false,
+    "take": -0.21630303030303022,
+    "words": "the price agrees",
+    "fair": 173,
+    "res": "loss",
+    "units": -1.0
+   },
+   {
+    "a": "F2|pts",
+    "b": "F2|reb",
+    "names": [
+     "Far Mate",
+     "Far Mate"
+    ],
+    "game": "Bulls @ Bucks",
+    "app": "draftkings",
+    "kind": "same_man",
+    "chance": 0.3542,
+    "dec": 3.6501035196687366,
+    "need": 0.27396483267158256,
+    "price": 265,
+    "legs": [
+     0.56,
+     0.55
+    ],
+    "sheetLegs": [
+     0.56,
+     0.55
+    ],
+    "prices": [
+     -105,
+     -115
+    ],
+    "sheet": 0.3542,
+    "heavy": false,
+    "take": -0.2928666666666666,
+    "words": "the price agrees",
+    "fair": 182,
+    "res": "win",
+    "units": 2.6501035196687366
+   }
+  ],
+  "t3": {
+   "names": [
+    "Star One",
+    "Far Man"
+   ],
+   "app": "fanatics",
+   "chance": 0.36,
+   "sheet": 0.36,
+   "legs": [
+    0.6,
+    0.6
+   ],
+   "sheetLegs": [
+    0.6,
+    0.6
+   ],
+   "prices": [
+    -115,
+    -115
+   ],
+   "dec": 3.4952741020793945,
+   "need": 0.28610059491617096,
+   "price": 250,
+   "take": -0.258298676748582,
+   "res": "win",
+   "units": 2.4952741020793945
+  },
+  "t3c": {
+   "names": [
+    "Mate Two",
+    "Far Man"
+   ],
+   "app": "fanatics",
+   "chance": 0.372,
+   "sheet": 0.372,
+   "legs": [
+    0.62,
+    0.6
+   ],
+   "sheetLegs": [
+    0.62,
+    0.6
+   ],
+   "prices": [
+    -130,
+    -115
+   ],
+   "dec": 3.3076923076923075,
+   "need": 0.3023255813953489,
+   "price": 231,
+   "take": -0.23046153846153827,
+   "res": "win",
+   "units": 2.3076923076923075
+  },
+  "record": {
+   "w": 4,
+   "l": 4,
+   "says": 0.38855,
+   "units": 4.481508478346423,
+   "man": {
+    "w": 1,
+    "l": 0,
+    "says": 0.3542,
+    "units": 2.6501035196687366
+   }
+  }
+ }
+}

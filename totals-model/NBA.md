@@ -765,6 +765,12 @@ The page's same-game pairs carry those as factors on the product (0.95
 two overs on one club, 1.0 two players, 1.15 one man's two markets, 1.5
 his points with his threes), capped at the lesser leg, and are graded on
 their own tile from the first night.
+From 29 Nov 2026 each leg of a pair or a ticket is priced at the apps'
+own number, the middle of every app that posts its line with the vig
+out, the sheet still choosing the legs, and the lists are headed as a
+watch list (CALLSHEET3.md, "The apps' own numbers": the sheet's chance on
+the pairs' legs said 64.2% where 60.1% landed, and one man's two markets
+are the one kind an app prices well under the two prices multiplied).
 
 **Usage at home and on the road (26 Oct 2026).** The user: "does the
 simulation also account for usage on the road vs home?" The simulation has

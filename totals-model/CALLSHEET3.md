@@ -9125,3 +9125,92 @@ flatter them.
 - Not built: the favourite's shrink (section 1); any rule that bets a
   longer price (section 2); a change to which legs the sheet chooses
   (section 4).
+
+## The night of 29 Nov, and the singles against the apps' own number: 30 Nov 2026
+
+The 30 Nov backup (the page and `slate.py` unchanged; lab scripts in the
+session's scratchpad: `night_page6.js`, `espn_finals_xcheck.py`,
+`night35_verify.py`, `singles_apps.py`, `singles_plus.py`,
+`out_lever_check.py`).
+
+### 1. The night
+
+- Ten games, the finals and the halves the same as ESPN's board on all
+  ten; none went to overtime.
+- The call as given, one a game: 7-3 (the best number 3-2, the sheet's
+  own read 3-0, the likelier winner 1-1). The season: 179-115-1, +1.6
+  units.
+- The favourites went 5-5. The upset watch carded six dogs, all watched
+  and none scored (no favourite was off an overtime game, and none is on
+  30 Nov): 3-3, the three short dogs 2-1.
+- The props: the one BET won, the LEANs 10-7 (+0.7 units). The five the
+  user marked, priced -143 to -200: 3-2, -0.27 units.
+
+### 2. The first night at the apps' own numbers
+
+- The same-game pairs: 3-5 where the apps' numbers said 37.8% (-0.57
+  units at the two prices multiplied; one man's two markets 1-1). The
+  eight re-made from the backup's own rows apart from the page: 0
+  differ; no leg priced -200 or shorter; every leg among its game's four
+  likeliest by the sheet.
+- The first card of the night was one man's rebounds with his rebounds +
+  assists, joined at the replays' tie at 1.57 of the product: 41.4% to
+  land, fair at +142, the two prices multiplied +247. The card said the
+  app's own price decides. It lost.
+- The tickets kept at grading: the last-five rule 3-0 (+4.42 units), the
+  best-chance rule 0-3; said 34.6% (two legs) and 19.7% (three). The
+  four whose legs all played re-make exactly.
+- The 38 earlier nights read as they did the day before; no page
+  errors.
+
+### 3. The singles against the apps' own number
+
+What section 1 of "The apps' own numbers" found for the pairs' legs,
+read on the picks themselves: every graded BET and LEAN on the 31 nights
+that keep every app's prices, 3,214 picks, the apps' own number being
+the middle of every app on the carded line with the vig out.
+
+- The sheet said 56.1%, the apps 51.2%, the carded price asked 54.5%,
+  and 52.5% landed: +1.3 on the apps' number (1.0 se by night), -3.6 on
+  the sheet's (2.6 se), **-3.6% a bet** (se 2.4). By the apps' number
+  the price takes 6.0% of a unit on the average pick.
+- What the sheet adds does not grow with what it claims: +0.8 on the
+  apps' number where the sheet sits under 2 points above it, +1.5 at 2
+  to 4, +1.3 at 4 to 6, +0.7 at 6 or more (747 picks: 58.4% said, 51.5%
+  landed).
+- By the carded price: -200 or shorter 35-31 where the price asked 68.4%
+  (-22.7% a bet, se 9.8); -199 to -150, 159-102 (-1.8%); -149 to -120,
+  622-523 (-2.7%); -119 to -100, 754-777 (-6.0%, se 3.0); even money or
+  longer 118-93 (+13.0%, se 6.2). Of those 211, 152 are from 28 Oct to 4
+  Nov, under the blend before the one that stands; from 5 Nov they are
+  32-27 (+9.5%, se 13.2), the page's own tile, and 13 picks from 14 Nov.
+  A list to test, as it is headed.
+- By stretch: 28 Oct to 4 Nov -4.2% a bet; 5 to 13 Nov +4.6% (+5.8 on
+  the apps' number, 3.5 se); 14 to 20 Nov -9.9%; 21 to 29 Nov -15.4%
+  (se 6.8). From 14 Nov the picks are 250-253 where the apps said 53.6%
+  and the price asked 56.8%: under the apps' number, as the pairs have
+  been since the same night.
+- The picks the user marked (112 on those nights): the sheet 60.7%, the
+  apps 53.8%, asked 57.1%, landed 56.2%. Last night's five: the price
+  took 1.3 to 7.8% on each by the apps' number.
+
+So the singles are where the pairs were: the apps' own number is the
+honest one, and a pick the sheet makes at a minus price has cost about
+what the vig is. **Measured, not built**: the apps' own number and what
+the price takes on a single's card, on the user's word.
+
+### 4. The "who is out" lever
+
+Its tile reads 31-46 on the picks it moved 2% or more, the worst live
+line on the props. Read on every graded row from 18 Nov, 7,403 of them:
+the projections it lifted 2% or more (1,271 rows) ran +0.9% under what
+the man did (0.3 se) and the over landed 48.4% where the model said
+49.6%. The lever is not the leak. The picks it left alone are 116-105
+where the sheet said 57.9%; the miss is the same everywhere.
+
+On the rows the lever did not touch (3,316) the man did 3.4% more than
+the projection (6.6 se by night) and the over landed 49.4% where the
+model said 48.1% and the book 49.6%. The model's over chance sits about
+a point low on these eleven nights; the book's own is level. On record,
+not acted on.
+

@@ -96,7 +96,7 @@
   function phoneChance(p) { return p === null || p === undefined ? undefined : Math.round(p * 1000) / 10; }
   function phonePayload(dateISO, keep) {
     keep = keep || {};
-    var P = { v: 1, d: dateISO, at: new Date().toISOString(), take: [], h1: [], four: [], bets: [], likely: [], props: [], sim: [], pairs: [], t3: [] };
+    var P = { v: 1, d: dateISO, at: new Date().toISOString(), take: [], h1: [], four: [], bets: [], likely: [], props: [], px: [], sim: [], pairs: [], t3: [] };
     if (typeof propsPairs === "function") propsPairs(dateISO).slice(0, 6).forEach(function (t) {
       var res = propsPairRes(t);
       P.pairs.push(phoneRefs(keep, { g: t.game, p: t.legs.map(function (r) { return r.name + " " + r.side + " " + r.line + " " + (PROPS_LABEL[r.mk] || r.mk); }).join(" + "), c: phoneChance(t.chance), pr: t.price, ok: propsAgreed(t) ? 1 : undefined, r: res || undefined }, t.legs, 3));   // a pair priced at the apps' own number never reads as agreed (29 Nov 2026): the card's own rule
@@ -104,7 +104,7 @@
     var res = function (mk, row) { var r = gradeMarket(mk, row.finals); return r && r !== "invalid" ? r : undefined; };
     takesOn(dateISO).forEach(function (x) { P.take.push(phoneGameRef(keep, { k: "card", s: x.row.sport, g: x.row.matchup, p: x.mk.pick, m: x.mk.label || x.mk.key, c: phoneChance(x.mk.p), pr: x.mk.price, r: res(x.mk, x.row) }, x.row, 0)); });
     simTakesOn(dateISO).forEach(function (x) { P.take.push(phoneGameRef(keep, { k: x.t.view === "call" ? "call" : x.t.view === "h1" ? "h1" : "sim", s: "NBA", g: x.row.matchup, p: x.t.pick, m: x.t.view === "h1" ? nbaH1TakeWords(x.t) : nbaSimTakeFrom(x.t), c: phoneChance(x.t.p), w: phoneChance(x.t.worth), b: x.t.band === "no call" || x.t.view === "h1" ? undefined : x.t.band, pr: x.t.price === null ? undefined : x.t.price, r: nbaSimTakeRes(x.t, x.row) || undefined }, x.row, 0)); });
-    propsTakenOn(dateISO).forEach(function (r) { P.take.push(phoneRefs(keep, { k: "prop", s: "NBA", g: r.game, p: r.name + " " + r.side + " " + r.line + " " + (PROPS_LABEL[r.mk] || r.mk), m: "prop", c: phoneChance(r.chance), pr: r.price, b: r.band, r: propTakeRes(r) || undefined }, [r._row || r], 0)); });   // the bet as it was marked; its panel is the prop as the card stands
+    propsTakenOn(dateISO).forEach(function (r) { P.take.push(phoneRefs(keep, { k: "prop", s: "NBA", g: r.game, p: r.name + " " + r.side + " " + r.line + " " + (PROPS_LABEL[r.mk] || r.mk) + (r.px ? " at " + bookName(r.book) : ""), m: r.px ? "a price that beat the sharp book" : "prop", c: phoneChance(r.chance), pr: r.price, b: r.band, r: propTakeRes(r) || undefined }, [r._row || r], 0)); });   // the bet as it was marked; its panel is the prop as the card stands
     if (typeof pairTakesOn === "function") pairTakesOn(dateISO).forEach(function (t) { P.take.push(phoneRefs(keep, { k: "pair", s: "NBA", g: t.game, p: t.legs.map(function (r) { return r.name + " " + r.side + " " + r.line + " " + (PROPS_LABEL[r.mk] || r.mk); }).join(" + "), m: "same-game pair at the parlay price", c: phoneChance(t.chance), pr: t.price, r: propsPairRes(t) || undefined }, t.legs.map(function (l) { return l._row || l; }), 0)); });
     if (typeof propsT3TakesOn === "function") propsT3TakesOn(dateISO).forEach(function (t) { var x = phoneTicket(t); x.k = "ticket"; P.take.push(phoneRefs(keep, x, t.legs.map(function (l) { return l.r; }), 0)); });   // 11 Nov 2026: a ticket you are taking is a bet you are taking
     if (keep.t3 !== false && typeof propsTrebles === "function" && propsBelow !== "leans") propsTrebles(dateISO, null, propsT3Mode(), propsLegs).slice(0, 6).forEach(function (t) { P.t3.push(phoneRefs(keep, phoneTicket(t), t.legs.map(function (l) { return l.r; }), 2)); });
@@ -114,7 +114,15 @@
     parlayFour(dateISO).forEach(function (x) { P.four.push(phoneGameRef(keep, { g: x.row.matchup, s: x.row.sport, p: x.mk.pick, m: x.mk.label, c: phoneChance(x.mk.p), pr: x.mk.price === null ? undefined : x.mk.price, b: bandOf(x.mk) || undefined, r: res(x.mk, x.row) }, x.row, 1)); });
     bestBets(dateISO).forEach(function (x) { P.bets.push(phoneGameRef(keep, { g: x.row.matchup, s: x.row.sport, p: x.mk.pick, m: x.mk.label, c: phoneChance(x.mk.p), pr: x.mk.price, e: x.mk.edge === null || x.mk.edge === undefined ? undefined : Math.round(x.mk.edge * 1000) / 10, b: bandOf(x.mk) || undefined, r: res(x.mk, x.row) }, x.row, 1)); });
     if (keep.likely !== false) likeliestLegs(dateISO).forEach(function (x) { P.likely.push(phoneGameRef(keep, { g: x.row.matchup, s: x.row.sport, p: x.mk.pick, c: phoneChance(x.mk.p), pr: x.mk.price, ok: x.mk.p >= x.need ? 1 : undefined, r: res(x.mk, x.row) }, x.row, 2)); });
-    propsSource().filter(function (r) { return (r.gdate || "") === dateISO && propHas(r) && r.edge > 0 && !(typeof propHeld === "function" && propHeld(r)); }).sort(function (a, b) { return b.edge - a.edge; })   // an over priced -110 to -101 is left off the sheet too (15 Nov 2026).slice(0, keep.props === undefined ? 12 : keep.props)
+    /* the props (30 Nov 2026): from that night the sheet carries the prices that beat the sharp book's number, the list to bet from, and
+       the sheet's own picks, a watch list, stay on the computer. A night before it carries the picks as it did. The twelve first of
+       either: the cut had slipped into a comment on 15 Nov and every pick went to the phone */
+    var nProps = keep.props === undefined ? 12 : keep.props, pxOn = typeof propsPriceOn === "function" && propsPriceOn(dateISO);
+    if (pxOn) propsPriceList(dateISO).slice(0, nProps).forEach(function (x) {
+      var pres = propPxRes(x);
+      P.px.push(phoneRefs(keep, { g: x.r.game, p: x.r.name + " " + x.side + " " + x.line + " " + (PROPS_LABEL[x.r.mk] || x.r.mk) + " at " + bookName(x.app), c: phoneChance(x.fair), pr: x.price, gv: Math.round(x.edge * 1000) / 10, m: "level at " + sgn(propPxFair(x), 0) + " by " + bookName(PROPS_PRICE.sharp) + "'s number", r: pres && pres !== "void" ? pres : undefined }, [x.r], 1));
+    });
+    (pxOn ? [] : propsSource().filter(function (r) { return (r.gdate || "") === dateISO && propHas(r) && r.edge > 0 && !(typeof propHeld === "function" && propHeld(r)); }).sort(function (a, b) { return b.edge - a.edge; }).slice(0, nProps))   // an over priced -110 to -101 is left off the sheet too (15 Nov 2026)
       .forEach(function (r) { var sr = typeof propSimRead === "function" ? propSimRead(r) : null; P.props.push(phoneRefs(keep, { g: r.game, p: r.name + " " + r.side + " " + r.line + " " + (PROPS_LABEL[r.mk] || r.mk), c: phoneChance(r.chance), pr: r.price, e: Math.round(r.edge * 1000) / 10, b: r.band, pj: r.proj, sr: sr === null ? undefined : sr, r: propTakeRes(r) || undefined }, [r], 1)); });
     if (keep.sim !== false) card.filter(function (r) { return r.sport === "NBA" && (r.gdate || "") === dateISO && r.inputs && r.inputs.nbasim && !isVoid(r); }).forEach(function (r) {
       var sim = null; try { sim = JSON.parse(r.inputs.nbasim); } catch (e) { sim = null; }
@@ -275,7 +283,7 @@
     }
     return { map: map, order: order };
   }
-  function phoneLines(P) { return P.take.length + (P.h1 || []).length + P.four.length + P.bets.length + P.likely.length + P.props.length + P.sim.length + (P.t3 || []).length; }
+  function phoneLines(P) { return P.take.length + (P.h1 || []).length + P.four.length + P.bets.length + P.likely.length + P.props.length + (P.px || []).length + P.sim.length + (P.t3 || []).length; }
   /* the code's size: the least important sections go first when a night runs long, and the sheet says what was left out */
   function phoneFit(dateISO) {
     var steps = [[{}, ""], [{ likely: false }, "the likeliest-at-any-price list"], [{ likely: false, t3: false }, "the likeliest list and the tickets"], [{ likely: false, t3: false, sim: false }, "the likeliest list, the tickets and the simulation's calls"],
@@ -347,6 +355,7 @@
     if (x.c !== undefined && x.c !== null) parts.push((+x.c).toFixed(1) + "%" + (x.w !== undefined && x.w !== null ? " · worth " + (+x.w).toFixed(0) + "%" : ""));
     if (x.pr !== undefined && x.pr !== null) parts.push(sgn(+x.pr, 0) + " needs " + (implied(+x.pr) * 100).toFixed(1) + "%");
     if (x.e !== undefined && x.e !== null) parts.push("edge " + sgn(+x.e, 1));
+    if (x.gv !== undefined && x.gv !== null) parts.push("gives " + (+x.gv).toFixed(1) + "%");   // a price against the sharp book's number (30 Nov 2026)
     if (x.pj !== undefined && x.pj !== null) parts.push("proj " + x.pj);
     if (x.sr !== undefined && x.sr !== null) parts.push("sim " + x.sr);
     if (x.g2 !== undefined && x.g2 !== null) parts.push("gap " + sgn(+x.g2, 1));
@@ -395,6 +404,7 @@
     h += sec("The parlay four", P.four, function (x, i) { return phoneCard(x, "", "#" + (i + 1) + " · " + x.s, tap); });
     h += sec("Best straight bets", P.bets, function (x, i) { return phoneCard(x, "", "#" + (i + 1) + " · " + x.s, tap); });
     h += sec("Likeliest at any price", P.likely, function (x, i) { return phoneCard(x, "", "#" + (i + 1) + " · " + x.s, tap); });
+    h += sec("Prices that beat the sharp book, to test", P.px, function (x, i) { return phoneCard(x, "", "#" + (i + 1) + " · NBA PROP · PRICE", tap); });
     h += sec("Best props", P.props, function (x, i) { return phoneCard(x, "", "#" + (i + 1) + " · NBA PROP", tap); });
     h += sec((P.t3 && P.t3[0] && P.t3[0].n === 3 ? "Three" : "Two") + "-leg tickets, to test", P.t3, function (x, i) { return phoneCard(x, "", "TICKET #" + (i + 1), tap); });
     h += sec("Same-game pairs", P.pairs, function (x, i) { return phoneCard(x, "", "PAIR #" + (i + 1), tap); });
@@ -418,6 +428,7 @@
     sec("The parlay four", P.four, function (x, i) { return "#" + (i + 1); });
     sec("Best straight bets", P.bets, function (x, i) { return "#" + (i + 1); });
     sec("Likeliest at any price", P.likely, function (x, i) { return "#" + (i + 1); });
+    sec("Prices that beat the sharp book, to test", P.px, function (x, i) { return "#" + (i + 1); });
     sec("Best props", P.props, function (x, i) { return "#" + (i + 1); });
     sec((P.t3 && P.t3[0] && P.t3[0].n === 3 ? "Three" : "Two") + "-leg tickets, to test", P.t3, function (x, i) { return "#" + (i + 1); });
     sec("Same-game pairs", P.pairs, function (x, i) { return "#" + (i + 1); });

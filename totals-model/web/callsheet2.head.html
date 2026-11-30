@@ -460,6 +460,13 @@
   .pk-note.heldn { color: var(--bad); background: var(--bad-wash); border-left-color: var(--bad); }
   /* the watch list (29 Nov 2026): the note at the head of the pairs, the words at the head of the tickets, a ticket's own line */
   .pk-note.watchn { color: var(--ink-2); background: var(--surface-2); border-left-color: var(--ink-2); font-weight: 500; line-height: 1.5; }
+  /* the prices that beat the sharp book (30 Nov 2026): the list's own card and note, the line on a sheet card that says what its price takes, the panel's table */
+  .pk.price { border: 1.5px solid var(--go); background: var(--surface); } .pk.price .n1 { color: var(--go); line-height: 1.25; } .pk.price.win { box-shadow: inset 4px 0 0 var(--go); } .pk.price.loss { box-shadow: inset 4px 0 0 var(--bad); }
+  .pk-note.pricen { color: var(--ink); background: var(--go-wash); border-left-color: var(--go); font-weight: 500; line-height: 1.5; } .pk-note.pricen.study { color: var(--ink-2); background: var(--surface-2); border-left-color: var(--ink-2); }
+  details.pricemore { grid-column: 1 / -1; } details.pricemore > summary { cursor: pointer; font-size: 12px; font-weight: 600; color: var(--ink-2); padding: 2px 0 8px; }
+  .pk-watch { grid-column: 1 / -1; flex-basis: 100%; width: 100%; box-sizing: border-box; font-size: 12.5px; font-weight: 500; line-height: 1.5; color: var(--ink-2); background: var(--surface-2); border-left: 3px solid var(--ink-2); border-radius: 4px; padding: 7px 10px; }   /* the note at the head of the sheet's own picks: its own class, so the BETs' note stays the first note of the list */
+  .pk .n7 { font-size: 11px; color: var(--ink-2); } .pk .n7 .pos { color: var(--go); font-weight: 600; } .pk.lean.wasbet .n5.betwhy { color: var(--ink-2); font-weight: 500; }
+  .pdlg .pd-sharp td.pos { color: var(--go); font-weight: 600; } .pdlg .pd-sharp td.neg { color: var(--bad); }
   .pk-divider.t3d b.watchw { font-weight: 600; } .pk.t3 .n4.t3hon { color: var(--ink-2); }
   .pdlg .pd-held { color: var(--bad); font-weight: 600; } table.props td .tag.heldt { color: var(--bad); white-space: nowrap; }
   /* the Spike column (9 Nov 2026): the minutes lever's push, green at a spike and red at a dip */

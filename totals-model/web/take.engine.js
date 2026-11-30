@@ -145,7 +145,7 @@
       out.push((++k) + ". " + t.pick + " " + (t.price === null || t.price === undefined ? "(no price)" : sgn(t.price, 0)) + " · " + nbaSimTakeFrom(t) + (t.p === null ? "" : ": " + (100 * t.p).toFixed(0) + "%" + (t.worth === null || t.worth === undefined ? "" : ", worth " + (100 * t.worth).toFixed(0) + "%")) + " · " + t.band + " · " + x.row.matchup + (res ? " · " + String(res).toUpperCase() : ""));
     });
     propsTakenOn(dateISO).forEach(function (r) {
-      out.push((++k) + ". " + r.name + " " + r.side + " " + r.line + " " + (PROPS_LABEL[r.mk] || r.mk) + " " + sgn(r.price, 0) + " · " + (r.chance * 100).toFixed(1) + "% needs " + (r.need * 100).toFixed(1) + "% · " + r.game + (r.result ? " · " + r.result.toUpperCase() : ""));
+      out.push((++k) + ". " + r.name + " " + r.side + " " + r.line + " " + (PROPS_LABEL[r.mk] || r.mk) + " " + sgn(r.price, 0) + (r.px ? " at " + bookName(r.book) : "") + " · " + (r.chance * 100).toFixed(1) + "%" + (r.px ? " by " + bookName(PROPS_PRICE.sharp) + "'s number," : "") + " needs " + (r.need * 100).toFixed(1) + "% · " + r.game + (r.result ? " · " + r.result.toUpperCase() : ""));
     });
     pairTakesList(dateISO).forEach(function (t) {
       var res = propsPairRes(t);
@@ -255,7 +255,7 @@
     if (pp.length) {
       var groups = [], add = function (label, sel) { var s = agg(); pp.forEach(function (x) { if (sel(x)) put(s, x); }); if (s.n || s.p) groups.push([label, s]); };
       add("Overs", function (x) { return x.side === "OVER"; }); add("Unders", function (x) { return x.side === "UNDER"; });
-      ["BET", "LEAN", "no edge"].forEach(function (b) { add(b === "no edge" ? "No edge: the book's own side" : b + " band", function (x) { return x.band === b; }); });
+      ["BET", "LEAN", "no edge", "PRICE"].forEach(function (b) { add(b === "no edge" ? "No edge: the book's own side" : b === "PRICE" ? "A price that beat the sharp book" : b + " band", function (x) { return x.band === b; }); });   // a mark on a price (30 Nov 2026) is its own line
       PROPS_ORDER.forEach(function (k) { add(PROPS_LABEL[k], function (x) { return x.mk === k; }); });
       [["−150 and heavier", -99999, -150], ["−120 to −150", -150, -120], ["−120 to +100", -120, 101], ["plus money", 101, 99999]].forEach(function (b) { add(b[0], function (x) { return x.price >= b[1] && x.price < b[2]; }); });
       h += '<div class="subhead" data-sport="TAKEN-PROPS">Your props, by side, band, market and price <span class="tag">the breakdown the sheet keeps of its own calls, on the props you took</span></div>' +
@@ -270,7 +270,7 @@
   }
   /* the buttons: caught before the card or the row underneath opens anything */
   document.addEventListener("click", function (e) {
-    var t = e.target && e.target.closest ? e.target.closest("[data-take],[data-ptake],[data-stake],[data-ttake],[data-t3take],[data-t3copy],[data-etake]") : null; if (!t) return;
+    var t = e.target && e.target.closest ? e.target.closest("[data-take],[data-ptake],[data-pxtake],[data-stake],[data-ttake],[data-t3take],[data-t3copy],[data-etake]") : null; if (!t) return;
     e.stopPropagation(); e.preventDefault();
     if (t.hasAttribute("data-take")) toggleTake(t.getAttribute("data-take"));
     else if (t.hasAttribute("data-etake")) { if (typeof nbaEarlyToggle === "function") nbaEarlyToggle(t.getAttribute("data-etake")); }   // a call on the early total (27 Nov 2026)
@@ -278,6 +278,7 @@
     else if (t.hasAttribute("data-ttake")) togglePairTake(t.getAttribute("data-ttake"));
     else if (t.hasAttribute("data-t3take")) { if (typeof toggleT3Take === "function") toggleT3Take(t.getAttribute("data-t3take")); }   // a three-leg ticket (11 Nov 2026)
     else if (t.hasAttribute("data-t3copy")) { var t3c = typeof propsT3Find === "function" ? propsT3Find(t.getAttribute("data-t3copy")) : null; if (t3c) copyText(propsT3Text(t3c), typeof propsSay === "function" && $("propsView") && !$("propsView").hidden ? propsSay : say, "the ticket"); }
+    else if (t.hasAttribute("data-pxtake")) { if (typeof togglePriceTake === "function") togglePriceTake(t.getAttribute("data-pxtake")); }   // a price that beat the sharp book (30 Nov 2026)
     else togglePropTake(t.getAttribute("data-ptake"));
   }, true);
   /* Add puts the game on the card, and the Simulation card's greyed buttons come alive once the row exists: redraw it after the add */

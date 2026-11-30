@@ -53,6 +53,7 @@
     if (x.c !== undefined) parts.push(x.c.toFixed(1) + "%" + (x.w !== undefined ? " · worth " + x.w.toFixed(0) + "%" : ""));
     if (x.pr !== undefined && x.pr !== null) parts.push(sgn(x.pr) + " needs " + (implied(x.pr) * 100).toFixed(1) + "%");
     if (x.e !== undefined) parts.push("edge " + sgn(x.e, 1));
+    if (x.gv !== undefined) parts.push("gives " + x.gv.toFixed(1) + "%");
     if (x.pj !== undefined) parts.push("proj " + x.pj);
     if (x.sr !== undefined) parts.push("sim " + x.sr);
     if (x.g2 !== undefined) parts.push("gap " + sgn(x.g2, 1));
@@ -73,6 +74,7 @@
     h += section("The parlay four", P.four, function (x, i) { return card(x, "", "#" + (i + 1) + " · " + x.s); });
     h += section("Best straight bets", P.bets, function (x, i) { return card(x, "", "#" + (i + 1) + " · " + x.s); });
     h += section("Likeliest at any price", P.likely, function (x, i) { return card(x, "", "#" + (i + 1) + " · " + x.s); });
+    h += section("Prices that beat the sharp book, to test", P.px, function (x, i) { return card(x, "", "#" + (i + 1) + " · NBA PROP · PRICE"); });
     h += section("Best props", P.props, function (x, i) { return card(x, "", "#" + (i + 1) + " · NBA PROP"); });
     h += section((P.t3 && P.t3[0] && P.t3[0].n === 3 ? "Three" : "Two") + "-leg tickets, to test", P.t3, function (x, i) { return card(x, "", "TICKET #" + (i + 1)); });
     h += section("Same-game pairs", P.pairs, function (x, i) { return card(x, "", "PAIR #" + (i + 1)); });

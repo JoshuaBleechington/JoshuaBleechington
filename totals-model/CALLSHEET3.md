@@ -9214,3 +9214,27 @@ model said 48.1% and the book 49.6%. The model's over chance sits about
 a point low on these eleven nights; the book's own is level. On record,
 not acted on.
 
+## The price first: what made the props worse, and the list in the picks' place: 30 Nov 2026
+
+The user, told the BETs and LEANs had gone 250-253 from 14 Nov: "Whatever is making it worse needs to be fixed and optimized".
+
+### 1. What made it worse (the 31 nights that keep every app's prices)
+
+- **The market, not the run.** With no model the over landed 3.8 points under the apps' own number from 28 Oct to 4 Nov and 2.9 under it from 5 to 12 Nov: every under at the price posted about broke even (+0.7% and -0.5% a bet, vig and all) and the overs lost 12 to 13%. From 13 Nov the board is level (+0.1, +0.3) and both sides lose 5 to 8%. The sheet called four unders in five and rode the tilt (lab `fix_decomp.py`).
+- **Not the engine.** 21,243 graded rows projected again by the run of the morning of 13 Nov, by the first pass and by `slate.py` as it stands (lab `fix_replay.py`, `fix_replay_read.py`). The slope of the over less the apps' number on the run's own chance less it: +0.22, +0.26, +0.34 from 5 to 12 Nov; -0.10, -0.07, -0.01 from 13 to 29 Nov. No lever alone holds (`fix_levers.py`); an app's line a point off the others pays nothing (`fix_offline.py`: -4.5% a bet on 7,509 quotes). The BET band on these nights: 358 picks, 49.4% landed, -9.4% a bet.
+
+### 2. What tracks results: the sharp book's number
+
+- At the four apps, on a line Pinnacle posts, 41,772 quotes: a price's return = +0.04% (se 1.72) + 1.00 (se 0.28) x its edge by Pinnacle's two prices with the vig out (lab `fix_sharp.py`). As the anchor: Pinnacle 0.91, FanDuel 0.74, ESPN Bet 0.76, BetRivers 0.61; DraftKings 0.24, BetMGM 0.22, Bovada 0.14 (`fix_anchor.py`, `fix_anchor2.py`). The middle of the other books where Pinnacle does not post: nothing (a price 3% or more over it, 48-66).
+- **The rule of record** (`fix_rule3.py`): a price at one of the four apps on Pinnacle's line, edge = fair x decimal - 1 of 1% or more, longer than -200, the prop projected, one a man a night (his best, the first met on a tie). 751 picks; 715 graded 389-326 (54.4%) where Pinnacle said 51.8% and the price asked 50.5%; +7.8% a bet (se 3.9), +56.0 units, in front 20 nights of 31; the edge alone says +2.6%. By stretch +4.1, +7.1, +10.8, +11.8%; DraftKings +5.0%, FanDuel +5.5%, BetMGM +9.8%; overs +15.6%, unders +2.9%; other bars 0% +1.8, 0.5% +2.6, 1.5% +5.7, 2% +1.1, 3% +4.8; the twelve largest edges a night 181-174 (+3.0%). Two standard errors: a test, not a proof. Pinnacle posts 42% of the props.
+
+### 3. What was built (the page only; `slate.py` unchanged)
+
+- `PROPS_PRICE = { from: "2026-11-30", sharp: "pinnacle", bar: 0.01, show: 12, since: "2026-11-14" }` in `web/props.engine.js`. `propsPriceList` makes the list; its cards sit in `#propsPrice` at the head of the Props tab, twelve shown and the rest folded; Take (`data-pxtake`, `togglePriceTake`) keeps the side, the line, the app and the price (`took.px`), and "moved" for such a mark is its app's price; the prop's panel leads with each app against Pinnacle's number (`propPxPanelHtml`); the record (`propsPriceRecord`) is a live tile from 30 Nov, a tile for the same rule replayed before it and a "Sharp prices" column night by night; the phone sheet carries the list (`P.px`, `m.html` in step). A night before 30 Nov shows the list replayed, for study.
+- The sheet's own picks from 30 Nov are a watch list, BETs and LEANs alike: a note at their head with the count from 14 Nov live, a BET card drawn as a LEAN's, a line on each card (`n7 fairl`) with what its price takes by the apps' own prices and by Pinnacle's number, and they are off the phone sheet.
+- Found and fixed on the way: the phone sheet's twelve-prop cut had slipped into a comment on 15 Nov, so every pick went to the phone.
+
+### 4. Tested, and not yet
+
+- The 30 Nov backup through the built page (lab `px_dump.js`, `px_compare.py`): the page's own list is the lab's 751 picks with no mismatch, 389-326, +56.02 units on 31 nights, and the sheet from 14 Nov 250-253. Two scenes on real rows (29 Nov moved to 30 Nov, `px_redate.py`, `px_scene.js`): the live list and its record, Take and untake, the panel, the phone sheet, no page errors. The full harness: 1,458 checks pass. Published as v184.
+- **Not yet written** (the user was at the end of the session's allowance): the harness case on `web/callsheet3-px-fixture.json` (`tools_px_fixture.py` writes it: seven listed prices by Python's arithmetic, a push, a void, a price at -200 and one at -199, a tie between two apps, a second and a third run that move a marked price), the mutation tests, and the enhancements entry with its PDF.

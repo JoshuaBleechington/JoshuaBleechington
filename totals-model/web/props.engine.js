@@ -495,6 +495,7 @@
       if (!r.take) { alone.push(label); return; }
       r.took = { side: t.side, line: +t.line, price: +t.price, chance: r4(t.chance), band: t.band || r.band || "no edge", book: t.book || r.book || "", proj: num(t.proj) ? +t.proj : r.proj };
       if (t.at) r.took.at = String(t.at);
+      if (t.px) r.took.px = true;   // a mark made on a price that beat the sharp book (30 Nov 2026)
       r.took.fixed = stamp;
       done.push(r.name + " " + t.side + " " + (+t.line) + " " + (PROPS_LABEL[r.mk] || r.mk) + " at " + sgn(+t.price, 0));
     });
@@ -775,6 +776,181 @@
   function propsFairOf(t) { return americanOf(1 / t.chance); }
   function propsPairOneMan(kind) { return kind === "same_man" || kind === "same_man_pts_tpm"; }
   function propsPairAppPrice(kind) { return propsPairOneMan(kind) ? "an app prices one man's two markets as tied and quotes well under the two prices multiplied" : "an app prices two legs of one game its own way, usually a little under the two prices multiplied"; }
+  /* ---- THE PRICE FIRST (30 Nov 2026, the user, told the sheet's BETs and LEANs had gone 250-253 from 14 Nov: "Whatever is making it
+     worse needs to be fixed and optimized"). What made it worse was the market, not the run (lab fix_decomp.py, fix_replay.py,
+     fix_replay_read.py, fix_levers.py, on the 31 nights that keep every app's prices):
+       to 12 Nov the whole board was tilted: with no model the over landed 3.8 points under the apps' own number to 4 Nov and 2.9
+       under it from 5 to 12 Nov (every under at the price posted about broke even, vig and all), and the sheet, which called four
+       unders in five, rode it. From 13 Nov the board is level (+0.1, +0.3) and both sides pay the vig;
+       it is not the run: every graded row projected again by the run of the morning of 13 Nov, by the first pass and by the file as
+       it stands. What each one's lean off the apps' number was worth (the slope of the over less the apps' number on the run's own
+       chance less it): +0.22 to +0.34 from 5 to 12 Nov under all three, and -0.10 to -0.01 from 13 Nov under all three. No lever
+       alone holds either;
+       what a price returns follows what it takes or gives by the SHARP book's number. At the four apps, on a line Pinnacle posts,
+       41,772 quotes: a price's return = +0.0% (se 1.7) + 1.00 (se 0.28) x its edge by Pinnacle's two prices with the vig out. A
+       price that beat that number by 1% of a unit or more, one a man a night, none priced -200 or shorter: 715 graded picks,
+       389-326 (54.4%) where Pinnacle said 51.8% and the price asked 50.5%, +56.0 units, in front on 20 nights of 31, and in front
+       on each of four stretches and at each of the three apps that post enough (lab fix_sharp.py, fix_rule3.py). Its edge alone
+       says +2.6% a bet and the +7.8% it made is two standard errors from nothing: the list is headed as a test and keeps its own
+       record;
+       the same with the middle of the OTHER books as the number, where Pinnacle does not post: nothing (a price 3% or more over
+       it, 48-66). And the books are not alike: as the anchor Pinnacle, FanDuel, ESPN Bet and BetRivers run 0.6 to 0.9 of a true
+       number on both halves of the nights, DraftKings, BetMGM and Bovada 0.1 to 0.3 (lab fix_anchor.py, fix_anchor2.py).
+     So from the night of 30 Nov 2026 the Props tab leads with the prices that beat the sharp book's number, and the sheet's own
+     picks, BETs and LEANs alike, sit under them as a watch list. Nothing in the props run changed: the list is read off the books
+     each row already keeps. A night before it shows the same list replayed, for study, and is not in the list's record ---- */
+  var PROPS_PRICE = { from: "2026-11-30", sharp: "pinnacle", bar: 0.01, show: 12, since: "2026-11-14" };
+  var PROPS_PRICE_BACK = "389-326, +56.0 units, on the 31 nights before it that keep every app's prices (the edge alone says +2.6% a bet)";
+  function propsPriceOn(dateISO) { return (dateISO || "") >= PROPS_PRICE.from; }
+  function propQuote(v) {   // a book's line and its two prices as numbers; null where any of the three is missing
+    var ok = function (x) { return x !== null && x !== undefined && x !== "" && isFinite(+x); };
+    return v && ok(v[0]) && ok(v[1]) && ok(v[2]) ? [+v[0], +v[1], +v[2]] : null;
+  }
+  function propSharpAt(r, line, side) {   // the sharp book's chance of a side on a line: its two prices there with the vig out; null where it does not post that line
+    var q = propQuote(((r && r.books) || {})[PROPS_PRICE.sharp]); if (!q || Math.abs(q[0] - +line) > 1e-9) return null;
+    var io = implied(q[1]), iu = implied(q[2]); if (!(io + iu > 0)) return null;
+    return side === "OVER" ? io / (io + iu) : iu / (io + iu);
+  }
+  function propPriceQuotes(r) {   // each side of the row at each of the four apps that is on the sharp book's line: what its price gives or takes by that number
+    var out = [], bk = (r && r.books) || {};
+    PROPS_APPS.forEach(function (app) {
+      var q = propQuote(bk[app]); if (!q) return;
+      ["OVER", "UNDER"].forEach(function (side) {
+        var fair = propSharpAt(r, q[0], side); if (fair === null) return;
+        var price = side === "OVER" ? q[1] : q[2];
+        out.push({ r: r, side: side, app: app, line: q[0], price: price, fair: fair, need: implied(price), edge: fair * decimalOf(price) - 1 });
+      });
+    });
+    return out;
+  }
+  function propPxMan(r) { return r.pid !== null && r.pid !== undefined && r.pid !== "" ? "p:" + r.pid : "n:" + r.name; }
+  function propsPriceList(dateISO, rowsIn) {   // the night's prices that beat the sharp book's number: none priced -200 or shorter, one a man (his best, the first met on a tie), the largest edge first
+    var best = {}, keys = [];
+    (rowsIn || propsSource()).forEach(function (r) {
+      if ((r.gdate || "") !== dateISO || !propHas(r)) return;
+      propPriceQuotes(r).forEach(function (x) {
+        if (!(x.edge >= PROPS_PRICE.bar) || propT3Heavy(x.price)) return;
+        var k = propPxMan(r);
+        if (!best[k]) { best[k] = x; keys.push(k); } else if (x.edge > best[k].edge + 1e-12) best[k] = x;
+      });
+    });
+    return keys.map(function (k, i) { var x = best[k]; x.n0 = i; return x; }).sort(function (a, b) { return (b.edge - a.edge) || (a.n0 - b.n0); });
+  }
+  function propPxKey(x) { return x.r.id + "|" + x.side + "|" + x.app; }
+  function propPxRes(x) { var res = propResOn(x.r, x.side, x.line); return res === "win" || res === "loss" || res === "push" || res === "void" ? res : null; }
+  function propPxUnits(x, res) { return res === "win" ? decimalOf(x.price) - 1 : res === "loss" ? -1 : 0; }
+  function propPxFair(x) { return americanOf(1 / x.fair); }   // the price at which the bet is level by the sharp book's number
+  function propPxTaken(x) { var t = x.r.take ? x.r.took : null; return !!(t && t.px && t.side === x.side && t.book === x.app && Math.abs(+t.line - x.line) < 1e-9); }
+  function propPxNow(r, t) {   // the price the mark's app posts now for the mark's side on the mark's line: null when it no longer posts it
+    var q = propQuote(((r && r.books) || {})[t.book]); if (!q || Math.abs(q[0] - +t.line) > 1e-9) return null;
+    return t.side === "OVER" ? q[1] : q[2];
+  }
+  function propPxMovedWords(v) {   // a price marked, read against what its app posts now
+    var t = (v._row || v).took, app = bookName(t.book);
+    return v.pxNow === null ? app + " no longer posts " + (+t.line) + " for him" : sgn(+v.pxNow, 0) + " at " + app + " now";
+  }
+  function propPxTakeBtn(x) {
+    var on = propPxTaken(x);
+    if (x.r.result) return on ? ' <span class="chip taken">TAKEN</span>' : "";
+    return '<button type="button" class="takebtn' + (on ? ' on' : '') + '" data-pxtake="' + esc(propPxKey(x)) + '" title="' + (on ? 'Marked as a bet you are placing at this price: click to unmark it' : 'Mark this price as a bet you are placing: the mark keeps the side, the line, the app and the price') + '">' + (on ? '&#10003; Taking' : 'Take') + '</button>';
+  }
+  function togglePriceTake(key) {   // a price marked as a bet: the mark is the row's own (one a prop), kept at the side, the line, the app and the price of the card
+    var p = String(key).split("|"), r = propById(p[0]); if (!r || !propHas(r)) return;
+    if (r.result) { propsSay("<b>" + esc(r.name) + "</b> is graded: a prop is marked before the game, not after."); return; }
+    var x = propPriceQuotes(r).filter(function (q) { return q.side === p[1] && q.app === p[2]; })[0]; if (!x) return;
+    if (propPxTaken(x)) { r.take = false; delete r.took; }
+    else { r.take = true; r.took = { side: x.side, line: x.line, price: x.price, chance: Math.round(x.fair * 1e6) / 1e6, band: "PRICE", book: x.app, proj: r.proj, at: new Date().toISOString(), px: true }; }
+    if (!propsPreview) saveProps();
+    renderProps(); renderCalib(); if (typeof renderBoard === "function") renderBoard();
+    refreshPropDetail();
+  }
+  function propPxCard(x, i) {
+    var r = x.r, res = propPxRes(x), units = res ? propPxUnits(x, res) : null, on = propPxTaken(x), q = propQuote(r.books[PROPS_PRICE.sharp]), sharp = bookName(PROPS_PRICE.sharp);
+    return '<div class="pk price' + (res ? ' ' + res : '') + (on ? ' taking' : '') + '" data-prop="' + r.id + '" data-px="' + esc(propPxKey(x)) + '"><div class="n1">#' + (i + 1) + ' · ' + esc(bookName(x.app)) + ' · gives ' + (x.edge * 100).toFixed(1) + '%</div>' +
+      '<div class="n2">' + esc(r.name) + ' ' + esc(x.side) + ' ' + x.line + ' ' + esc(PROPS_LABEL[r.mk] || r.mk) + (res ? ' <span class="chip ' + (res === "void" ? "push" : res) + '">' + esc(res === "void" ? "VOID · did not play" : res.toUpperCase()) + (res === "void" || r.actual === null || r.actual === undefined ? '' : ' · ' + esc(String(r.actual))) + '</span>' : '') + '</div>' +
+      '<div class="n3">' + (x.fair * 100).toFixed(1) + '% by ' + esc(sharp) + '\'s number · ' + sgn(x.price, 0) + ' needs ' + (x.need * 100).toFixed(1) + '% · level at ' + sgn(propPxFair(x), 0) + '</div>' +
+      '<div class="n4">' + esc(r.game) + ' · ' + esc(sharp) + ' ' + sgn(q[1], 0) + ' / ' + sgn(q[2], 0) + ' on ' + q[0] + (res === "win" || res === "loss" ? ' · ' + sgn(units, 2) + 'u' : '') + '</div>' +
+      '<div class="n6">' + propPxTakeBtn(x) + '</div></div>';
+  }
+  /* the list's own record: every listed price graded at the price listed, as the rows stood at the night's last run. Live from the
+     night the list began; the same rule read off the nights before it is a replay, for study, and stands apart */
+  var propsPxRec = null;
+  function propsPriceRecord() {
+    if (propsPxRec) return propsPxRec;
+    var mk = function () { return { n: 0, w: 0, l: 0, p: 0, v: 0, says: 0, units: 0, edge: 0, nights: 0 }; }, by = {}, out = { live: mk(), back: mk(), byDate: {} };
+    props.forEach(function (r) { var d = r.gdate || ""; if (d) (by[d] = by[d] || []).push(r); });   // every row of the night: the list is chosen as the night listed it, and only what was graded is counted
+    Object.keys(by).sort().forEach(function (d) {
+      var s = propsPriceOn(d) ? out.live : out.back, day = mk();
+      propsPriceList(d, by[d]).forEach(function (x) {
+        var res = propPxRes(x); if (!res) return;
+        [s, day].forEach(function (t) {
+          if (res === "void") { t.v++; return; } if (res === "push") { t.p++; return; }
+          t.n++; t.says += x.fair; t.edge += x.edge;
+          if (res === "win") { t.w++; t.units += decimalOf(x.price) - 1; } else { t.l++; t.units -= 1; }
+        });
+      });
+      if (day.n || day.p || day.v) { out.byDate[d] = day; if (day.n) s.nights++; }
+    });
+    return (propsPxRec = out);
+  }
+  function propsPriceWords(on) {
+    var sharp = bookName(PROPS_PRICE.sharp), rule = "a price at one of your four apps, on a line " + sharp + " posts, that beats " + sharp + "'s two prices with the vig out by 1% of a unit or more; none priced " + PROPS_T3_HEAVY + " or shorter; one a man, the largest edge first";
+    if (!on) return "Replayed for study: this list began on 30 Nov 2026, was not on the page on this night, and the night is not in its record. The rule: " + rule + ".";
+    var s = propsPriceRecord().live;
+    return "The list to bet from, from 30 Nov 2026, as a test: " + rule + ". The same rule replayed: " + PROPS_PRICE_BACK + "." + (s.n ? " Since 30 Nov: " + s.w + "-" + s.l + ", " + sgn(s.units, 1) + " units." : "") +
+           " Bet a price only while the app still shows it or better: at the price marked level the bet is worth nothing.";
+  }
+  function propsPriceHtml(dateISO, rows) {
+    if (!rows || !rows.length) return "";
+    var on = propsPriceOn(dateISO), list = propsPriceList(dateISO, rows), sharp = bookName(PROPS_PRICE.sharp);
+    if (!on && !list.length) return "";   // a night before the list with nothing to replay: the tab as it was
+    var head = '<div class="pk-note pricen' + (on ? '' : ' study') + '">' + esc(propsPriceWords(on)) + '</div>';
+    if (!list.length) {
+      var nSharp = rows.filter(function (r) { return propHas(r) && propQuote((r.books || {})[PROPS_PRICE.sharp]); }).length;
+      return head + '<div class="empty pricenone">' + (nSharp ? 'No price at your four apps beats ' + esc(sharp) + '\'s number by 1% on this date (' + nSharp + ' prop' + (nSharp === 1 ? ' carries' : 's carry') + ' its line).'
+                                                               : 'This file carries no line from ' + esc(sharp) + ': there is no sharp number to hold a price against on this date.') + '</div>';
+    }
+    return head + list.slice(0, PROPS_PRICE.show).map(function (x, i) { return propPxCard(x, i); }).join("") +
+      (list.length > PROPS_PRICE.show ? '<details class="pricemore"><summary>' + (list.length - PROPS_PRICE.show) + ' more, smaller edges</summary><div class="picks">' + list.slice(PROPS_PRICE.show).map(function (x, i) { return propPxCard(x, i + PROPS_PRICE.show); }).join("") + '</div></details>' : '');
+  }
+  function propPxPanelHtml(r) {   // on a prop's own panel: each of the four apps against the sharp book's number, both sides
+    var q = propQuote((r.books || {})[PROPS_PRICE.sharp]); if (!q) return "";
+    var io = implied(q[1]), iu = implied(q[2]); if (!(io + iu > 0)) return "";
+    var fo = io / (io + iu), rows = [], sharp = bookName(PROPS_PRICE.sharp);
+    PROPS_APPS.forEach(function (app) {
+      var a = propQuote((r.books || {})[app]); if (!a) return;
+      if (Math.abs(a[0] - q[0]) > 1e-9) { rows.push('<tr><td>' + esc(bookName(app)) + '</td><td>' + a[0] + '</td><td colspan="2" class="dim">another line: ' + esc(sharp) + ' has no number on it</td></tr>'); return; }
+      var cell = function (price, fair) { var e = fair * decimalOf(price) - 1; return '<td class="' + (e >= PROPS_PRICE.bar ? 'pos' : e < 0 ? 'neg' : '') + '">' + sgn(price, 0) + ' · ' + (e >= 0 ? 'gives ' : 'takes ') + (Math.abs(e) * 100).toFixed(1) + '%</td>'; };
+      rows.push('<tr><td>' + esc(bookName(app)) + '</td><td>' + a[0] + '</td>' + cell(a[1], fo) + cell(a[2], 1 - fo) + '</tr>');
+    });
+    if (!rows.length) return "";
+    return '<h4 class="pd-sharph">The price against the sharp book <span class="dim">· ' + esc(sharp) + ' ' + q[0] + ' at ' + sgn(q[1], 0) + ' / ' + sgn(q[2], 0) + ': the over ' + (fo * 100).toFixed(1) + '% with the vig out (level at ' + sgn(americanOf(1 / fo), 0) + '), the under ' + ((1 - fo) * 100).toFixed(1) + '% (level at ' + sgn(americanOf(1 / (1 - fo)), 0) + ')</span></h4>' +
+      '<table class="form pd-sharp"><thead><tr><th>App</th><th>Line</th><th>Over</th><th>Under</th></tr></thead><tbody>' + rows.join("") + '</tbody></table>' +
+      '<p class="note pd-sharpnote">What a price returned on 41,772 graded quotes followed what it gives or takes by this number, one for one. A price that gives 1% or more is listed under Prices that beat the sharp book.</p>';
+  }
+  /* the sheet's own picks from that night: a watch list, the BETs with the LEANs. The note at their head counts the record live */
+  function propsSheetSince() {   // the sheet's BETs and LEANs from 14 Nov 2026 at the price posted, as the rows stand
+    var w = 0, l = 0, u = 0;
+    props.forEach(function (r) {
+      if ((r.gdate || "") < PROPS_PRICE.since || (r.band !== "BET" && r.band !== "LEAN") || (r.result !== "win" && r.result !== "loss")) return;
+      if (r.result === "win") { w++; u += decimalOf(+r.price) - 1; } else { l++; u -= 1; }
+    });
+    return { w: w, l: l, units: u };
+  }
+  function propsSheetWords() {
+    var s = propsSheetSince(), n = s.w + s.l;
+    return "The sheet's own picks: a watch list from 30 Nov 2026, BETs and LEANs alike, not bets." + (n ? " From 14 Nov they went " + s.w + "-" + s.l + " at the price posted (" + sgn(100 * s.units / n, 1) + "% a bet)." : "") +
+           " What paid before was the board, not the picks: to 12 Nov every under at the price posted about broke even with no model at all, and the sheet called four unders in five. From 13 Nov the board is level, and projected again under three versions of the run the sheet's lean off the books' own number has been worth nothing." +
+           " Each card says what its price takes. The bets are the prices that beat the sharp book, above.";
+  }
+  function propFairLine(r) {   // what the carded price takes by the apps' own prices, and by the sharp book's number where it posts the carded line
+    var h = propHonestAt(r, r.line, r.side); if (h === null || !isFinite(+r.price)) return "";
+    var dec = decimalOf(+r.price), k = 1 - h * dec, s = propSharpAt(r, r.line, r.side), ks = s === null ? null : 1 - s * dec, sharp = bookName(PROPS_PRICE.sharp);
+    return "By the apps' own prices " + (100 * h).toFixed(1) + "%: " + (k > 0.0005 ? "the price takes " + (100 * k).toFixed(1) + "%" : "the price takes nothing") +
+      (ks === null ? "" : " · by " + esc(sharp) + "'s number " + (100 * s).toFixed(1) + "%: " + (ks > 0.0005 ? "takes " + (100 * ks).toFixed(1) + "%" : ks >= -0.0005 ? "level" :
+        propT3Heavy(r.price) ? "gives " + (-100 * ks).toFixed(1) + "% (priced " + PROPS_T3_HEAVY + " or shorter: not listed)" :   // the list leaves such a price out, so the card does not put it forward
+        -ks >= PROPS_PRICE.bar ? '<span class="pos">gives ' + (-100 * ks).toFixed(1) + '%</span>' : "gives " + (-100 * ks).toFixed(1) + "%"));
+  }
   /* the slate's own blend, re-read at another line and price pair: the model's chance from the centre and the sigma (a whole
      line pushing), the book's from the prices (less the over's shade by market on the nights that carried one), the books'
      consensus shift at that line, the two blended on the logit at the anchor's weight. The constants mirror slate.py by the
@@ -893,7 +1069,9 @@
   function propTook(r) {   // a marked prop as it was marked; the row itself when the mark kept nothing
     var t = r && r.take ? r.took : null;
     if (!t || (t.side !== "OVER" && t.side !== "UNDER") || !isFinite(+t.line) || !isFinite(+t.price)) return r;
-    return propAsMarked(r, t.side, t.line, t.price, t.chance, { band: t.band || r.band, book: t.book || r.book, proj: t.proj === undefined ? r.proj : t.proj });
+    var v = propAsMarked(r, t.side, t.line, t.price, t.chance, { band: t.band || r.band, book: t.book || r.book, proj: t.proj === undefined ? r.proj : t.proj });
+    if (t.px) { v.px = true; v.pxNow = propPxNow(r, t); v.moved = v.pxNow === null || +v.pxNow !== +t.price; }   // a price marked (30 Nov 2026): moved is its app's price for that side on that line, not the sheet's card
+    return v;
   }
   function propsPairSpecOf(a, b) {   // the kept ticket of a marked pair, on whichever of its two rows carries it
     var ka = propKey(a), kb = propKey(b), rows = [a._row || a, b._row || b];
@@ -1583,7 +1761,7 @@
   var PROPS_EXAMPLE_GAMES = /*PROPS_EXAMPLE*/[];
   var propsPreview = null;
   function propsSource() { return propsPreview || props; }
-  function saveProps() { tellPools = null; propsWarCache = null; propsTrim(); try { localStorage.setItem(PROPS_KEY, JSON.stringify(props)); } catch (e) {} }
+  function saveProps() { tellPools = null; propsWarCache = null; propsPxRec = null; propsTrim(); try { localStorage.setItem(PROPS_KEY, JSON.stringify(props)); } catch (e) {} }
   function propsSay(msg) { var el = $("propsMsg"); if (!el) return; el.hidden = false; el.innerHTML = msg; }
   function propKey(r) { return (r.gdate || "") + "|" + r.pid + "|" + r.mk; }
   function propsDates() { var d = {}; propsSource().forEach(function (r) { if (r.gdate) d[r.gdate] = true; }); return Object.keys(d).sort(); }
@@ -1978,6 +2156,10 @@
       if (b === "BET" && (byBetOne.n || byBetOne.p)) h2 += tile("BET band, one bet a man a night", byBetOne, ["the over on a favourite's man " + rec(byBetOneFav) + (byBetOneFav.n ? " " + sgn(byBetOneFav.units, 1) + "u" : "") + " · every other " + rec(byBetOneRest) + (byBetOneRest.n ? " " + sgn(byBetOneRest.units, 1) + "u" : "")]);
     });
     if (byTake.n || byTake.p) h2 += tile("Taken: the props you marked", byTake, []);
+    /* the prices that beat the sharp book (30 Nov 2026): the list's own record from the night it began, and the same rule read off the nights before it */
+    var pxRec = propsPriceRecord(), pxSharp = bookName(PROPS_PRICE.sharp), pxAny = Object.keys(pxRec.byDate).length > 0;
+    if (pxRec.live.n || pxRec.live.p || pxRec.live.v) h2 += tile("Prices that beat the sharp book's number, from 30 Nov 2026 (to test)", pxRec.live, ["a price at one of your four apps that beat " + pxSharp + "'s two prices with the vig out by 1% of a unit or more, one a man a night, none priced " + PROPS_T3_HEAVY + " or shorter, at the price listed at the night's last run; says is " + pxSharp + "'s number" + (pxRec.live.n ? " · the edge alone says " + sgn(100 * pxRec.live.edge / pxRec.live.n, 1) + "% a bet" : "")]);
+    if (pxRec.back.n || pxRec.back.p) h2 += tile("The same rule on the nights before it (replayed, for study)", pxRec.back, [pxRec.back.nights + " night" + (pxRec.back.nights === 1 ? "" : "s") + " that keep every app's prices" + (pxRec.back.n ? " · the edge alone says " + sgn(100 * pxRec.back.edge / pxRec.back.n, 1) + "% a bet" : "") + " · measured on 30 Nov 2026 at +7.8% a bet with a standard error of 3.9: a test, not a proof"]);
     if (byPair.n || byPair.p) h2 += tile("Same-game pairs, at the parlay price", byPair, []);
     if (byPairHon.n || byPairHon.p) h2 += tile("Same-game pairs at the apps' own numbers, from 29 Nov 2026 (a watch list)", byPairHon, ["each leg at the middle of the apps that post its line with the vig out, no leg priced " + PROPS_T3_HEAVY + " or shorter, the sheet choosing the legs; to 28 Nov the pairs as listed went " + PROPS_WATCH.pairs + ". Says against does on this tile is the test"].concat(byPairHonMan.n ? ["one man's two markets among them " + byPairHonMan.w + "-" + byPairHonMan.l + ", " + sgn(byPairHonMan.units, 2) + "u of the units: an app pays those well under the two prices multiplied, so their units flatter them"] : []));
     [2, 3].forEach(function (k) { if (byT3Hon[k].n || byT3Hon[k].p) h2 += tile(propsT3Word(k, true) + "-leg tickets at the apps' own numbers, from 29 Nov 2026 (a watch list)", byT3Hon[k], ["either list kept at grading, each ticket said at the apps' own numbers; to 28 Nov the kept tickets went " + PROPS_WATCH.tickets]); });
@@ -2044,13 +2226,14 @@
     h2 += '<div class="subhead">By the centre the chance was read around <span class="tag">the mean to 21 Oct 2026, the median from the 22nd: a box-score stat skews right</span></div><div class="calib" data-sport="PROPS-CENTRE">' +
           (byCentre.mean ? tile("Called at the mean, to 21 Oct", byCentre.mean, []) : "") + (byCentre.median ? tile("Called at the median, from 22 Oct", byCentre.median, []) : "") + '</div>';
     h2 += '<div class="subhead">Night by night <span class="tag">' + dates.length + ' night' + (dates.length === 1 ? '' : 's') + ' graded</span></div>' +
-          '<table class="form" id="propsNights"><thead><tr><th>Night</th><th>Record</th><th>Says</th><th>Does</th><th>Units</th><th>BET band</th><th>You took</th></tr></thead><tbody>' +
+          '<table class="form" id="propsNights"><thead><tr><th>Night</th><th>Record</th><th>Says</th><th>Does</th><th>Units</th><th>BET band</th><th>You took</th>' + (pxAny ? '<th title="the prices that beat the sharp book\'s number that night, at the price listed: the list\'s own record from 30 Nov 2026, the same rule replayed before it">Sharp prices</th>' : '') + '</tr></thead><tbody>' +
           dates.slice().reverse().map(function (d) {
             var s = byDate[d], b = byDateBet[d], t = byDateTake[d];
             var up = s.n && s.w / s.n >= s.says / s.n;
             return '<tr><td>' + esc(gameDate(d)) + '</td><td class="' + (s.units >= 0 ? 'pos' : 'neg') + '">' + rec(s) + (s.v ? ' <span class="dim">' + s.v + ' void</span>' : '') + '</td><td>' + says(s) + '</td><td class="' + (up ? 'pos' : 'neg') + '">' + does(s) + '</td><td class="' + (s.units >= 0 ? 'pos' : 'neg') + '">' + sgn(s.units, 1) + 'u</td>' +
                    '<td class="' + (b ? (b.units >= 0 ? 'pos' : 'neg') : '') + '">' + (b ? rec(b) + ' ' + sgn(b.units, 1) + 'u' : '—') + '</td>' +
-                   '<td class="' + (t && t.n ? (t.units >= 0 ? 'pos' : 'neg') : '') + '" title="' + (t && t.n ? 'the props you marked Taking that night: the sheet said ' + says(t) + ', ' + does(t) + ' landed' : 'no prop marked that night') + '">' + (t ? rec(t) + (t.n ? ' ' + sgn(t.units, 1) + 'u' : '') : '—') + '</td></tr>';
+                   '<td class="' + (t && t.n ? (t.units >= 0 ? 'pos' : 'neg') : '') + '" title="' + (t && t.n ? 'the props you marked Taking that night: the sheet said ' + says(t) + ', ' + does(t) + ' landed' : 'no prop marked that night') + '">' + (t ? rec(t) + (t.n ? ' ' + sgn(t.units, 1) + 'u' : '') : '—') + '</td>' +
+                   (pxAny ? (function (x) { return '<td class="' + (x && x.n ? (x.units >= 0 ? 'pos' : 'neg') : '') + '">' + (x ? rec(x) + (x.n ? ' ' + sgn(x.units, 1) + 'u' : '') + (propsPriceOn(d) ? '' : ' <span class="dim">replayed</span>') : '—') + '</td>'; })(pxRec.byDate[d]) : '') + '</tr>';
           }).join("") + '</tbody></table>';
     h2 += '<div class="subhead">Says against does, by the chance claimed <span class="tag">a calibrated sheet reads the same in both columns</span></div>' +
           '<table class="form" id="propsLadder"><thead><tr><th>Chance claimed</th><th>Props</th><th>Says</th><th>Does</th><th>±</th><th>Units</th></tr></thead><tbody>' +
@@ -2076,21 +2259,26 @@
   function propTakeBtn(r, big) {
     if (!propHas(r)) return "";
     if (r.result) return r.take ? ' <span class="chip taken">TAKEN</span>' : "";
+    var px = r.take && r.took && r.took.px ? r.took : null;   // marked at a price that beat the sharp book (30 Nov 2026): the button says so on whichever card it sits
     return '<button type="button" class="takebtn' + (r.take ? ' on' : '') + (big ? ' big' : '') + '" data-ptake="' + r.id + '" title="' +
-           (r.take ? 'Marked as a bet you are placing: click to unmark it' : 'Mark this prop as a bet you are placing') + '">' + (r.take ? '&#10003; Taking' : (big ? 'Take this prop' : 'Take')) + '</button>';
+           (px ? 'Marked at the price: ' + esc(px.side) + ' ' + (+px.line) + ' at ' + esc(bookName(px.book)) + ' ' + sgn(+px.price, 0) + ': click to unmark it' : r.take ? 'Marked as a bet you are placing: click to unmark it' : 'Mark this prop as a bet you are placing') + '">' +
+           (px ? '&#10003; Taking the price' : r.take ? '&#10003; Taking' : (big ? 'Take this prop' : 'Take')) + '</button>';
   }
   function propTakeCard(r0) {   // the bet as it was marked; under it, where the card has moved since
     var r = propTook(r0._row || r0), b = r._row || r, t = b.took, when = t && t.at && typeof takeWhen === "function" ? takeWhen(t.at) : "";
-    return '<div class="pk taking" data-prop="' + r.id + '"><div class="n1">TAKING · NBA PROP · ' + esc(r.band) + (when ? ' · marked ' + esc(when) : '') + '</div>' +
+    var px = !!r.px, sharp = bookName(PROPS_PRICE.sharp);   // a price that beat the sharp book (30 Nov 2026): its app, the sharp book's number, and whether the app's price has moved
+    return '<div class="pk taking' + (px ? ' pxt' : '') + '" data-prop="' + r.id + '"><div class="n1">TAKING · NBA PROP · ' + (px ? 'PRICE at ' + esc(bookName(r.book)) : esc(r.band)) + (when ? ' · marked ' + esc(when) : '') + '</div>' +
       '<div class="n2">' + esc(r.name) + ' ' + esc(r.side) + ' ' + r.line + ' ' + esc(PROPS_LABEL[r.mk] || r.mk) + '</div>' +
-      '<div class="n3">' + (r.chance * 100).toFixed(1) + '% · ' + sgn(r.price, 0) + ' needs ' + (r.need * 100).toFixed(1) + '%' + propResChip(r) + '</div>' +
-      '<div class="n4">' + esc(r.game) + ' · ' + esc(r.book) + ' · projected ' + r.proj + '</div>' +
-      (r.moved ? '<div class="n5 marked">The card has moved since you marked it: ' + esc(b.side) + ' ' + b.line + ' at ' + sgn(b.price, 0) + ' now (' + esc(b.band) + '). Your bet stays as marked.</div>' : '') +
+      '<div class="n3">' + (r.chance * 100).toFixed(1) + '%' + (px ? ' by ' + esc(sharp) + '\'s number' : '') + ' · ' + sgn(r.price, 0) + ' needs ' + (r.need * 100).toFixed(1) + '%' + propResChip(r) + '</div>' +
+      '<div class="n4">' + esc(r.game) + ' · ' + esc(px ? bookName(r.book) : r.book) + ' · projected ' + r.proj + '</div>' +
+      (r.moved ? '<div class="n5 marked">' + (px ? 'The price has moved since you marked it: ' + esc(propPxMovedWords(r)) + '.' : 'The card has moved since you marked it: ' + esc(b.side) + ' ' + b.line + ' at ' + sgn(b.price, 0) + ' now (' + esc(b.band) + ').') + ' Your bet stays as marked.</div>' : '') +
       '<div class="n6">' + propTakeBtn(b) + '</div></div>';
   }
   function propTookWords(r) {   // on the prop's own panel: what was marked, and whether the card has moved from it
     if (!r.take || !r.took) return "";
     var v = propTook(r), t = r.took, when = t.at && typeof takeWhen === "function" ? takeWhen(t.at) : "", res = v.result && v.result !== "graded" ? v.result : "";
+    if (v.px) return 'You marked <b>' + esc(v.side) + ' ' + v.line + '</b> at ' + sgn(v.price, 0) + ' at ' + esc(bookName(t.book)) + ' (' + (v.chance * 100).toFixed(1) + '% by ' + esc(bookName(PROPS_PRICE.sharp)) + '\'s number, a price that beat the sharp book)' + (when ? ' at ' + esc(when) : '') + '. ' +
+           (v.moved ? 'The price has moved since: ' + esc(propPxMovedWords(v)) + '; your bet is listed and graded as you marked it' : 'The price reads the same now') + (res ? ': <b>' + esc(res === "void" ? "void, did not play" : res.toUpperCase()) + '</b>' : '') + '.';
     return 'You marked <b>' + esc(v.side) + ' ' + v.line + '</b> at ' + sgn(v.price, 0) + ' (' + (v.chance * 100).toFixed(1) + '%, ' + esc(v.band) + ')' + (when ? ' at ' + esc(when) : '') + '. ' +
            (v.moved ? 'The card has moved since and reads as above; your bet is listed and graded as you marked it' + (res ? ': <b>' + esc(res === "void" ? "void, did not play" : res.toUpperCase()) + '</b>' : '') + '.'
                     : 'The card reads the same now.');
@@ -2220,6 +2408,7 @@
     h += '<div class="pd-take pd-go">' + (has && (propTakeBtn(r, true) || "").length ? propTakeBtn(r, true) + ' ' : '') + propsGoBtn(r, true) + '</div>';
     if (propTookWords(r)) h += '<p class="note pd-took">' + propTookWords(r) + '</p>';
     if (r.trim) h += '<p class="note trimmed">The detail on this prop (the reasons, the last games, the levers, the simulation, the fives and what happened) was <b>trimmed from the save on ' + esc(gameDate(r.trim)) + '</b> to keep the backup small: the last seven nights on the tab stay whole, older nights keep the call, the price, the chance, the band, the result and every book\'s line.</p>';
+    h += propPxPanelHtml(r);   // each of the four apps against the sharp book's number (30 Nov 2026): the price first, above the sheet's own read
     if (has) {
       if (propHeld(r)) h += '<p class="note pd-held">' + esc(propHeldLine(r)) + '</p>';   // the over priced -110 to -101 (15 Nov 2026): said first, and the BET's own lines stand down
       else {
@@ -2367,6 +2556,7 @@
   function renderProps() {
     var v = $("propsView"); if (!v) return;
     tellPools = null;   // the tells read the record as it stands now
+    propsPxRec = null;   // and the price list's record with them (30 Nov 2026)
     var dates = propsDates(), sel = $("propsDate");
     if (!sel.value || dates.indexOf(sel.value) < 0) sel.value = dates.length ? dates[dates.length - 1] : "";
     var date = sel.value;
@@ -2397,11 +2587,14 @@
        a badge, its edge tier and a line that says why in words; the LEANs sit under a divider that says what the record says of them */
     var leanDivider = false, betsNote = propsBetsNote(rows);   // how many men and games the date's BETs really sit on (10 Nov 2026)
     var heldNote = propsHeldNote(rows), heldHtml = heldNote ? '<div class="pk-note heldn">' + esc(heldNote) + '</div>' : '';   // the picks left off the lists, said whatever the list shows (15 Nov 2026)
-    $("propsBest").innerHTML = (picks.length || ((t3Mode || plusMode) && rows.length)) ? (betsNote ? '<div class="pk-note">' + esc(betsNote) + '</div>' : '') + heldHtml + (plusMode ? picks : picks.slice(0, 12)).map(function (r, i) {
+    /* from 30 Nov 2026 the sheet's own picks are a watch list, the BETs with the LEANs: the note at their head says why, a BET card is drawn as a LEAN's, and every card says what its price takes */
+    var priceOn = propsPriceOn(date), sheetHtml = priceOn && rows.length ? '<div class="pk-watch sheetn">' + esc(propsSheetWords()) + '</div>' : '';
+    if ($("propsBestTitle")) $("propsBestTitle").textContent = priceOn ? "The sheet's own picks (a watch list)" : "Best props";
+    $("propsBest").innerHTML = (picks.length || ((t3Mode || plusMode) && rows.length)) ? sheetHtml + (betsNote ? '<div class="pk-note">' + esc(betsNote) + '</div>' : '') + heldHtml + (plusMode ? picks : picks.slice(0, 12)).map(function (r, i) {
       var tl = propsLeverTally(r), isBet = r.band === "BET", div = '';
-      if (!isBet && !leanDivider) { leanDivider = true; div = '<div class="pk-divider' + (plusMode ? ' plusd' : '') + '">' + (i === 0 ? (tellMode ? 'No BET among these. ' : 'No BET on this date. ') : '') + (plusMode ? propsPlusWords() : (propsHonestOn(date) ? esc(propsWatchWords("leans")) : 'LEANs below: information, not a measured edge (the band says 55% and does 52% over 1,300 graded picks)') + (i === 0 ? '.' : '; the BETs above are the bets.')) + '</div>'; }
+      if (!isBet && !leanDivider) { leanDivider = true; div = '<div class="pk-divider' + (plusMode ? ' plusd' : '') + '">' + (i === 0 ? (tellMode ? 'No BET among these. ' : 'No BET on this date. ') : '') + (plusMode ? propsPlusWords() : (propsHonestOn(date) ? esc(propsWatchWords("leans")) : 'LEANs below: information, not a measured edge (the band says 55% and does 52% over 1,300 graded picks)') + (i === 0 ? '.' : priceOn ? '; the BETs above are a watch list too.' : '; the BETs above are the bets.')) + '</div>'; }
       var clv = propClv(r);
-      return div + '<div class="pk' + (isBet ? ' scored bet' : ' lean') + '" data-prop="' + r.id + '"><div class="n1">' + (isBet ? '<span class="betbadge">BET</span> ' : '') + '#' + (i + 1) + ' · ' + esc(r.band) + (isBet ? ' · ' + esc(PROPS_EDGE_TIER(+r.edge)) : '') + (tl.n ? ' <span class="tag' + (tl.all ? ' agree' : '') + '" title="' + esc(tl.words) + '">levers ' + tl.text + '</span>' : '') + '</div>' +
+      return div + '<div class="pk' + (isBet && !priceOn ? ' scored bet' : isBet ? ' lean wasbet' : ' lean') + '" data-prop="' + r.id + '"><div class="n1">' + (isBet && !priceOn ? '<span class="betbadge">BET</span> ' : '') + '#' + (i + 1) + ' · ' + esc(r.band) + (isBet ? ' · ' + esc(PROPS_EDGE_TIER(+r.edge)) : '') + (tl.n ? ' <span class="tag' + (tl.all ? ' agree' : '') + '" title="' + esc(tl.words) + '">levers ' + tl.text + '</span>' : '') + '</div>' +
         '<div class="n2">' + esc(r.name) + ' ' + esc(r.side) + ' ' + r.line + ' ' + esc(PROPS_LABEL[r.mk] || r.mk) + '</div>' +
         '<div class="n3">' + (r.chance * 100).toFixed(1) + '% · ' + sgn(r.price, 0) + ' needs ' + (r.need * 100).toFixed(1) + '% · edge ' + sgn(r.edge * 100, 1) + resChip(r) + '</div>' +
         '<div class="n4">' + esc(r.game) + ' · projected ' + r.proj + ' (±' + r.sd + ') · ' + esc(r.book) + '</div>' +
@@ -2419,8 +2612,11 @@
         (propFormLine(r) ? '<div class="n5 formline' + (propFormAgrees(r) === true ? ' pos' : propFormAgrees(r) === false ? ' neg' : '') + '">' + propFormLine(r) + '</div>' : '') +
         (propBestAppLine(r) ? '<div class="n5 bestapp">' + propBestAppLine(r) + '</div>' : '') +
         (clv ? '<div class="n5 clvline' + (clv.clv > 0.0005 ? ' pos' : clv.clv < -0.0005 ? ' neg' : '') + '">' + propClvLine(r) + '</div>' : '') +
+        (priceOn && propFairLine(r) ? '<div class="n7 fairl">' + propFairLine(r) + '</div>' : '') +
         '<div class="n6">' + propTakeBtn(r) + propsGoBtn(r) + '</div></div>';
     }).join("") + t3Html + plusNone : heldHtml + '<div class="empty">' + (rows.length ? (tellMode === "green" ? 'No pick on this date carries a green tell without a red one.' : tellMode === "red" ? 'No pick on this date carries a red tell.' : 'No prop on this date clears its price.') : 'Load a props file: Run NBA props.bat writes nba-props-DATE.json.') + '</div>';
+    /* the prices that beat the sharp book (30 Nov 2026): the list to bet from, above the pairs and the sheet's own picks; a night before it shows the list replayed */
+    if ($("propsPrice")) { var pxHtml = propsPriceHtml(date, rows); $("propsPrice").innerHTML = pxHtml; $("propsPrice").hidden = !pxHtml; if ($("propsPriceHead")) $("propsPriceHead").hidden = !pxHtml; }
     /* the simulation's strip (26 Oct 2026): one card a game */
     if ($("propsSim")) $("propsSim").innerHTML = rows.length ? propsSimStripHtml(rows) : '<div class="empty">Load a props file and each game\'s simulation lands here.</div>';
     /* a date whose props were made without last season's ledger (12 Nov 2026): the load says so once and the line scrolls away,
@@ -2529,6 +2725,7 @@
     });
     if ($("propsReset")) $("propsReset").addEventListener("click", function () { propsTableView = Object.assign({}, PROPS_VIEW_DEFAULT); try { localStorage.removeItem(PROPS_VIEW_KEY); } catch (e) {} renderProps(); });
     $("propsBest").addEventListener("click", openFrom);
+    if ($("propsPrice")) $("propsPrice").addEventListener("click", openFrom);   // a price card opens its prop's panel (30 Nov 2026)
     $("propsBest").addEventListener("click", function (e) {   // a ticket's app tab (11 Nov 2026): the same three at another app
       var a = e.target.closest("button[data-t3app]"); if (!a) return;
       var b = a.getAttribute("data-t3base"), app = a.getAttribute("data-t3app");

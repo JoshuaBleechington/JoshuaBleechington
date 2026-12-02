@@ -9304,3 +9304,11 @@ Already measured and standing: 59 spots on sixteen seasons of moneylines (rest, 
 - No first-half club bet from habit: a fifth of a point a point, a point or more in one club-game in fifty, and no archive of the books' own first-half club lines to test it at a price. The first-half watch list stays as it is with its Take (his own marks there 3-2).
 - The dog with a regular in doubt, and a club's total a price over Pinnacle's number: both watched for more games.
 
+## The box, first piece: the sheet with nobody clicking: 2 Dec 2026
+
+The user is setting up an old laptop to run the slate on a timer and keep tonight's sheet a tap away on his phone ("an option for me to send for a updated odds and picks whenever i need them"). The page works its verdicts out in the browser, so the first piece is a builder that does the clicks: `box/build_sheet.js` (Node and Playwright; `box/README.md`). It restores the state (the page's own backup), loads the runs' files through the page's own file box, puts the night's pending games on the card by Fill form and Add to card, asks the page for the sheet, and saves the backup again as the new state. The page's side is one hook, `window.superModelSheet(date)` in `web/phone.engine.js`, which hands back the file the Phone button saves and stores nothing (published as v187; 1,458 harness checks pass, no check of the hook itself yet).
+
+Tested on the user's data: the pre-game backup of 2 Dec gives a sheet of 38 lines, 25 prop panels and 11 game cards in 14 seconds, opening at phone width with no script and no error, and the state round-trips unchanged; the morning's backup with a fresh `slate.py nba` file and the night's lines puts eleven games on the card with the same 44 picks the user's own page logged. Found on the way: loading a slate or an odds file never puts a game on the card, the user adds each one, so the builder does.
+
+To build next: the runner (a cheap refresh, odds only, and a full one), the server with the button over Tailscale, the timer, the pings. The marks made on another machine reach the box only through a backup.
+

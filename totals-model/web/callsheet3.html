@@ -10833,6 +10833,24 @@ var qrcode = function() {
       });
     }, function () { say("This view cannot save files. " + text); });
   }
+  /* THE SHEET WITH NOBODY CLICKING (2 Dec 2026, the user: the old laptop is to run the slate on a timer and keep tonight's sheet ready,
+     "an option for me to send for a updated odds and picks whenever i need them"). The same file the Phone button's "save it as a file"
+     writes, made from the page as it stands for a date: the lines, the prop panels behind them and the games' cards. No store, no
+     dialog and nothing saved: it hands back the text, and the caller (box/build_sheet.js, a hidden browser on the box) writes the
+     file. Nothing on the page reads this */
+  window.superModelSheet = function (dateISO) {
+    dateISO = dateISO || ($("boardDate") || {}).value || todayISO();
+    var none = function (of) { return { enc: "", n: 0, of: of || 0, map: {} }; };
+    var keep = { detail: { rows: [], seen: {} }, games: { rows: [], seen: {} } }, P = phonePayload(dateISO, keep), n = phoneLines(P) + P.pairs.length, pk = none(), gk = none();
+    var drawn = { map: {}, order: [] };
+    try { drawn = phoneGamesDraw(keep.games); } catch (e) { drawn = { map: {}, order: [] }; }
+    return phonePanels(keep.detail).then(function (x) { pk = x; }, function () { pk = none(); })
+      .then(function () { return phonePack(drawn.map, drawn.order, PHONE_GAMES_MAX); }).then(function (x) { gk = x.enc ? x : none(x.of); }, function () { gk = none(drawn.order.length); })
+      .then(function () {
+        phoneGameKeep(P, gk.map);
+        return { name: "super-model-" + dateISO + ".html", date: dateISO, at: P.at, lines: n, props: pk.n, games: gk.n, html: n ? phoneFileHtml(P, pk.map, gk.map) : "" };
+      });
+  };
   function phoneSheetShow(P, how, src) {   // src: the detail behind the sheet, {enc} as the store holds it or {map} as the computer just drew it
     var el = $("phoneSheet");
     if (!el) {

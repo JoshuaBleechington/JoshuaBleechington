@@ -9196,7 +9196,7 @@ the middle of every app on the carded line with the vig out.
 
 So the singles are where the pairs were: the apps' own number is the
 honest one, and a pick the sheet makes at a minus price has cost about
-what the vig is. **Measured, not built**: the apps' own number and what
+what the vig is. **Measured, not built**: the apps' own number and what (Built on 30 Nov 2026: see the price-first section below.)
 the price takes on a single's card, on the user's word.
 
 ### 4. The "who is out" lever
@@ -9238,3 +9238,31 @@ The user, told the BETs and LEANs had gone 250-253 from 14 Nov: "Whatever is mak
 
 - The 30 Nov backup through the built page (lab `px_dump.js`, `px_compare.py`): the page's own list is the lab's 751 picks with no mismatch, 389-326, +56.02 units on 31 nights, and the sheet from 14 Nov 250-253. Two scenes on real rows (29 Nov moved to 30 Nov, `px_redate.py`, `px_scene.js`): the live list and its record, Take and untake, the panel, the phone sheet, no page errors. The full harness: 1,458 checks pass. Published as v184.
 - **Not yet written** (the user was at the end of the session's allowance): the harness case on `web/callsheet3-px-fixture.json` (`tools_px_fixture.py` writes it: seven listed prices by Python's arithmetic, a push, a void, a price at -200 and one at -199, a tie between two apps, a second and a third run that move a marked price), the mutation tests, and the enhancements entry with its PDF.
+
+## The nights of 30 Nov and 1 Dec, the price list's first two: 2 Dec 2026
+
+From the backup of 2 Dec (41 nights of props, 27,227 rows). Finals match ESPN's board 7 of 7 and 8 of 8, no overtime; both nights through the published page (v184) with no page error.
+
+### 1. The price list, live
+
+- **30 Nov**: 18 listed, 10-8, +2.0 units (the twelve shown 7-5, +2.4). **1 Dec**: 26 listed, 16-9, +7.1 units, one man did not play (the twelve shown 8-3, +5.0). **Live: 26-17, +9.1 units**, 60.5% landed where Pinnacle said 52.0%. Its edge alone says about +1 unit on 43 bets: the rest is the run of two nights, and 43 bets settle nothing.
+- The page's own list on the new backup is the lab's (`fix_rule3.py`, `px_compare.py`): 795 picks, no mismatch. The rule on all 33 nights: 758 graded, 415-343, +65.1 units, +8.6% a bet (se 3.8).
+- The sheet's own BETs and LEANs on the two nights: 17-27, -14.9 units (30 Nov the LEANs 10-13; 1 Dec the BET 1-0 and the LEANs 6-14); from 14 Nov 267-280, -14.2% a bet.
+- **The sheet's side tells nothing about a listed price** (all 33 nights): where the sheet's own side was the same 178-152, +0.9% a bet; where it was the other side 237-191, +14.5% a bet (the gap is under two standard errors). The card rightly leaves the sheet's read off.
+- Live by app: BetMGM 12-8, DraftKings 9-9, FanDuel 4-0, Fanatics 1-0. Plus money 9-7, minus 17-10.
+- The user marked no price on either night. The seven props marked on 1 Dec were the sheet's own (six LEANs and one with no edge, all at BetMGM, -140 to -190): 3-4, -2.2 units. One of the seven men was on the price list on another line (VJ Edgecombe OVER 4.5 at FanDuel +120, which won).
+
+### 2. The games
+
+- **30 Nov**: the calls 7-0 (REST 1-0, the over behind the Spurs at the Bucks, 257 on 227.5; VALUE 1-0; READ 2-0; LEAN 3-0). Favourites 6-1 (the Bucks at +500 over the Spurs at -700). The upset watch: six dogs 1-5, none scored. The user's six marks (five from the simulation, one first-half best bet) 4-2, +1.57 units. The simulation's side of the total 2-5. 112 props void, fifteen men who did not play (the Nuggets at the Pistons 46, the Pelicans at the Kings 34, the Spurs at the Bucks 24).
+- **1 Dec**: the calls 3-5 (VALUE 0-2, READ 1-2, LEAN 2-1). Favourites 3-5: the Cavaliers, the Knicks, the Suns, the Warriors and the Trail Blazers lost. The upset watch: four dogs 3-1, none scored. The user's fifteen marks 6-9, -5.37 units: six moneylines on favourites 2-4, the simulation's Cavaliers lost, the first-half best bet won, the seven props 3-4. The simulation's side of the total 6-2.
+- The season's calls, one a game: 189-120-1, +3.9 units; REST 8-3; READ 37-28.
+
+### 3. The watch lists and the early total
+
+- Same-game pairs at the apps' own numbers: 1-15 on the two nights, 4-20 since 29 Nov where 36.0% was said. A watch list, and none was marked.
+- The early total: eight entries on 1 Dec, thirteen in all on two evenings. One call (a gap of 8 or more): the over on the Jazz at the Warriors at 215.5, which landed 224. Every early side 6-6. Too few to read.
+
+### 4. Still open from 30 Nov
+
+The harness case on `web/callsheet3-px-fixture.json`, the mutation tests, and the enhancements entry with its PDF.

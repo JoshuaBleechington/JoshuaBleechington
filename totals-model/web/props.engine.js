@@ -849,10 +849,10 @@
     var t = (v._row || v).took, app = bookName(t.book);
     return v.pxNow === null ? app + " no longer posts " + (+t.line) + " for him" : sgn(+v.pxNow, 0) + " at " + app + " now";
   }
-  function propPxTakeBtn(x) {
+  function propPxTakeBtn(x, big) {
     var on = propPxTaken(x);
     if (x.r.result) return on ? ' <span class="chip taken">TAKEN</span>' : "";
-    return '<button type="button" class="takebtn' + (on ? ' on' : '') + '" data-pxtake="' + esc(propPxKey(x)) + '" title="' + (on ? 'Marked as a bet you are placing at this price: click to unmark it' : 'Mark this price as a bet you are placing: the mark keeps the side, the line, the app and the price') + '">' + (on ? '&#10003; Taking' : 'Take') + '</button>';
+    return '<button type="button" class="takebtn' + (on ? ' on' : '') + (big ? ' big' : '') + '" data-pxtake="' + esc(propPxKey(x)) + '" title="' + (on ? 'Marked as a bet you are placing at this price: click to unmark it' : 'Mark this price as a bet you are placing: the mark keeps the side, the line, the app and the price') + '">' + (on ? '&#10003; Taking' : (big ? 'Take this price' : 'Take')) + '</button>';
   }
   function togglePriceTake(key) {   // a price marked as a bet: the mark is the row's own (one a prop), kept at the side, the line, the app and the price of the card
     var p = String(key).split("|"), r = propById(p[0]); if (!r || !propHas(r)) return;
@@ -927,6 +927,26 @@
     return '<h4 class="pd-sharph">The price against the sharp book <span class="dim">· ' + esc(sharp) + ' ' + q[0] + ' at ' + sgn(q[1], 0) + ' / ' + sgn(q[2], 0) + ': the over ' + (fo * 100).toFixed(1) + '% with the vig out (level at ' + sgn(americanOf(1 / fo), 0) + '), the under ' + ((1 - fo) * 100).toFixed(1) + '% (level at ' + sgn(americanOf(1 / (1 - fo)), 0) + ')</span></h4>' +
       '<table class="form pd-sharp"><thead><tr><th>App</th><th>Line</th><th>Over</th><th>Under</th></tr></thead><tbody>' + rows.join("") + '</tbody></table>' +
       '<p class="note pd-sharpnote">What a price returned on 41,772 graded quotes followed what it gives or takes by this number, one for one. A price that gives 1% or more is listed under Prices that beat the sharp book.</p>';
+  }
+  /* the list's bet at the head of the prop's panel (2 Dec 2026, the user, with the list's card saying the under on a man's assists and the
+     panel it opened saying the over: "How come ... when i open the card it says over 6.5 assists?"). The panel is the prop's own, and
+     what it led with was the sheet's read of it, whose side may be the other one; its Take marked that side. So a prop the list
+     carries a price on says so first, in a box with the list's own Take, and names what is under the box as the sheet's read */
+  function propPxOf(r) {   // the price the list carries on this prop's row, if it carries one
+    if (!r || !propHas(r)) return null;
+    var L = propsPriceList(r.gdate || "");
+    for (var i = 0; i < L.length; i++) if (String(L[i].r.id) === String(r.id)) { L[i].rank = i; return L[i]; }
+    return null;
+  }
+  function propPxBannerHtml(r, x) {
+    if (!x) return "";
+    var on = propsPriceOn(r.gdate), res = propPxRes(x), sharp = bookName(PROPS_PRICE.sharp), app = bookName(x.app), btn = propPxTakeBtn(x, true);
+    var other = x.side !== r.side ? ", which is the other side" : Math.abs(x.line - +r.line) > 1e-9 ? ", on another line" : "";
+    return '<div class="pd-px' + (res ? ' ' + res : '') + '"><div class="k">' + (on ? 'The list\'s bet · #' + (x.rank + 1) + ' of the prices that beat the sharp book' : 'Replayed, for study · the price the list would have carried') + '</div>' +
+      '<div class="v">' + esc(r.name) + ' ' + esc(x.side) + ' ' + x.line + ' ' + esc(PROPS_LABEL[r.mk] || r.mk) + ' · ' + sgn(x.price, 0) + ' at ' + esc(app) + (res ? ' <span class="chip ' + (res === "void" ? "push" : res) + '">' + esc(res === "void" ? "VOID" : res.toUpperCase()) + '</span>' : '') + '</div>' +
+      '<div class="s">gives ' + (x.edge * 100).toFixed(1) + '% · ' + (x.fair * 100).toFixed(1) + '% by ' + esc(sharp) + '\'s number, ' + sgn(x.price, 0) + ' needs ' + (x.need * 100).toFixed(1) + '% · level at ' + sgn(propPxFair(x), 0) + ' · bet it only while ' + esc(app) + ' still shows ' + sgn(x.price, 0) + ' or better</div>' +
+      (btn ? '<div class="pd-pxtake">' + btn + '</div>' : '') +
+      '<div class="s under">Everything under this box is the sheet\'s own read of the prop (' + esc(r.side) + ' ' + r.line + ', ' + esc(r.band) + ')' + other + ': a watch from 30 Nov 2026, not the list\'s bet.</div></div>';
   }
   /* the sheet's own picks from that night: a watch list, the BETs with the LEANs. The note at their head counts the record live */
   function propsSheetSince() {   // the sheet's BETs and LEANs from 14 Nov 2026 at the price posted, as the rows stand
@@ -2256,13 +2276,13 @@
      and the panel; the mark is a flag on the row, kept with the props, carried through a reload of the night's file,
      listed under Taking on this tab and under Taking tonight on the day board, and graded on its own line in the
      record. A graded prop cannot be marked after the fact. Nothing here changes a chance or a band */
-  function propTakeBtn(r, big) {
+  function propTakeBtn(r, big, alt) {
     if (!propHas(r)) return "";
     if (r.result) return r.take ? ' <span class="chip taken">TAKEN</span>' : "";
     var px = r.take && r.took && r.took.px ? r.took : null;   // marked at a price that beat the sharp book (30 Nov 2026): the button says so on whichever card it sits
     return '<button type="button" class="takebtn' + (r.take ? ' on' : '') + (big ? ' big' : '') + '" data-ptake="' + r.id + '" title="' +
            (px ? 'Marked at the price: ' + esc(px.side) + ' ' + (+px.line) + ' at ' + esc(bookName(px.book)) + ' ' + sgn(+px.price, 0) + ': click to unmark it' : r.take ? 'Marked as a bet you are placing: click to unmark it' : 'Mark this prop as a bet you are placing') + '">' +
-           (px ? '&#10003; Taking the price' : r.take ? '&#10003; Taking' : (big ? 'Take this prop' : 'Take')) + '</button>';
+           (px ? '&#10003; Taking the price' : r.take ? '&#10003; Taking' : esc(alt || (big ? 'Take this prop' : 'Take'))) + '</button>';
   }
   function propTakeCard(r0) {   // the bet as it was marked; under it, where the card has moved since
     var r = propTook(r0._row || r0), b = r._row || r, t = b.took, when = t && t.at && typeof takeWhen === "function" ? takeWhen(t.at) : "";
@@ -2399,13 +2419,15 @@
   function propsDetailHtml(r) {
     var has = propHas(r), lab = PROPS_LABEL[r.mk] || r.mk;
     var tile = function (k, v, s, cls) { return '<div class="pd-tile' + (cls ? ' ' + cls : '') + '"><div class="k">' + esc(k) + '</div><div class="v">' + v + '</div>' + (s ? '<div class="s">' + s + '</div>' : '') + '</div>'; };
-    var h = '<div class="pd-band">' + esc(has ? r.band : "no projection") + (propHeld(r) ? ' · left off the lists' : '') + '</div>';
+    var pxx = propPxOf(r);   // the price the list carries on this prop, said first (2 Dec 2026)
+    var h = propPxBannerHtml(r, pxx) + '<div class="pd-band">' + esc(has ? r.band : "no projection") + (propHeld(r) ? ' · left off the lists' : '') + '</div>';
     h += '<h3>' + esc(r.name) + (r.pos ? ' <span class="tag">' + esc(r.pos) + '</span>' : '') + (r.team ? ' <span class="tag">' + esc(r.team) + '</span>' : '') +
          (r.starter === true ? ' <span class="tag role" title="' + esc(r.start_src || '') + '">starter</span>' : r.starter === false ? ' <span class="tag role" title="' + esc(r.start_src || '') + '">bench</span>' : '') + '</h3>';
     h += '<div class="pd-pick">' + (has ? esc(r.side) + ' ' : '') + esc(String(r.line)) + ' ' + esc(lab) + propResChip(r) + '</div>';
     h += '<div class="pd-sub">' + esc(r.game) + ' · ' + esc(gameDate(r.gdate)) + (r.opp ? ' · ' + (r.athome ? 'at home against ' : 'on the road at ') + esc(r.opp) : '') +
          ' · ' + esc(r.book || "the book") + ' ' + esc(String(r.line)) + ' (' + sgn(r.op, 0) + '/' + sgn(r.up, 0) + ')</div>';
-    h += '<div class="pd-take pd-go">' + (has && (propTakeBtn(r, true) || "").length ? propTakeBtn(r, true) + ' ' : '') + propsGoBtn(r, true) + '</div>';
+    var sheetAlt = pxx ? "Take the sheet's " + r.side + " instead" : null;   // on a prop the list carries, the panel's own button says whose side it marks
+    h += '<div class="pd-take pd-go">' + (has && (propTakeBtn(r, true, sheetAlt) || "").length ? propTakeBtn(r, true, sheetAlt) + ' ' : '') + propsGoBtn(r, true) + '</div>';
     if (propTookWords(r)) h += '<p class="note pd-took">' + propTookWords(r) + '</p>';
     if (r.trim) h += '<p class="note trimmed">The detail on this prop (the reasons, the last games, the levers, the simulation, the fives and what happened) was <b>trimmed from the save on ' + esc(gameDate(r.trim)) + '</b> to keep the backup small: the last seven nights on the tab stay whole, older nights keep the call, the price, the chance, the band, the result and every book\'s line.</p>';
     h += propPxPanelHtml(r);   // each of the four apps against the sharp book's number (30 Nov 2026): the price first, above the sheet's own read

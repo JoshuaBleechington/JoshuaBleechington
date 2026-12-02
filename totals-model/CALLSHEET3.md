@@ -9266,3 +9266,41 @@ From the backup of 2 Dec (41 nights of props, 27,227 rows). Finals match ESPN's 
 ### 4. Still open from 30 Nov
 
 The harness case on `web/callsheet3-px-fixture.json`, the mutation tests, and the enhancements entry with its PDF.
+
+## The human element, and the sheet against the odds: 2 Dec 2026
+
+The user, after the night of 1 Dec (favourites 3-5, his fifteen marks 6-9): "Was yesterday just one of those red days or is there a pattern we can recognize and align? I still think my simulation or the model itself is still relying on ODDS instead of what the actual outcome will most likely be ... even the underdog has a real chance on any given night ... I'd like to see what the human element may be that is missing or hurting the model/simulation. Also, i do like how its starting to show first half team totals and i love those." And, the same day, with a card of the price list that said the under on a man's assists and a panel that said the over: "How come ... when i open the card it says over 6.5 assists?"
+
+### 1. The night of 1 Dec was the prices' own bad night
+
+By the morning prices 5.0 of the eight favourites were expected to win and three did: three or fewer comes 13.4% of the time, one night in seven. His six moneylines on favourites: 3.9 wins expected, two won (two or fewer 11.3% of the time). One loss had news in it: the Cavaliers at -165, 59.4% that morning with James Harden listed questionable, 54.7% by 5:40 pm once he sat. The Knicks (73.4%), the Suns (68.1%), the Warriors (62.6%, four regulars out and named on the upset watch) and the Trail Blazers (56.6%) were priced the same in the evening as in the morning and lost.
+
+### 2. The sheet against the odds (lab `human1.py`, the season's 309 games with a final and both moneylines)
+
+- **The price is right about winners.** Favourites 205-99, 67.4% where the morning prices said 67.0%. By band 57.3% v 55.4%, 63.4% v 64.5%, 71.2% v 74.4%, 92.1% v 84.9%. On nineteen seasons the same (the upset study of 29 Nov).
+- **Where the simulation leaves the price it loses** (268 games with the runs' own margin). Brier: the price 0.2046, the runs' own 0.2243. The home win on the two together, in logits: the price 1.75 (se 0.35), the runs -0.82 (se 0.38). Where they stand 5 points or more apart the runs' side won 46 of 146 where the runs said 48.9% and the price 37.2% (-37.6 units); 10 or more apart 17 of 74. The runs flatten every game toward a coin (favourites the price makes 80% or more: the runs said 74.7%, 92.1% won), so the side they like is nearly always the dog. So the dog already has more chance in the sheet's own view than in the odds, and that is the view that has lost.
+- **The moneyline calls the rule of 23 Nov let stand** (the runs' chance at LEAN or better and over what the price needs): 27-17, 61.4% where the runs said 69.6% and the price's own chance was 61.3%, -1.3 units; the STRONG ones 10-8 at 76.7% said; on the third engine 1-5. They win at the price's rate. The market view's 14-4.
+- **The price's move** (215 games with a later pull): the favourite's chance moved -0.16 points on average (sd 2.2); two or more against it in 25 games, where it went 16-9 at 61.5% by the later price. No drift to bet, and the user's own moneylines (49: 31-18, -3.46 units, 68.8% asked) moved -0.25 on average.
+- **A regular in doubt at slate time** (304 games whose row keeps the injury list, a man of 24 minutes or more listed day to day): the favourite with one in doubt 55-28 where 66.9% was priced; where he then sat (his props void) 19-14 where 65.2% was priced, where he played 36-14 where 68.0% was. The morning price is the two together. The dog with one in doubt and the favourite none: the favourite 31-24 where 67.3% was priced (-11.0, 1.7 standard errors, one cut of six: watched, not built).
+
+### 3. The human element on the long record
+
+Already measured and standing: 59 spots on sixteen seasons of moneylines (rest, travel, streaks, the last game, the last meeting, records, form: none holds on both halves; the favourite off overtime is the one that is the same on every set, scored small), 274 pairs of a feature and a result on three seasons against the late number (nothing reaches t 3), who did not play on four seasons (a favourite missing 60 minutes or more, +2.7 points for the dog, named and not scored), the referees, the money's count. New on 2 Dec:
+
+- **A club's own first half** (`h1team.py`, sixteen seasons, 18,449 games; found on 2007-15, read on 2015-23). Against a made line (last season's share of the club's implied points, 0.50 to 0.51, with what the spread adds: a tenth of a point a three-point favourite): the second night +0.00 and +0.12 (t 0.0, 0.7), the opponent's second night +0.13 and -0.00, off overtime -0.14 and -0.42, the last game's margin, the third road game running: nothing. What carries is the club's own habit in first halves to date, +0.22 and +0.17 of a point a point (t 5.6 and 4.1), and what its opponents have allowed, +0.14 and +0.17 (t 3.2 and 4.0). It is small: the fit expects a point or more in one club-game in fifty, and on the read half those went 64-49 over where it expected over and 118-103 over where it expected under.
+- **This season's real lines for a club's first half** (the 124 the rows keep, eight nights from 23 Nov): the books post 0.503 of the club's implied points (sd 0.014); over 50, under 74; the favourites of four or more 14-24; the list's own kind (the rested club behind a tired favourite) 2-2. The first half's total on 309 games: over 144, under 165, 1.44 under its line. Eight nights say nothing yet.
+- **The price-first rule on the game lines** (`px_games.py`, 12,258 quotes at the four apps this season): the apps' spreads, totals and first-half totals do not leave Pinnacle's number (no price 1% over it on a spread or a total, one on a first half). Moneylines 1% over it are long dogs and went 4-24 (the two-way de-vig flatters a long dog). A club's full-game total: a quote's return on its edge slope 2.82 (se 0.87, quotes of one game counted apart), and the eleven prices 1% over it went 9-2: one every four nights, watched.
+
+### 4. What changed on the page (v185, v186; `slate.py` unchanged)
+
+- **The list's bet at the head of the prop's panel** (`propPxOf`, `propPxBannerHtml` in `web/props.engine.js`): a prop the price list carries says so first, with the side, the line, the app, the price, what it gives, its level price and the list's own Take; what is under the box is named as the sheet's read, and the panel's own button reads "Take the sheet's SIDE instead".
+- **The simulation's own moneyline is no call from 2 Dec 2026 where a price is on the row** (`NBA_SIM_ML_OFF` in `web/nba.engine.js`; `ml.off`): shown with what the price needs, off tonight's signals, and counted on a line of its own in the simulation's record ("The moneyline calls off from 2 Dec 2026"). A row before that night reads as it was given.
+- **A regular in doubt** (`NBA_DOUBT`, `nbaDoubtList`, `nbaDoubtLine`): a man of 24 minutes or more listed day to day is named in the matchup's notes and beside any call on that club to win, with the season's count and the word to wait for the report. Shown, not scored.
+- Tested: the harness case of 23 Nov now holds both rules (a game before 2 Dec and one from it) and the note; real rows moved to 2 Dec through the built page (`doubt_check.js`: the Heat's card names two men in doubt, the record's new line reads 1-1); 1,458 checks pass; 558 engine tests pass.
+
+### 5. Not built, and why
+
+- No call or score on a favourite or a dog from rest, travel, streaks or the last game: the long record says the price has them.
+- No first-half club bet from habit: a fifth of a point a point, a point or more in one club-game in fifty, and no archive of the books' own first-half club lines to test it at a price. The first-half watch list stays as it is with its Take (his own marks there 3-2).
+- The dog with a regular in doubt, and a club's total a price over Pinnacle's number: both watched for more games.
+

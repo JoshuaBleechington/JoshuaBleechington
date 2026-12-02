@@ -4991,6 +4991,11 @@ const CHECKS = ["dome","playoff"];
     o.dear = cellOf(); o.dearSig = txt(document.getElementById('signals'));
     set('hml', '-250'); set('aml', '205'); await wait();
     o.fair = cellOf(); o.fairSig = txt(document.getElementById('signals'));
+    // from 2 Dec 2026 the runs' moneyline is no call wherever a price is on the row, the same chance at the same price; and a regular in doubt is said in the matchup's notes
+    set('gdate', '2026-12-02'); await wait(); o.off = cellOf(); o.offSig = txt(document.getElementById('signals'));
+    set('nbaout', JSON.stringify({ away: [{ id: '8', n: 'Bench Man', st: 'Day-To-Day', mpg: 14.0, ppg: 5, pm: 0, pos: 'F' }], home: [{ id: '9', n: 'Star Guard', st: 'Day-To-Day', mpg: 33.8, ppg: 19.1, pm: 1, pos: 'G' }, { id: '10', n: 'Gone Big', st: 'Out', mpg: 31.0, ppg: 15, pm: 1, pos: 'C' }] })); await wait();
+    o.doubt = [...document.querySelectorAll('li, p, div')].filter(e => !e.children.length || e.tagName === 'LI').map(txt).filter(t => /^In doubt at slate time/.test(t));
+    set('nbaout', ''); set('gdate', '2026-11-23'); await wait(); o.back = cellOf();
     set('hml', ''); set('aml', ''); await wait();
     o.bare = cellOf();
     set('nbasim', JSON.stringify(sim2)); await wait();
@@ -5038,12 +5043,15 @@ const CHECKS = ["dome","playoff"];
       && /^Profiles: Hawks 114\.1 \/ 112\.3 per 100, pace 99\.5, back to back, out [-−]1\.88 per 100 · Wizards 116\.2 \/ 110\.8, pace 100\.4$/.test(e3T.prof2),
       'engine 3 on the Simulation card: a row of engine 3 says so, with what changed, and its profiles carry each club\'s charge for its men out against the slate\'s mean and what that does to its own scoring and to the other side\'s, a third game in four nights beside a back-to-back; a row of engine 2 reads as it did',
       JSON.stringify({ meta: e3T.meta.slice(-260), prof: e3T.prof, meta2: e3T.meta2.slice(-80), prof2: e3T.prof2 }));
-  chk(/^Wizards wins 78% of the runs · the price decides the bet$/i.test(e3T.tile) && /^Can they cover\. Every row asks one thing of a side: does it beat its number at its price\. Who wins is not the bet\./.test(e3T.read) && /701-691/.test(e3T.read) && /737-751/.test(e3T.read) && /66-22 and lost 5\.5 units\.$/.test(e3T.read)
+  chk(/^Wizards wins 78% of the runs · the price decides the bet$/i.test(e3T.tile) && /^Can they cover\. Every row asks one thing of a side: does it beat its number at its price\. Who wins is not the bet\./.test(e3T.read) && /701-691/.test(e3T.read) && /737-751/.test(e3T.read) && /66-22 and lost 5\.5 units\. From 2 Dec 2026 its moneyline is no call at all where a price is on the row: the calls the price had allowed went 27-17, 61\.4% where the runs said 69\.6% and the price's own chance was 61\.3%, so they win at the price's rate and not their own\.$/.test(e3T.read)
       && /^HOME 78% worth 77% · [-−]600 needs 85\.7%: the price asks more, no call/.test(e3T.dear) && !/STRONG|BET|LEAN/.test(e3T.dear.replace(/Take.*$/i, '')) && !/sim · \w+:? ?Wizards ML/i.test(e3T.dearSig)
       && /^HOME 78% STRONG · worth 77% · [-−]250 needs 71\.4%(?! *: the price)/.test(e3T.fair) && /sim · STRONG:? ?Wizards ML · worth 77%/i.test(e3T.fairSig)
-      && /^HOME 78% STRONG · worth 77%(?! · )/.test(e3T.bare) && !/needs/.test(e3T.bare),
-      'the moneyline against the price: the Simulation card says how to read it (can they cover; who wins is not the bet), the home club at 78% of the runs is no call at -600, which needs 85.7%, and is off tonight\'s signals; at -250, which needs 71.4%, the same chance is a STRONG call and a signal; with no price on the row the call is banded by its worth as it was',
-      JSON.stringify({ tile: e3T.tile, read: e3T.read.slice(0, 200), dear: e3T.dear, fair: e3T.fair, bare: e3T.bare, dearSig: e3T.dearSig.slice(0, 300), fairSig: e3T.fairSig.slice(0, 300) }));
+      && /^HOME 78% STRONG · worth 77%(?! · )/.test(e3T.bare) && !/needs/.test(e3T.bare)
+      && /^HOME 78% worth 77% · [-−]250 needs 71\.4%: no call from 2 Dec 2026, the price is the better read of who wins/.test(e3T.off) && !/STRONG|BET|LEAN/.test(e3T.off.replace(/Take.*$/i, '')) && !/sim · \w+:? ?Wizards ML/i.test(e3T.offSig)
+      && /^HOME 78% STRONG · worth 77% · [-−]250 needs 71\.4%(?! *: )/.test(e3T.back)
+      && e3T.doubt.length === 1 && /^In doubt at slate time for the Wizards: Star Guard \(34 minutes\)\. Before a bet on the Wizards to win: this season a favourite with a regular in doubt at slate time won 19-14 where he then sat and the morning price said 65%, and 36-14 where he played and it said 68%: the morning price is the two together and moves on the report, so wait for it \(shown, not scored\)\.$/.test(e3T.doubt[0]),
+      'the moneyline against the price: the Simulation card says how to read it (can they cover; who wins is not the bet), the home club at 78% of the runs is no call at -600, which needs 85.7%, and is off tonight\'s signals; at -250, which needs 71.4%, the same chance is a STRONG call and a signal on a game before 2 Dec 2026, and from that night it is shown, is no call and is off the signals (the runs\' calls had won at the price\'s rate, not their own); with no price on the row the call is banded by its worth as it was; and a regular of 24 minutes or more listed day to day is named in the matchup\'s notes with what the season says of it, a bench man and a man already out are not',
+      JSON.stringify({ tile: e3T.tile, read: e3T.read.slice(-260), dear: e3T.dear, fair: e3T.fair, bare: e3T.bare, off: e3T.off, back: e3T.back, doubt: e3T.doubt, dearSig: e3T.dearSig.slice(0, 300), fairSig: e3T.fairSig.slice(0, 300), offSig: e3T.offSig.slice(0, 300) }));
   const e3own = ((e3T.tabs.own || {}).rows || []).filter(r => /^Moneyline/.test(r)), e3price = (e3T.tabs.price || {}).rows || [];
   chk(e3own.length === 1 && /^Moneyline \| STRONG \| 2-0 \| 78\.\d%$/.test(e3own[0]) && e3price.length === 1 && /^1 \| 1-0 \| 78\.\d% \| 100\.0%$/.test(e3price[0])
       && /^The moneyline calls the price did not allow/.test((e3T.tabs.price || {}).head || '') && /A moneyline call stands only where its worth beats what the row's price needs\./.test(e3T.simNote) && /Engine 3 \(23 Nov 2026\) played out on 2,444 games/.test(e3T.simNote),

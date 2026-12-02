@@ -467,6 +467,7 @@
   .pk-watch { grid-column: 1 / -1; flex-basis: 100%; width: 100%; box-sizing: border-box; font-size: 12.5px; font-weight: 500; line-height: 1.5; color: var(--ink-2); background: var(--surface-2); border-left: 3px solid var(--ink-2); border-radius: 4px; padding: 7px 10px; }   /* the note at the head of the sheet's own picks: its own class, so the BETs' note stays the first note of the list */
   .pk .n7 { font-size: 11px; color: var(--ink-2); } .pk .n7 .pos { color: var(--go); font-weight: 600; } .pk.lean.wasbet .n5.betwhy { color: var(--ink-2); font-weight: 500; }
   .pdlg .pd-sharp td.pos { color: var(--go); font-weight: 600; } .pdlg .pd-sharp td.neg { color: var(--bad); }
+  .pk .n4.doubt { color: var(--warn); font-weight: 600; }   /* a regular in doubt beside a call on a winner (2 Dec 2026) */
   /* the list's bet at the head of the prop's panel (2 Dec 2026) */
   .pdlg .pd-px { border: 1.5px solid var(--go); background: var(--go-wash); border-radius: 9px; padding: 11px 13px; margin: 0 0 14px; } .pdlg .pd-px.loss { border-color: var(--bad); }
   .pdlg .pd-px .k { font: 800 11px/1.3 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--go); } .pdlg .pd-px .v { font: 800 18px/1.25 var(--sans); margin: 4px 0 3px; }
@@ -2500,6 +2501,24 @@ smStore.ready.then(function () {
     if (d > s.deadline) return [NBA.DEADLINE_DELTA, "after the trade deadline"];
     return null;
   }
+  /* A REGULAR IN DOUBT (2 Dec 2026, the user, after a night the favourites went 3-5 and a moneyline on the Cavaliers at -165 lost with
+     James Harden, listed questionable that morning, sitting: "I'd like to see what the human element may be that is missing"). The
+     night was the prices' own one night in seven (five favourites of eight expected, three or fewer 13% of the time) and the one piece
+     of news in it was that man. Measured on the 304 games of the season whose row keeps the injury list (lab human1.py): a favourite
+     with a man of 24 minutes or more listed day to day at slate time won as often as the morning price said, 55-28 where 66.9% was
+     priced; where he then sat (his props void) 19-14 where it said 65.2%, where he played 36-14 where it said 68.0%. The morning price
+     is the two together and moves on the report (the Cavaliers 59.4% to 54.7%), so the card says who is in doubt beside a call on that
+     club to win and says to wait. Shown, not scored: nothing in the chance changes */
+  var NBA_DOUBT = { mpg: 24, words: "this season a favourite with a regular in doubt at slate time won 19-14 where he then sat and the morning price said 65%, and 36-14 where he played and it said 68%: the morning price is the two together and moves on the report, so wait for it (shown, not scored)" };
+  function nbaDoubtList(inputs, side) {   // a side's regulars listed day to day in the row's injury list
+    var out = null; try { out = JSON.parse((inputs || {}).nbaout || "null"); } catch (e) { out = null; }
+    var list = (out && typeof out === "object" && out[side]) || [];
+    return list.filter(function (p) { return p && /^day/i.test(String(p.st || "")) && +p.mpg >= NBA_DOUBT.mpg; });
+  }
+  function nbaDoubtLine(inputs, side, club) {
+    var d = nbaDoubtList(inputs, side); if (!d.length) return "";
+    return "In doubt at slate time for the " + club + ": " + d.map(function (p) { return p.n + " (" + (+p.mpg).toFixed(0) + " minutes)"; }).join(", ") + ". Before a bet on the " + club + " to win: " + NBA_DOUBT.words + ".";
+  }
   /* the who-is-out list the slate writes (JSON in the hidden nbaout box): each side's
      players out or in doubt with his minutes, points and plus-minus a game to date; a
      questionable player counts as out when his box is ticked (the ids in nbaq) */
@@ -2573,6 +2592,7 @@ smStore.ready.then(function () {
     if (outA > 0) outBits.push("away " + outA.toFixed(0));
     if (outH > 0) outBits.push("home " + outH.toFixed(0));
     if (outBits.length) notes.push("Regulars out, minutes a game: " + outBits.join(", ") + ". <b>SHOWN, NOT SCORED</b>: announced absences are in the close (slope -0.01 on the total, +0.29 on the side, t 1.2); games with 40+ minutes of regulars out ran +0.87 over the close (t 1.8). The card measures the late ones from opening night.");
+    [["away", away], ["home", home]].forEach(function (sd) { var dl = nbaDoubtLine({ nbaout: txt("nbaout") }, sd[0], sd[1]); if (dl) notes.push("<b>" + esc(dl.split(". ")[0]) + ".</b> " + esc(dl.split(". ").slice(1).join(". "))); });   // a regular in doubt (2 Dec 2026)
     var opened = num("opened");
     if (opened !== null && Math.abs(opened - line) > 1e-9) notes.push("The number moved " + opened + " to " + line + " (" + sgn(line - opened, 1) + "). Not scored — the current line is the anchor and the move is already inside it.");
     var f = assemble("NBA", away, home, line, estimates, deltas, notes);
@@ -3082,6 +3102,7 @@ smStore.ready.then(function () {
   function nbaSimWorth(p, kind, shrink) { var k = NBA_SIM_SHRINK_RULES[kind]; if (k === undefined || k === null) k = (shrink || {})[kind]; if (k === undefined || k === null) k = NBA_SIM_SHRINK_DEFAULT[kind]; if (k === undefined || k === null) k = 1; return Math.max(0, Math.min(1, 0.5 + (p - 0.5) * k)); }
   function nbaSimTeamKind(view, key) { return view === "own" ? "team_own" : key === "away_total" ? "team_away" : "team"; }
   /* every call the row's lines allow, from one view's histograms: {key, view, label, line, side, p, worth, band, push} */
+  var NBA_SIM_ML_OFF = "2026-12-02";
   function nbaSimCalls(sim, lines, view) {
     var H = sim[view]; if (!H) return [];
     var out = [], bands = sim.bands, shrink = sim.shrink || {};
@@ -3105,6 +3126,14 @@ smStore.ready.then(function () {
       if (px !== null && px !== undefined && px !== "" && isFinite(+px) && +px) {
         ml.price = +px; ml.need = implied(+px); ml.was = ml.band;
         if (ml.worth <= ml.need) ml.band = "no call";
+        /* and from 2 Dec 2026 no call at all where a price is on the row (the user: "I still think my simulation or the model itself is
+           still relying on ODDS instead of what the actual outcome will most likely be"). The season's 268 games with the runs and both
+           prices say the reverse (lab human1.py): the price is the better forecast of the winner (Brier 0.2046 against the runs' 0.2243);
+           the two together put 1.75 on the price and -0.82 on the runs; where the runs stood five points or more from the price their
+           side won 46 of 146 where they said 48.9% and the price 37.2%; and the calls the rule above let stand went 27-17, 61.4% where
+           the runs said 69.6% and the price's own chance was 61.3% (the STRONG ones 10-8 at 77% said, and 1-5 on the third engine).
+           They win at the price's rate, not their own, so the chance is shown and is no call. A row before that night reads as given */
+        else if ((lines.gdate || "") >= NBA_SIM_ML_OFF && ml.band !== "no call") { ml.band = "no call"; ml.off = true; }
       }
     }
     if (lines.away_tt) add("away_total", nbaSimTeamKind(view, "away_total"), "Away team total", lines.away_tt.line, nbaSimOver(H.away, lines.away_tt.line), "OVER", "UNDER");
@@ -3184,12 +3213,13 @@ smStore.ready.then(function () {
     var oddsRaw = inputs.odds || "";
     var total = blank(inputs.line) ? null : +inputs.line, sp = blank(inputs.sp) ? null : +inputs.sp;
     var out = { total: total, h1: blank(inputs.h1line) ? null : +inputs.h1line, sp: sp, away_tt: nbaTeamTotalLine(oddsRaw, "AWAY"), home_tt: nbaTeamTotalLine(oddsRaw, "HOME"),
-                hml: blank(inputs.hml) ? null : +inputs.hml, aml: blank(inputs.aml) ? null : +inputs.aml };   // each side's moneyline price: the sim's call there is read against it (23 Nov 2026)
+                hml: blank(inputs.hml) ? null : +inputs.hml, aml: blank(inputs.aml) ? null : +inputs.aml,   // each side's moneyline price: the sim's call there is read against it (23 Nov 2026)
+                gdate: inputs.gdate || "" };   // the game's date: the moneyline's own rule turns on it (2 Dec 2026)
     if (out.away_tt) out.away_tt.rule = nbaTeamTotalGap(out.away_tt, total, sp, "AWAY");
     if (out.home_tt) out.home_tt.rule = nbaTeamTotalGap(out.home_tt, total, sp, "HOME");
     return out;
   }
-  function nbaSimLinesFromForm() { return nbaSimLinesFrom({ line: $("line").value, h1line: $("h1line").value, sp: $("sp").value, odds: ($("odds") || {}).value || "", hml: ($("hml") || {}).value, aml: ($("aml") || {}).value }); }
+  function nbaSimLinesFromForm() { return nbaSimLinesFrom({ line: $("line").value, h1line: $("h1line").value, sp: $("sp").value, odds: ($("odds") || {}).value || "", hml: ($("hml") || {}).value, aml: ($("aml") || {}).value, gdate: ($("gdate") || {}).value || "" }); }
   function nbaSimChip(c) {
     if (!c) return '<span class="dim">—</span>';
     var cls = c.band === "no call" ? "simno" : c.band === "LEAN" ? "simlean" : c.band === "BET" ? "simbet" : "simstrong";
@@ -3235,7 +3265,7 @@ smStore.ready.then(function () {
       var cls = c.band === "no call" ? "simno" : c.band === "LEAN" ? "simlean" : c.band === "BET" ? "simbet" : "simstrong";
       return '<span class="simchip ' + cls + '"><b>' + esc(c.side) + '</b> ' + (100 * c.p).toFixed(0) + '%</span>' +
              '<div class="simsub">' + (c.band !== "no call" ? esc(c.band) + ' · ' : '') + 'worth ' + (100 * c.worth).toFixed(0) + '%' +
-             (c.key === "ml" && c.need !== undefined ? ' · ' + sgn(c.price, 0) + ' needs ' + (100 * c.need).toFixed(1) + '%' + (c.worth > c.need ? '' : ': the price asks more, no call') : '') + '</div>' +
+             (c.key === "ml" && c.need !== undefined ? ' · ' + sgn(c.price, 0) + ' needs ' + (100 * c.need).toFixed(1) + '%' + (c.worth > c.need ? (c.off ? ': no call from 2 Dec 2026, the price is the better read of who wins' : '') : ': the price asks more, no call') : '') + '</div>' +
              '<div class="simtake">' + nbaSimTakeBtn(takeRow, c.view, c.key, c.side) + '</div>';
     };
     h += '<table class="form simtab"><thead><tr><th>Market</th><th>The sim\'s own view</th><th>Anchored to the market</th></tr></thead><tbody>';
@@ -3263,7 +3293,7 @@ smStore.ready.then(function () {
     /* how to read the table (23 Nov 2026): the professional's rule the user brought, and what the play-out of three seasons says of each row */
     h += '<div class="simmeta simread"><b>Can they cover.</b> Every row asks one thing of a side: does it beat its number at its price. Who wins is not the bet. ' +
          'Played out on 2,444 games of three seasons, the runs\' own side covered the closing spread 701-691 and beat the closing total 737-751 at 55% and up, a coin, so the own view makes no call there (worth 50%). ' +
-         'Its win chance runs a little low (its favourite at 65.7% won 68.5%) and is a call only where it beats what the price needs: this season the favourites it liked at a price that asked more went 66-22 and lost 5.5 units.</div>';
+         'Its win chance runs a little low (its favourite at 65.7% won 68.5%) and is a call only where it beats what the price needs: this season the favourites it liked at a price that asked more went 66-22 and lost 5.5 units. From 2 Dec 2026 its moneyline is no call at all where a price is on the row: the calls the price had allowed went 27-17, 61.4% where the runs said 69.6% and the price\'s own chance was 61.3%, so they win at the price\'s rate and not their own.</div>';
     var V = mkt || own, tag = mkt ? "anchored to the market" : "the own view";
     var tot = nbaSimQ(V.total, 0.5);
     h += '<table class="form simq"><thead><tr><th>Medians, ' + tag + '</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th><th>1H</th><th>2H</th><th>' + esc(away) + '</th><th>' + esc(home) + '</th></tr></thead><tbody><tr><td class="dim">' +
@@ -3460,6 +3490,7 @@ smStore.ready.then(function () {
     var B = { n: 0, w: 0, says: 0, units: 0 };   // the withdrawn boost (11 Nov 2026): what the anchored home team total would have called at 1.5 and no longer does
     var M = { n: 0, both: 0, half: 0, split: 0, units: 0, first: 0, says: 0 };   // the middles (28 Oct 2026): the pair graded together, and the first leg alone
     var Wd = { n: 0, w: 0, p: 0, says: 0, units: 0 };   // the windows (29 Oct 2026): one ticket, inside or out
+    var Po = { n: 0, w: 0, says: 0, units: 0 };   // the moneyline calls off from 2 Dec 2026: the runs' favourite at LEAN or better whose chance beat what the price needs
     var Pr = { n: 0, w: 0, says: 0, units: 0 };   // the moneyline calls the price did not allow (23 Nov 2026): the runs' favourite at LEAN or better, its price asking more than its chance
     rows.forEach(function (r) {
       var fin = r.finals || {}, fa = +fin.fa, fh = +fin.fh, half = (fin.f5a !== undefined && fin.f5a !== "" && fin.f5h !== undefined && fin.f5h !== "") ? (+fin.f5a + +fin.f5h) : null;
@@ -3500,8 +3531,8 @@ smStore.ready.then(function () {
             B.n++; B.w += wonB ? 1 : 0; B.says += c.p; B.units += nbaSimUnits(c.side === "OVER" ? lines.home_tt.op : lines.home_tt.up, wonB);
           }
           if (view === "own" && c.key === "ml" && c.was && c.was !== "no call" && c.band === "no call" && fa !== fh) {
-            var wonP = (fh > fa) === (c.side === "HOME");
-            Pr.n++; Pr.w += wonP ? 1 : 0; Pr.says += c.p; Pr.units += nbaSimUnits(c.price, wonP);
+            var wonP = (fh > fa) === (c.side === "HOME"), prT = c.off ? Po : Pr;
+            prT.n++; prT.w += wonP ? 1 : 0; prT.says += c.p; prT.units += nbaSimUnits(c.price, wonP);
           }
           if (c.band === "no call") return;
           var won = null, price = -110;
@@ -3539,6 +3570,11 @@ smStore.ready.then(function () {
       var pcls = Pr.units > 0 ? "good" : Pr.units < 0 ? "bad" : "";
       h += '<div class="simrecview">The moneyline calls the price did not allow <span class="tag">the runs\' favourite at LEAN or better whose price asked more than its chance · no call from 23 Nov 2026: who wins is not the bet, the price is</span></div><table class="form simrectab pricetab"><thead><tr><th>Games</th><th>Record</th><th>Says</th><th>Does</th><th>Units at the price</th></tr></thead><tbody>' +
            '<tr><td>' + Pr.n + '</td><td>' + Pr.w + '-' + (Pr.n - Pr.w) + '</td><td>' + (100 * Pr.says / Pr.n).toFixed(1) + '%</td><td>' + (100 * Pr.w / Pr.n).toFixed(1) + '%</td><td class="' + pcls + '">' + (Pr.units >= 0 ? '+' : '') + Pr.units.toFixed(1) + 'u</td></tr></tbody></table>';
+    }
+    if (Po.n) {
+      var ocls = Po.units > 0 ? "good" : Po.units < 0 ? "bad" : "";
+      h += '<div class="simrecview">The moneyline calls off from 2 Dec 2026 <span class="tag">the runs\' favourite at LEAN or better whose chance beat what the price needs · shown and no call: to 1 Dec such calls went 27-17, 61.4% where the runs said 69.6% and the price\'s own chance was 61.3%</span></div><table class="form simrectab offtab"><thead><tr><th>Games</th><th>Record</th><th>Says</th><th>Does</th><th>Units at the price</th></tr></thead><tbody>' +
+           '<tr><td>' + Po.n + '</td><td>' + Po.w + '-' + (Po.n - Po.w) + '</td><td>' + (100 * Po.says / Po.n).toFixed(1) + '%</td><td>' + (100 * Po.w / Po.n).toFixed(1) + '%</td><td class="' + ocls + '">' + (Po.units >= 0 ? '+' : '') + Po.units.toFixed(1) + 'u</td></tr></tbody></table>';
     }
     if (gn) {
       h += '<div class="simrecview">The team-total gap, a watch <span class="tag">the book\'s line a point or more off the number the game\'s total and spread imply · shown, not scored, from 11 Nov 2026 · the two seasons behind the rule read one book\'s line, and the season pull had kept that book\'s alternate points with another point\'s prices: 61% on those, a coin less the price on the books\' own lines</span></div><table class="form simrectab gaptab"><thead><tr><th>Side</th><th>Record</th><th>Does</th><th>Units</th><th>The re-test said, two seasons</th></tr></thead><tbody>';
@@ -3950,7 +3986,7 @@ smStore.ready.then(function () {
   function nbaCallRecWords(s) { return s && (s.n || s.p) ? s.w + "-" + s.l + (s.p ? "-" + s.p : "") + " here, " + sgn(s.units, 1) + "u" : "none graded here yet"; }
   function nbaCallCard(x) {
     var c = x.c, r = x.row, res = nbaCallRes(c, r), all = nbaCallsRecord(), kind = NBA_CALL_KINDS.filter(function (k) { return k[0] === nbaCallBucket(c); })[0], rec = all[kind[0]];
-    var at = c.app ? " at " + esc(bookName(c.app)) : "", line3, btn = "";
+    var at = c.app ? " at " + esc(bookName(c.app)) : "", line3, btn = "", doubt = "";
     if (c.kind === "rule") { line3 = c.count + " of 3 voices · " + sgn(c.price, 0) + " needs " + (implied(c.price) * 100).toFixed(1) + "% · the rule's rate " + (100 * NBA_AGREE.rate).toFixed(1) + "%"; btn = typeof nbaSimTakeBtn === "function" ? nbaSimTakeBtn(r, "agree", "total", c.side) : ""; }
     else if (c.kind === "sheet") { line3 = (c.p * 100).toFixed(1) + "% by the sheet · " + sgn(c.price, 0) + " needs " + (implied(c.price) * 100).toFixed(1) + "%"; btn = typeof takeBtn === "function" ? takeBtn(r, c.mk) : ""; }
     else if (c.kind === "rest") { line3 = sgn(c.price, 0) + at + " · " + esc(c.fav) + " are " + (c.pfav * 100).toFixed(1) + "% by the books on the second night of a back to back, " + esc(c.dog) + " rested " + (c.dogRest === 1 ? "a day" : c.dogRest + " days") + (c.app ? ": the lowest total at your four apps" : ": the carded total"); btn = nbaSimTakeBtn(r, "call", "total", c.side); }
@@ -3961,12 +3997,14 @@ smStore.ready.then(function () {
       line3 = (c.p * 100).toFixed(1) + "% by the middle of " + (c.books > 1 ? c.books + " books" : "the carded book") + " · " + sgn(c.price, 0) + at + " needs " + (c.need * 100).toFixed(1) + "% · " + (cost >= 0 ? "pays " + sgn(cost * 100, 1) + "% a bet at that" : "costs " + (-cost * 100).toFixed(1) + "% a bet");
       btn = nbaSimTakeBtn(r, "call", "ml", c.side);   // the mark keeps this app and this price, not the price the row was logged with
     }
+    if (c.key === "ml" && (c.side === "HOME" || c.side === "AWAY")) doubt = nbaDoubtLine(r.inputs, c.side === "HOME" ? "home" : "away", c.side === "HOME" ? r.home : r.away);   // a regular of the named club in doubt at slate time (2 Dec 2026), whichever kind gave the call
     var also = (c.also || []).map(function (a) { var ak = NBA_CALL_KINDS.filter(function (k) { return k[0] === nbaCallBucket(a); })[0]; return esc(ak[1].replace(/^[A-Z]+ · /, "")) + " says " + esc(a.pick) + " (" + esc(nbaCallRecWords(all[ak[0]])) + ": cold, and left out of the order until its record turns)"; });
     return '<div class="pk call ' + c.tier.toLowerCase() + (res ? ' ' + res : '') + '" data-open="' + r.id + '" title="Load ' + esc(r.matchup) + ' into the form">' +
       '<div class="n1">' + esc(kind[1]) + '</div>' +
       '<div class="n2">' + esc(c.pick) + (res ? ' <span class="chip ' + res + '">' + esc(resText(res).toUpperCase()) + '</span>' : '') + '</div>' +
       '<div class="n3">' + line3 + '</div>' +
       '<div class="n4">' + esc(r.matchup) + ' · ' + esc(kind[2]) + ' · ' + esc(nbaCallRecWords(rec)) + '</div>' +
+      (doubt ? '<div class="n4 doubt">' + esc(doubt) + '</div>' : '') +
       (also.length ? '<div class="n4 also">Also on this game: ' + also.join("; ") + '.</div>' : '') +
       (btn ? '<div class="n6">' + btn + '</div>' : '') + '</div>';
   }

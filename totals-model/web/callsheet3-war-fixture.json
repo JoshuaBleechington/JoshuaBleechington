@@ -1,0 +1,895 @@
+{
+ "game": {
+  "v": 1,
+  "n": 3000,
+  "men": [
+   "A0",
+   "A1",
+   "H0",
+   "A4"
+  ],
+  "sd": [
+   [
+    8.821,
+    2.721,
+    2.823,
+    1.862
+   ],
+   [
+    7.452,
+    2.501,
+    2.223,
+    1.591
+   ],
+   [
+    8.732,
+    2.656,
+    2.852,
+    1.804
+   ],
+   [
+    5.145,
+    3.594,
+    1.332,
+    0.596
+   ]
+  ],
+  "ties": "nFiV1JbUd9hqdHhPfBgxhDdDgihvfkjUkQfHfXf9fYfNhofkf2fCgvgVf-g5jrgIdIjrgsfThOgPhhhCe0gedvf5ied6gjfEgygyfNgwiSe3mWif0oh9fOgwhkeAg_hNgBjojQfph5eXfDfcgkgJf6hHgpgCgAgCiBg7fVhbgzfufhgbfugShJgLmyh61Sf0d8e5gQjejofAhQeQgEg6f5fUf1gVfpe9gEfjn_jCqOkUhvhH",
+  "ot": 0.032,
+  "gone": 0.2393,
+  "tot": [
+   112.1,
+   117.7
+  ],
+  "lines": [
+   112.0,
+   118.0
+  ],
+  "scale": [
+   0.731,
+   1.169
+  ]
+ },
+ "rows": [
+  {
+   "p": 0.5098,
+   "raw": 0.5303,
+   "mean": 27.46,
+   "sd": 8.82,
+   "lad": [
+    [
+     10,
+     0.976
+    ],
+    [
+     15,
+     0.929
+    ],
+    [
+     20,
+     0.813
+    ],
+    [
+     25,
+     0.606
+    ],
+    [
+     30,
+     0.372
+    ],
+    [
+     35,
+     0.185
+    ],
+    [
+     40,
+     0.086
+    ],
+    [
+     45,
+     0.03
+    ]
+   ],
+   "pid": "A0",
+   "mk": "pts",
+   "line": 26.5,
+   "proj": 27.0,
+   "side": "OVER",
+   "chance": 0.6,
+   "price": -115
+  },
+  {
+   "p": 0.4052,
+   "raw": 0.408,
+   "mean": 6.02,
+   "sd": 2.72,
+   "lad": [
+    [
+     2,
+     0.964
+    ],
+    [
+     4,
+     0.824
+    ],
+    [
+     6,
+     0.545
+    ],
+    [
+     8,
+     0.266
+    ],
+    [
+     10,
+     0.107
+    ],
+    [
+     12,
+     0.031
+    ]
+   ],
+   "pid": "A0",
+   "mk": "reb",
+   "line": 6.5,
+   "proj": 6.0,
+   "side": "UNDER",
+   "chance": 0.59,
+   "price": -120
+  },
+  {
+   "p": 0.513,
+   "raw": 0.51,
+   "mean": 18.94,
+   "sd": 7.45,
+   "lad": [
+    [
+     5,
+     0.978
+    ],
+    [
+     10,
+     0.908
+    ],
+    [
+     15,
+     0.722
+    ],
+    [
+     20,
+     0.457
+    ],
+    [
+     25,
+     0.223
+    ],
+    [
+     30,
+     0.086
+    ],
+    [
+     35,
+     0.027
+    ]
+   ],
+   "pid": "A1",
+   "mk": "pts",
+   "line": 18.5,
+   "proj": 19.0,
+   "side": "OVER",
+   "chance": 0.58,
+   "price": -115
+  },
+  {
+   "p": 0.5188,
+   "raw": 0.4967,
+   "mean": 39.48,
+   "sd": 10.29,
+   "lad": [
+    [
+     25,
+     0.942
+    ],
+    [
+     30,
+     0.861
+    ],
+    [
+     35,
+     0.708
+    ],
+    [
+     40,
+     0.519
+    ],
+    [
+     45,
+     0.332
+    ],
+    [
+     50,
+     0.178
+    ],
+    [
+     55,
+     0.072
+    ],
+    [
+     60,
+     0.027
+    ]
+   ],
+   "pid": "H0",
+   "mk": "pra",
+   "line": 39.5,
+   "proj": 40.0,
+   "side": "OVER",
+   "chance": 0.57,
+   "price": -115
+  },
+  {
+   "p": 0.5231,
+   "raw": 0.533,
+   "mean": 40.21,
+   "sd": 10.44,
+   "lad": [
+    [
+     25,
+     0.941
+    ],
+    [
+     30,
+     0.862
+    ],
+    [
+     35,
+     0.714
+    ],
+    [
+     40,
+     0.523
+    ],
+    [
+     45,
+     0.323
+    ],
+    [
+     50,
+     0.176
+    ],
+    [
+     55,
+     0.081
+    ],
+    [
+     60,
+     0.031
+    ]
+   ],
+   "pid": "A0",
+   "mk": "pra",
+   "line": 39.5,
+   "proj": 40.0,
+   "side": "OVER",
+   "chance": 0.53,
+   "price": -115
+  },
+  {
+   "p": 0.5279,
+   "raw": 0.5237,
+   "mean": 8.96,
+   "sd": 3.59,
+   "lad": [
+    [
+     4,
+     0.955
+    ],
+    [
+     6,
+     0.837
+    ],
+    [
+     8,
+     0.643
+    ],
+    [
+     10,
+     0.412
+    ],
+    [
+     12,
+     0.234
+    ],
+    [
+     14,
+     0.114
+    ],
+    [
+     16,
+     0.047
+    ]
+   ],
+   "pid": "A4",
+   "mk": "reb",
+   "line": 8.5,
+   "proj": 9.0,
+   "side": "OVER",
+   "chance": 0.56,
+   "price": -115
+  },
+  {
+   "p": 0.4728,
+   "raw": 0.4793,
+   "mean": 20.63,
+   "sd": 7.28,
+   "lad": [
+    [
+     10,
+     0.947
+    ],
+    [
+     15,
+     0.792
+    ],
+    [
+     20,
+     0.531
+    ],
+    [
+     25,
+     0.272
+    ],
+    [
+     30,
+     0.111
+    ],
+    [
+     35,
+     0.036
+    ]
+   ],
+   "pid": "A4",
+   "mk": "pra",
+   "line": 20.5,
+   "proj": 20.5,
+   "side": "OVER",
+   "chance": 0.54,
+   "price": -115
+  }
+ ],
+ "pairs": [
+  {
+   "a": [
+    "A0",
+    "pts",
+    "OVER"
+   ],
+   "b": [
+    "A0",
+    "reb",
+    "UNDER"
+   ],
+   "tie": 0.22149,
+   "same": false,
+   "joined": 0.320709,
+   "overs": false,
+   "chance": 0.320709,
+   "product": 0.354,
+   "f": 0.905957
+  },
+  {
+   "a": [
+    "A0",
+    "pts",
+    "OVER"
+   ],
+   "b": [
+    "A1",
+    "pts",
+    "OVER"
+   ],
+   "tie": -0.146276,
+   "same": true,
+   "joined": 0.325922,
+   "overs": true,
+   "chance": 0.309626,
+   "product": 0.348,
+   "f": 0.88973
+  },
+  {
+   "a": [
+    "A0",
+    "pts",
+    "OVER"
+   ],
+   "b": [
+    "H0",
+    "pra",
+    "OVER"
+   ],
+   "tie": 0.031767,
+   "same": true,
+   "joined": 0.346825,
+   "overs": false,
+   "chance": 0.346825,
+   "product": 0.342,
+   "f": 1.014108
+  },
+  {
+   "a": [
+    "A0",
+    "pts",
+    "OVER"
+   ],
+   "b": [
+    "A0",
+    "pra",
+    "OVER"
+   ],
+   "tie": 0.922171,
+   "same": true,
+   "joined": 0.496573,
+   "overs": false,
+   "chance": 0.496573,
+   "product": 0.318,
+   "f": 1.56155
+  },
+  {
+   "a": [
+    "A0",
+    "pts",
+    "OVER"
+   ],
+   "b": [
+    "A4",
+    "reb",
+    "OVER"
+   ],
+   "tie": 0.01685,
+   "same": true,
+   "joined": 0.338569,
+   "overs": true,
+   "chance": 0.32164,
+   "product": 0.336,
+   "f": 0.957262
+  },
+  {
+   "a": [
+    "A0",
+    "pts",
+    "OVER"
+   ],
+   "b": [
+    "A4",
+    "pra",
+    "OVER"
+   ],
+   "tie": -0.046783,
+   "same": true,
+   "joined": 0.316828,
+   "overs": true,
+   "chance": 0.300986,
+   "product": 0.324,
+   "f": 0.92897
+  },
+  {
+   "a": [
+    "A0",
+    "reb",
+    "UNDER"
+   ],
+   "b": [
+    "A1",
+    "pts",
+    "OVER"
+   ],
+   "tie": -0.027595,
+   "same": false,
+   "joined": 0.346396,
+   "overs": false,
+   "chance": 0.346396,
+   "product": 0.3422,
+   "f": 1.012263
+  },
+  {
+   "a": [
+    "A0",
+    "reb",
+    "UNDER"
+   ],
+   "b": [
+    "H0",
+    "pra",
+    "OVER"
+   ],
+   "tie": -0.011478,
+   "same": false,
+   "joined": 0.338053,
+   "overs": false,
+   "chance": 0.338053,
+   "product": 0.3363,
+   "f": 1.005213
+  },
+  {
+   "a": [
+    "A0",
+    "reb",
+    "UNDER"
+   ],
+   "b": [
+    "A0",
+    "pra",
+    "OVER"
+   ],
+   "tie": 0.475722,
+   "same": false,
+   "joined": 0.236587,
+   "overs": false,
+   "chance": 0.236587,
+   "product": 0.3127,
+   "f": 0.756594
+  },
+  {
+   "a": [
+    "A0",
+    "reb",
+    "UNDER"
+   ],
+   "b": [
+    "A4",
+    "reb",
+    "OVER"
+   ],
+   "tie": 0.023199,
+   "same": false,
+   "joined": 0.326844,
+   "overs": false,
+   "chance": 0.326844,
+   "product": 0.3304,
+   "f": 0.989237
+  },
+  {
+   "a": [
+    "A0",
+    "reb",
+    "UNDER"
+   ],
+   "b": [
+    "A4",
+    "pra",
+    "OVER"
+   ],
+   "tie": -0.007854,
+   "same": false,
+   "joined": 0.319812,
+   "overs": false,
+   "chance": 0.319812,
+   "product": 0.3186,
+   "f": 1.003804
+  },
+  {
+   "a": [
+    "A1",
+    "pts",
+    "OVER"
+   ],
+   "b": [
+    "H0",
+    "pra",
+    "OVER"
+   ],
+   "tie": 0.052334,
+   "same": true,
+   "joined": 0.338646,
+   "overs": false,
+   "chance": 0.338646,
+   "product": 0.3306,
+   "f": 1.024338
+  },
+  {
+   "a": [
+    "A1",
+    "pts",
+    "OVER"
+   ],
+   "b": [
+    "A0",
+    "pra",
+    "OVER"
+   ],
+   "tie": -0.099659,
+   "same": true,
+   "joined": 0.29189,
+   "overs": true,
+   "chance": 0.277296,
+   "product": 0.3074,
+   "f": 0.902067
+  },
+  {
+   "a": [
+    "A1",
+    "pts",
+    "OVER"
+   ],
+   "b": [
+    "A4",
+    "reb",
+    "OVER"
+   ],
+   "tie": 0.031013,
+   "same": true,
+   "joined": 0.329585,
+   "overs": true,
+   "chance": 0.313105,
+   "product": 0.3248,
+   "f": 0.963994
+  },
+  {
+   "a": [
+    "A1",
+    "pts",
+    "OVER"
+   ],
+   "b": [
+    "A4",
+    "pra",
+    "OVER"
+   ],
+   "tie": -0.021773,
+   "same": true,
+   "joined": 0.309822,
+   "overs": true,
+   "chance": 0.294331,
+   "product": 0.3132,
+   "f": 0.939754
+  },
+  {
+   "a": [
+    "H0",
+    "pra",
+    "OVER"
+   ],
+   "b": [
+    "A0",
+    "pra",
+    "OVER"
+   ],
+   "tie": 0.030185,
+   "same": true,
+   "joined": 0.306818,
+   "overs": false,
+   "chance": 0.306818,
+   "product": 0.3021,
+   "f": 1.015618
+  },
+  {
+   "a": [
+    "H0",
+    "pra",
+    "OVER"
+   ],
+   "b": [
+    "A4",
+    "reb",
+    "OVER"
+   ],
+   "tie": -0.050236,
+   "same": true,
+   "joined": 0.311419,
+   "overs": false,
+   "chance": 0.311419,
+   "product": 0.3192,
+   "f": 0.975625
+  },
+  {
+   "a": [
+    "H0",
+    "pra",
+    "OVER"
+   ],
+   "b": [
+    "A4",
+    "pra",
+    "OVER"
+   ],
+   "tie": -0.042625,
+   "same": true,
+   "joined": 0.301155,
+   "overs": false,
+   "chance": 0.301155,
+   "product": 0.3078,
+   "f": 0.978411
+  },
+  {
+   "a": [
+    "A0",
+    "pra",
+    "OVER"
+   ],
+   "b": [
+    "A4",
+    "reb",
+    "OVER"
+   ],
+   "tie": 0.029058,
+   "same": true,
+   "joined": 0.301361,
+   "overs": true,
+   "chance": 0.286293,
+   "product": 0.2968,
+   "f": 0.964598
+  },
+  {
+   "a": [
+    "A0",
+    "pra",
+    "OVER"
+   ],
+   "b": [
+    "A4",
+    "pra",
+    "OVER"
+   ],
+   "tie": -0.029956,
+   "same": true,
+   "joined": 0.28147,
+   "overs": true,
+   "chance": 0.267396,
+   "product": 0.2862,
+   "f": 0.934298
+  },
+  {
+   "a": [
+    "A4",
+    "reb",
+    "OVER"
+   ],
+   "b": [
+    "A4",
+    "pra",
+    "OVER"
+   ],
+   "tie": 0.69496,
+   "same": true,
+   "joined": 0.423113,
+   "overs": false,
+   "chance": 0.423113,
+   "product": 0.3024,
+   "f": 1.399185
+  }
+ ],
+ "flat": [
+  {
+   "a": [
+    "A0",
+    "pts",
+    "OVER"
+   ],
+   "b": [
+    "A0",
+    "reb",
+    "UNDER"
+   ],
+   "tie": 0.000244,
+   "same": false,
+   "joined": 0.353963,
+   "overs": false,
+   "chance": 0.353963,
+   "product": 0.354,
+   "f": 0.999896
+  },
+  {
+   "a": [
+    "A0",
+    "pts",
+    "OVER"
+   ],
+   "b": [
+    "A1",
+    "pts",
+    "OVER"
+   ],
+   "tie": 0.000244,
+   "same": true,
+   "joined": 0.348037,
+   "overs": true,
+   "chance": 0.330635,
+   "product": 0.348,
+   "f": 0.950101
+  },
+  {
+   "a": [
+    "A0",
+    "pts",
+    "OVER"
+   ],
+   "b": [
+    "A0",
+    "pra",
+    "OVER"
+   ],
+   "tie": 0.9138,
+   "same": true,
+   "joined": 0.493565,
+   "overs": false,
+   "chance": 0.493565,
+   "product": 0.318,
+   "f": 1.552092
+  },
+  {
+   "a": [
+    "A0",
+    "reb",
+    "UNDER"
+   ],
+   "b": [
+    "A1",
+    "pts",
+    "OVER"
+   ],
+   "tie": 0.000244,
+   "same": false,
+   "joined": 0.342163,
+   "overs": false,
+   "chance": 0.342163,
+   "product": 0.3422,
+   "f": 0.999892
+  },
+  {
+   "a": [
+    "A0",
+    "reb",
+    "UNDER"
+   ],
+   "b": [
+    "A0",
+    "pra",
+    "OVER"
+   ],
+   "tie": 0.28213,
+   "same": false,
+   "joined": 0.268616,
+   "overs": false,
+   "chance": 0.268616,
+   "product": 0.3127,
+   "f": 0.859021
+  },
+  {
+   "a": [
+    "A1",
+    "pts",
+    "OVER"
+   ],
+   "b": [
+    "A0",
+    "pra",
+    "OVER"
+   ],
+   "tie": 0.000363,
+   "same": true,
+   "joined": 0.307457,
+   "overs": true,
+   "chance": 0.292084,
+   "product": 0.3074,
+   "f": 0.950175
+  }
+ ],
+ "ticket": {
+  "a": [
+   "A0",
+   "pts",
+   "OVER"
+  ],
+  "b": [
+   "A1",
+   "pts",
+   "OVER"
+  ],
+  "third": 0.6,
+  "tie": -0.146276,
+  "f": 0.88973,
+  "chance": 0.185776,
+  "product": 0.2088,
+  "old": 0.19836
+ }
+}

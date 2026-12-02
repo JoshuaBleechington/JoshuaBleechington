@@ -9196,8 +9196,8 @@ the middle of every app on the carded line with the vig out.
 
 So the singles are where the pairs were: the apps' own number is the
 honest one, and a pick the sheet makes at a minus price has cost about
-what the vig is. **Measured, not built**: the apps' own number and what (Built on 30 Nov 2026: see the price-first section below.)
-the price takes on a single's card, on the user's word.
+what the vig is. **Measured, not built**: the apps' own number and what
+the price takes on a single's card, on the user's word. Built on 30 Nov 2026: see the price-first section below.
 
 ### 4. The "who is out" lever
 

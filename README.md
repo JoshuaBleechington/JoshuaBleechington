@@ -1,6 +1,6 @@
 ## Joshua Bleechington's Cybersecurity Project Portfolio 🔒
 
-🔐 I enjoy cybersecurity and love tackling complex challenges through hands-on projects. From vulnerability management to threat detection, these projects have helped me thoroughly understand the importance of maintaining a secure infrastructure at all times. Feel free to review the past projects I've done, and have an awesome day!
+🔐 I'm a CISSP (Certified Information Systems Security Professional) that enjoys cybersecurity & AI systems. I spend my spare time (which has been getting smaller lately lol) tackling complex challenges through hands-on projects and consulting businesses. From vulnerability management, AI strategy, software engineering and threat detection, these experiences have helped me thoroughly understand the importance of maintaining a secure infrastructure at all times while preparing a business for the now and the future. 
 
 ---
 
